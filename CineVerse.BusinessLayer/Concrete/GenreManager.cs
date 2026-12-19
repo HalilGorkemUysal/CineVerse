@@ -18,6 +18,16 @@ namespace CineVerse.BusinessLayer.Concrete
             _genreDal = genreDal;
         }
 
+        public void TActivateGenreStatus(int id)
+        {
+            _genreDal.ActivateGenreStatus(id);
+        }
+
+        public void TDeactivateGenreStatus(int id)
+        {
+            _genreDal.DeactivateGenreStatus(id);
+        }
+
         public void TDelete(Genre entity)
         {
             _genreDal.Delete(entity);
@@ -42,5 +52,7 @@ namespace CineVerse.BusinessLayer.Concrete
         {
             _genreDal.Update(entity);
         }
+
+
     }
 }

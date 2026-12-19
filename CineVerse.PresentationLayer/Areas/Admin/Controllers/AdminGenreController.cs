@@ -5,16 +5,16 @@ using Microsoft.AspNetCore.Mvc;
 namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    public class AdminCategoryController : Controller
+    public class AdminGenreController : Controller
     {
         private readonly IGenreService _genreService;
 
-        public AdminCategoryController(IGenreService genreService)
+        public AdminGenreController(IGenreService genreService)
         {
             _genreService = genreService;
         }
 
-        public IActionResult CategoryList()
+        public IActionResult GenreList()
         {
             var values = _genreService.TGetAll();
             return View(values);
@@ -30,7 +30,7 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
         public IActionResult CreateGenre(Genre genre)
         {
             _genreService.TInsert(genre);
-            return RedirectToAction("CategoryList");
+            return RedirectToAction("GenreList");
         }
 
         [HttpGet]
@@ -38,7 +38,7 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
         {
             var value = _genreService.TGetById(id);
             _genreService.TDelete(value);
-            return RedirectToAction("CategoryList");
+            return RedirectToAction("GenreList");
         }
 
         [HttpGet]
@@ -52,7 +52,21 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
         public IActionResult UpdateGenre(Genre genre)
         {
             _genreService.TUpdate(genre);
-            return RedirectToAction("CategoryList");
+            return RedirectToAction("GenreList");
+        }
+
+        [HttpGet]
+        public IActionResult DeactivateGenre(int id)
+        {
+            _genreService.TDeactivateGenreStatus(id);
+            return RedirectToAction("GenreList");
+        }
+
+        [HttpGet]
+        public IActionResult ActivateGenre(int id)
+        {
+            _genreService.TActivateGenreStatus(id);
+            return RedirectToAction("GenreList");
         }
     }
 }

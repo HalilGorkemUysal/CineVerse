@@ -22,7 +22,7 @@
         </div>
         <div class="page-header__actions">
             <button class="ad-btn" type="button" id="exportCsvBtn"><i class="bi bi-download"></i>CSV Dışa Aktar</button>
-            <a class="ad-btn ad-btn--primary" href="/Admin/AdminCategory/CreateGenre/"><i class="bi bi-plus-lg"></i>Yeni Kategori Ekle</a>
+            <a class="ad-btn ad-btn--primary" href="/Admin/AdminGenre/CreateGenre/"><i class="bi bi-plus-lg"></i>Yeni Kategori Ekle</a>
         </div>
     </section>
     <!-- AdminPageHeaderComponent END -->
@@ -139,7 +139,7 @@
                                 </td>
                                 <td class="col-actions">
                                     <div class="row-actions">
-                                        <a class="row-action row-action--edit" href="/Admin/AdminCategory/UpdateGenre/@item.GenreId"
+                                        <a class="row-action row-action--edit" href="/Admin/AdminGenre/UpdateGenre/@item.GenreId"
                                            title="Düzenle" aria-label="@item.GenreTitle kategorisini düzenle"><i class="bi bi-pencil-square"></i></a>
 
                                         @if (item.GenreStatus)
@@ -153,7 +153,7 @@
                                                title="Aktif Yap" aria-label="@item.GenreTitle kategorisini aktif yap"><i class="bi bi-play-circle"></i></a>
                                         }
 
-                                        <a class="row-action row-action--delete" href="/Admin/AdminCategory/DeleteGenre/@item.GenreId"
+                                        <a class="row-action row-action--delete" href="/Admin/AdminGenre/DeleteGenre/@item.GenreId"
                                            title="Sil" aria-label="@item.GenreTitle kategorisini sil"><i class="bi bi-trash3"></i></a>
                                     </div>
                                 </td>
@@ -168,7 +168,7 @@
                     <div class="empty-state__icon"><i class="bi bi-collection"></i></div>
                     <h3>Henüz Kategori Yok</h3>
                     <p>Kataloğunuzda hiç kategori bulunmuyor. Filmleri ve dizileri düzenlemeye başlamak için ilk kategoriyi oluşturun.</p>
-                    <a class="ad-btn ad-btn--primary" href="/Admin/AdminCategory/CreateGenre/"><i class="bi bi-plus-lg"></i>Yeni Kategori Ekle</a>
+                    <a class="ad-btn ad-btn--primary" href="/Admin/AdminGenre/CreateGenre/"><i class="bi bi-plus-lg"></i>Yeni Kategori Ekle</a>
                 </div>
             }
         </div>

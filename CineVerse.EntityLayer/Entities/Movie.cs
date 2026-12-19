@@ -26,5 +26,7 @@
         public bool MovieIsTrending { get; set; }
         public bool MovieStatus { get; set; }
         public DateTime MovieCreatedDate { get; set; }
+
+        public List<MovieActor> MovieActors { get; set; }
     }
 }

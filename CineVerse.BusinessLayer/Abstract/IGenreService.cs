@@ -9,5 +9,7 @@ namespace CineVerse.BusinessLayer.Abstract
 {
     public interface IGenreService : IGenericService<Genre>
     {
+        void TDeactivateGenreStatus(int id);
+        void TActivateGenreStatus(int id);
     }
 }

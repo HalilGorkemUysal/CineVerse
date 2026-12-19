@@ -11,7 +11,7 @@ namespace CineVerse.DataAccessLayer.Repositories
 {
     public class GenericRepository<T> : IGenericDal<T> where T : class
     {
-        private readonly CineverseContext _context;
+        protected readonly CineverseContext _context;
         public GenericRepository(CineverseContext context)
         {
             _context = context;
