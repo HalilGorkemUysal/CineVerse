@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-namespace CineVerse.PresentationLayer.ViewComponents.AdminLayoutViewComponents
+namespace CineVerse.PresentationLayer.Areas.Admin.ViewComponents.AdminLayoutViewComponents
 {
     public class AdminLayoutStyleViewComponent : ViewComponent
     {
