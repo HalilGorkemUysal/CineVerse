@@ -18,7 +18,7 @@ namespace CineVerse.BusinessLayer.Concrete
         }
         public void TDelete(Movie entity)
         {
-            throw new NotImplementedException();
+            _movieDal.Delete(entity);
         }
 
         public List<Movie> TGetAll()
@@ -28,17 +28,17 @@ namespace CineVerse.BusinessLayer.Concrete
 
         public Movie TGetById(int id)
         {
-            throw new NotImplementedException();
+            return _movieDal.GetById(id);
         }
 
         public void TInsert(Movie entity)
         {
-            throw new NotImplementedException();
+            _movieDal.Insert(entity);
         }
 
         public void TUpdate(Movie entity)
         {
-            throw new NotImplementedException();
+            _movieDal.Update(entity);
         }
     }
 }
