@@ -486,7 +486,7 @@
                 <section class="ad-card create-card">
                     <div class="create-actions">
                         <button type="submit" class="ad-btn ad-btn--primary"><i class="bi bi-plus-lg"></i>Filmi Kaydet</button>
-                        <a class="ad-btn" href="/Admin/AdminMovie/Index/">Vazgeç</a>
+                        <a class="ad-btn" href="/Admin/AdminMovie/MovieList/">Vazgeç</a>
                     </div>
                 </section>
             </aside>
@@ -523,7 +523,7 @@
             $('previewTitleText').textContent = t || 'Film başlığı';
             $('previewInitial').textContent = t ? t.charAt(0).toLocaleUpperCase('tr-TR') : '?';
             $('previewImdb').textContent = $('MovieImdbRating').value || '–';
-            ('previewYear').textContent = (('MovieReleaseDate').value || '').slice(0, 4);
+            $('previewYear').textContent = ($('MovieReleaseDate').value || '').slice(0, 4);
             $('previewGenre').textContent = genre.value ? genre.options[genre.selectedIndex].text : 'Kategori';
             $('previewQuality').textContent = $('MovieQuality').value;
             $('previewTagline').textContent = $('MovieTagline').value.trim();

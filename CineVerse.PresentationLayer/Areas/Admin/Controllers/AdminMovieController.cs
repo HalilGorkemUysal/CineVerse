@@ -41,6 +41,7 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
         [HttpPost]
         public IActionResult CreateMovie(Movie movie)
         {
+            movie.MovieCreatedDate = DateTime.Now;
             _movieService.TInsert(movie);
 
             return RedirectToAction("MovieList");
