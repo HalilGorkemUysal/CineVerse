@@ -79,5 +79,23 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
 
             return RedirectToAction("MovieList");
         }
+
+        [HttpGet]
+        public IActionResult MovieListWithGenres()
+        {
+            var values = _movieService.TGetAllMoviesWithGenres();
+
+            return View(values);
+        }
+
+        [HttpGet]
+        public IActionResult MovieListWithFilter()
+        {
+            var values = _movieService.TGetListByFilter(x => x.MovieStatus == true).ToList();
+            var values2 = _movieService.TGetListByFilter(x => x.MovieTitle.Length >= 20).ToList();
+
+            return View(values);
+        }
+
     }
 }

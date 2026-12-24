@@ -1,9 +1,11 @@
 ﻿using CineVerse.BusinessLayer.Abstract;
+using CineVerse.BusinessLayer.Helpers;
 using CineVerse.DataAccessLayer.Abstract;
 using CineVerse.EntityLayer.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -26,13 +28,25 @@ namespace CineVerse.BusinessLayer.Concrete
             return _movieDal.GetAll();
         }
 
+        public List<Movie> TGetAllMoviesWithGenres()
+        {
+            return _movieDal.GetAllMoviesWithGenres();
+        }
+
         public Movie TGetById(int id)
         {
             return _movieDal.GetById(id);
         }
 
+        public List<Movie> TGetListByFilter(Expression<Func<Movie, bool>> filter)
+        {
+            return _movieDal.GetListByFilter(filter);
+        }
+
         public void TInsert(Movie entity)
         {
+            entity.MovieSlug = SlugHelper.GenerateSlug(entity.MovieTitle);
+
             _movieDal.Insert(entity);
         }
 

@@ -5,6 +5,7 @@ using FluentValidation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -46,14 +47,21 @@ namespace CineVerse.BusinessLayer.Concrete
             return _genreDal.GetById(id);
         }
 
+        public List<Genre> TGetListByFilter(Expression<Func<Genre, bool>> filter)
+        {
+            return _genreDal.GetListByFilter(filter);
+        }
+
         public void TInsert(Genre entity)
         {
-            var validationResult = _validator.Validate(entity);
-            if (!validationResult.IsValid)
-            {
-                throw new ValidationException(validationResult.Errors);
+            //var validationResult = _validator.Validate(entity);
+            //if (!validationResult.IsValid)
+            //{
+            //    throw new ValidationException(validationResult.Errors);
 
-            }
+            //}
+            _validator.ValidateAndThrow(entity);
+
             _genreDal.Insert(entity);
         }
 

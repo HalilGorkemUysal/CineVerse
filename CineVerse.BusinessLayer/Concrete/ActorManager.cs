@@ -4,6 +4,7 @@ using CineVerse.EntityLayer.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -36,6 +37,11 @@ namespace CineVerse.BusinessLayer.Concrete
         public Actor TGetById(int id)
         {
             return _actorDal.GetById(id);
+        }
+
+        public List<Actor> TGetListByFilter(Expression<Func<Actor, bool>> filter)
+        {
+            throw new NotImplementedException();
         }
 
         public void TInsert(Actor entity)

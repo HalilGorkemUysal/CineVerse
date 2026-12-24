@@ -1,4 +1,5 @@
-﻿using CineVerse.EntityLayer.Entities;
+﻿using CineVerse.BusinessLayer.Messages;
+using CineVerse.EntityLayer.Entities;
 using FluentValidation;
 using System;
 using System.Collections.Generic;
@@ -12,11 +13,11 @@ namespace CineVerse.BusinessLayer.ValidationRules
     {
         public GenreValidator()
         {
-            RuleFor(x => x.GenreTitle).NotEmpty().WithMessage("Başlığı boş geçemezsiniz!");
-            RuleFor(x => x.GenreTitle).MinimumLength(3).WithMessage("Lütfen en az 3 karakter veri girişi yapınız.");
-            RuleFor(x => x.GenreTitle).MaximumLength(30).WithMessage("Lütfen en fazla 30 karakter veri girişi yapınız");
+            RuleFor(x => x.GenreTitle).NotEmpty().WithMessage(GenreMessages.TitleRequired);
+            RuleFor(x => x.GenreTitle).MinimumLength(3).WithMessage(GenreMessages.TitleMinLength);
+            RuleFor(x => x.GenreTitle).MaximumLength(30).WithMessage(GenreMessages.TitleMaxLength);
 
-            RuleFor(x => x.GenreIcon).NotEmpty().WithMessage("Ikon boş geçilemez");
+            RuleFor(x => x.GenreIcon).NotEmpty().WithMessage(GenreMessages.IconRequired);
         }
     }
 }
