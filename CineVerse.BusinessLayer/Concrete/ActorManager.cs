@@ -29,6 +29,11 @@ namespace CineVerse.BusinessLayer.Concrete
             }
         }
 
+        public Actor TGetActorWithMoviesById(int id)
+        {
+            return _actorDal.GetActorWithMoviesById(id);
+        }
+
         public List<Actor> TGetAll()
         {
             return _actorDal.GetAll();

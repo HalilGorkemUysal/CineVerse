@@ -25,7 +25,7 @@
         public bool MovieIsFeatured { get; set; }
         public bool MovieIsTrending { get; set; }
         public bool MovieStatus { get; set; }
-        public DateTime MovieCreatedDate { get; set; }
+        public DateTime MovieCreatedDate { get; set; } = DateTime.Now;
 
         public List<MovieActor> MovieActors { get; set; }
 

@@ -145,6 +145,10 @@
         color: var(--ad-text-2);
     }
 
+    .clickable-row {
+        cursor: pointer;
+    }
+
     /* Detay penceresi */
     .movie-detail .modal-content {
         overflow: hidden;
@@ -466,7 +470,8 @@
                             var initial = string.IsNullOrWhiteSpace(item.MovieTitle) ? "?" : item.MovieTitle.Substring(0, 1).ToUpper(tr);
                             var filterTags = (item.MovieStatus ? "active" : "inactive") + (item.MovieIsFeatured ? " featured" : "") + (item.MovieIsTrending ? " trending" : "");
 
-                            <tr class="@(item.MovieStatus ? "" : "is-inactive")"
+                            <tr class="clickable-row @(item.MovieStatus ? "" : "is-inactive")"
+                                data-href="/Admin/AdminMovie/MovieDetail/@item.MovieId"
                                 data-search="@($"{item.MovieId} {item.MovieTitle} {item.MovieOriginalTitle}".ToLower(tr))"
                                 data-filter="@filterTags">
                                 <td class="col-id"><span class="id-chip">#@item.MovieId</span></td>
@@ -488,7 +493,7 @@
                                 <td>@item.MovieReleaseDate.Year</td>
                                 <td>@FormatDuration(item.MovieDuration)</td>
                                 <td><span class="imdb-cell"><i class="bi bi-star-fill"></i>@item.MovieImdbRating.ToString("0.0", tr)</span></td>
-                                <td>@item.Genre.GenreTitle</td>
+                                <td>@(item.Genre?.GenreTitle ?? "—")</td>
                                 <td>
                                     <div class="cell-stack">
                                         @if (!string.IsNullOrWhiteSpace(item.MovieQuality))
@@ -561,14 +566,15 @@
                                         <a class="row-action row-action--edit" href="/Admin/AdminMovie/UpdateMovie/@item.MovieId"
                                            title="Düzenle" aria-label="@item.MovieTitle filmini düzenle"><i class="bi bi-pencil-square"></i></a>
                                         <a class="row-action row-action--delete" href="/Admin/AdminMovie/DeleteMovie/@item.MovieId"
+                                           data-title="@item.MovieTitle"
                                            title="Sil" aria-label="@item.MovieTitle filmini sil"
-                                           onclick="return confirm('@item.MovieTitle filmi silinsin mi?');"><i class="bi bi-trash3"></i></a>
+                                           onclick="return confirm(this.dataset.title + ' filmi silinsin mi?');"><i class="bi bi-trash3"></i></a>
                                     </div>
                                 </td>
                             </tr>
                         }
                         <tr class="no-results-row" id="movieNoResults" hidden>
-                            <td colspan="9"><i class="bi bi-search d-block fs-4 mb-2"></i>Aramanızla eşleşen film bulunamadı.</td>
+                            <td colspan="10"><i class="bi bi-search d-block fs-4 mb-2"></i>Aramanızla eşleşen film bulunamadı.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -702,6 +708,16 @@
             status.className = 'status-badge ' + (d.status === 'Yayında' ? 'status-badge--active' : 'status-badge--inactive');
 
             document.getElementById('detailEditLink').href = d.editUrl;
+        });
+
+        // ----- Satıra tıklayınca detay sayfasına git -----
+        document.addEventListener('click', function (e) {
+            const row = e.target.closest('.clickable-row');
+            if (!row || e.target.closest('a, button, .col-actions')) return;
+            if (window.getSelection().toString()) return;
+
+            if (e.ctrlKey || e.metaKey) window.open(row.dataset.href, '_blank');
+            else window.location.href = row.dataset.href;
         });
 
         // ----- Arama ve durum filtresi -----

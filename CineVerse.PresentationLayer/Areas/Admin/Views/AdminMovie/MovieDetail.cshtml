@@ -1,0 +1,588 @@
+﻿@using System.Globalization
+@model List<CineVerse.EntityLayer.Entities.Movie>
+@{
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+    var movie = Model?.FirstOrDefault();
+
+    string Text(string value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
+    string Initial(string value) => string.IsNullOrWhiteSpace(value) ? "?" : value.Substring(0, 1).ToUpper(tr);
+    string FormatDuration(int minutes) => minutes <= 0 ? "—" : (minutes / 60 > 0 ? $"{minutes / 60} sa {minutes % 60} dk" : $"{minutes} dk");
+}
+
+<style>
+    /* Film listesiyle ortak parçalar */
+    .movie-cell {
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        min-width: 0;
+    }
+
+    .movie-thumb {
+        position: relative;
+        width: 42px;
+        height: 62px;
+        flex: 0 0 auto;
+        border-radius: 6px;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(145deg, rgba(229, 9, 70, .25), #151a26);
+        border: 1px solid var(--ad-border);
+        font-family: var(--ad-font-display);
+        font-weight: 700;
+        color: rgba(255, 255, 255, .7);
+    }
+
+        .movie-thumb img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .movie-cell__title {
+        display: block;
+        font-weight: 600;
+        color: var(--ad-text);
+    }
+
+    .movie-cell__meta {
+        display: block;
+        font-size: .74rem;
+        color: var(--ad-text-3);
+    }
+
+    .imdb-cell {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        font-family: var(--ad-font-display);
+        font-weight: 600;
+    }
+
+        .imdb-cell i {
+            color: #F5C518;
+        }
+
+    .mini-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: .25rem;
+        height: 22px;
+        padding: 0 .45rem;
+        border-radius: 5px;
+        font-size: .7rem;
+        font-weight: 600;
+        border: 1px solid var(--ad-border);
+        color: var(--ad-text-2);
+        background: var(--ad-content);
+        white-space: nowrap;
+    }
+
+    .mini-badge--quality {
+        color: #fff;
+        border-color: rgba(255, 255, 255, .25);
+    }
+
+    .flag-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: .25rem;
+        height: 22px;
+        padding: 0 .5rem;
+        border-radius: 20px;
+        font-size: .7rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .flag-chip--featured {
+        color: #fcd34d;
+        background: rgba(245, 158, 11, .1);
+        border: 1px solid rgba(245, 158, 11, .3);
+    }
+
+    .row-action--view:hover {
+        color: #a78bfa;
+        border-color: rgba(167, 139, 250, .45);
+    }
+
+    .clickable-row {
+        cursor: pointer;
+    }
+
+    .detail-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .35rem;
+        margin-top: .7rem;
+    }
+
+    .detail-section-title {
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: var(--ad-text-3);
+        margin: 0 0 .6rem;
+    }
+
+    .detail-desc {
+        max-width: 80ch;
+        color: rgba(248, 250, 252, .85);
+        line-height: 1.7;
+        margin: 0 0 1.4rem;
+        white-space: pre-line;
+    }
+
+    .detail-facts {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: 0;
+        border: 1px solid var(--ad-border);
+        border-radius: var(--ad-radius);
+        overflow: hidden;
+    }
+
+        .detail-facts > div {
+            padding: .75rem .9rem;
+            border-right: 1px solid var(--ad-border);
+            border-bottom: 1px solid var(--ad-border);
+            min-width: 0;
+        }
+
+            .detail-facts > div:nth-child(3n) {
+                border-right: 0;
+            }
+
+        .detail-facts dt {
+            font-size: .7rem;
+            font-weight: 600;
+            color: var(--ad-text-3);
+            margin-bottom: .15rem;
+        }
+
+        .detail-facts dd {
+            margin: 0;
+            font-size: .9rem;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+    /* Film kartı */
+    .film-card {
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+
+    .film-card__cover {
+        position: relative;
+        height: 300px;
+        background: #0b0f17;
+    }
+
+        .film-card__cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .film-card__cover::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, var(--ad-card) 0%, rgba(23, 28, 40, .55) 45%, rgba(23, 28, 40, .15) 100%);
+        }
+
+    .film-card__head {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: flex-end;
+        gap: 1.5rem;
+        margin: -150px 1.5rem 0;
+    }
+
+    .film-card__poster {
+        position: relative;
+        width: 170px;
+        aspect-ratio: 2 / 3;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #151a26;
+        border: 1px solid var(--ad-border);
+        box-shadow: 0 20px 40px -16px rgba(0, 0, 0, .9);
+        font-size: 2.5rem;
+        color: var(--ad-text-3);
+    }
+
+        .film-card__poster img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .film-card__title {
+        margin: 0;
+        font-size: clamp(1.5rem, 3vw, 2.1rem);
+        font-weight: 800;
+        letter-spacing: -.02em;
+        line-height: 1.15;
+    }
+
+    .film-card__body {
+        padding: 1.5rem;
+    }
+
+    /* Oyuncu penceresi */
+    .actor-modal__head {
+        display: flex;
+        align-items: center;
+        gap: 1.1rem;
+        margin-bottom: 1.4rem;
+    }
+
+    .actor-modal__photo {
+        width: 96px;
+        height: 128px;
+        font-size: 2rem;
+        border-radius: 10px;
+    }
+
+    .actor-modal__name {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 800;
+    }
+
+    .actor-modal__character {
+        margin: .2rem 0 0;
+        color: var(--ad-text-2);
+        font-size: .88rem;
+    }
+
+    @@media (max-width: 767.98px) {
+        .film-card__cover {
+            height: 210px;
+        }
+
+        .film-card__head {
+            flex-direction: column;
+            align-items: flex-start;
+            margin-top: -110px;
+        }
+
+        .film-card__poster {
+            width: 120px;
+        }
+
+        .detail-facts {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+            .detail-facts > div:nth-child(3n) {
+                border-right: 1px solid var(--ad-border);
+            }
+
+            .detail-facts > div:nth-child(2n) {
+                border-right: 0;
+            }
+    }
+</style>
+
+<main class="admin-content" id="adminContent" tabindex="-1">
+    @if (movie == null)
+    {
+        <div class="empty-state">
+            <div class="empty-state__icon"><i class="bi bi-film"></i></div>
+            <h3>Film Bulunamadı</h3>
+            <p>Bu film silinmiş veya bağlantı hatalı olabilir.</p>
+            <a class="ad-btn ad-btn--primary" href="/Admin/AdminMovie/MovieListWithGenres/"><i class="bi bi-arrow-left"></i>Listeye Dön</a>
+        </div>
+    }
+    else
+    {
+        var cast = movie.MovieActors.OrderByDescending(x => x.IsLeadingRole).ThenBy(x => x.CastOrder).ToList();
+        var leadCount = cast.Count(x => x.IsLeadingRole);
+
+        <!-- Sayfa başlığı -->
+        <section class="page-header" aria-labelledby="pageTitle">
+            <div>
+                <span class="page-header__eyebrow"><i class="bi bi-film"></i>İçerik Yönetimi</span>
+                <h1 id="pageTitle">Film Detayı</h1>
+                <p>Film bilgilerini ve oyuncu kadrosunu görüntüleyin.</p>
+            </div>
+            <div class="page-header__actions">
+                <a class="ad-btn" href="/Admin/AdminMovie/MovieListWithGenres/"><i class="bi bi-arrow-left"></i>Listeye Dön</a>
+                <a class="ad-btn ad-btn--primary" href="/Admin/AdminMovie/UpdateMovie/@movie.MovieId"><i class="bi bi-pencil-square"></i>Filmi Düzenle</a>
+            </div>
+        </section>
+
+        <!-- Özet kartları -->
+        <section class="stats-grid" aria-label="Film özeti">
+            <article class="ad-card stat-card">
+                <span class="stat-card__icon tone-warning"><i class="bi bi-star-half"></i></span>
+                <div class="stat-card__body">
+                    <span class="stat-card__label">IMDb Puanı</span>
+                    <div class="stat-card__value"><span>@movie.MovieImdbRating.ToString("0.0", tr)</span><small>/ 10</small></div>
+                </div>
+                <div class="stat-card__meter"><span style="width: @((int)(movie.MovieImdbRating * 10))%; background: var(--ad-warning)"></span></div>
+            </article>
+            <article class="ad-card stat-card">
+                <span class="stat-card__icon tone-info"><i class="bi bi-clock"></i></span>
+                <div class="stat-card__body">
+                    <span class="stat-card__label">Süre</span>
+                    <div class="stat-card__value"><span>@movie.MovieDuration</span><small>dakika</small></div>
+                </div>
+                <div class="stat-card__meter"><span style="width: 100%; background: var(--ad-info)"></span></div>
+            </article>
+            <article class="ad-card stat-card">
+                <span class="stat-card__icon tone-success"><i class="bi bi-calendar-event"></i></span>
+                <div class="stat-card__body">
+                    <span class="stat-card__label">Çıkış Yılı</span>
+                    <div class="stat-card__value"><span>@movie.MovieReleaseDate.Year</span></div>
+                </div>
+                <div class="stat-card__meter"><span style="width: 100%; background: var(--ad-success)"></span></div>
+            </article>
+            <article class="ad-card stat-card">
+                <span class="stat-card__icon tone-accent"><i class="bi bi-people"></i></span>
+                <div class="stat-card__body">
+                    <span class="stat-card__label">Oyuncu Kadrosu</span>
+                    <div class="stat-card__value"><span>@cast.Count</span><small>@leadCount başrol</small></div>
+                </div>
+                <div class="stat-card__meter"><span style="width: @(cast.Count > 0 ? leadCount * 100 / cast.Count : 0)%; background: var(--ad-accent)"></span></div>
+            </article>
+        </section>
+
+        <!-- Film kartı -->
+        <section class="ad-card film-card" aria-labelledby="movieTitle">
+            <div class="film-card__cover">
+                @if (!string.IsNullOrWhiteSpace(movie.MovieCoverImageUrl))
+                {
+                    <img src="@movie.MovieCoverImageUrl" alt="" onerror="this.remove()">
+                }
+            </div>
+
+            <div class="film-card__head">
+                <div class="film-card__poster">
+                    <i class="bi bi-film"></i>
+                    @if (!string.IsNullOrWhiteSpace(movie.MoviePosterUrl))
+                    {
+                        <img src="@movie.MoviePosterUrl" alt="@movie.MovieTitle afişi" onerror="this.remove()">
+                    }
+                </div>
+                <div>
+                    <h2 class="film-card__title" id="movieTitle">@movie.MovieTitle</h2>
+                    <div class="detail-badges">
+                        <span class="imdb-cell mini-badge"><i class="bi bi-star-fill"></i>@movie.MovieImdbRating.ToString("0.0", tr)</span>
+                        @if (!string.IsNullOrWhiteSpace(movie.MovieQuality))
+                        {
+                            <span class="mini-badge mini-badge--quality">@movie.MovieQuality</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(movie.MovieAgeRating))
+                        {
+                            <span class="mini-badge">@movie.MovieAgeRating</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="film-card__body">
+                <h3 class="detail-section-title">Açıklama</h3>
+                <p class="detail-desc">@(string.IsNullOrWhiteSpace(movie.MovieDescription) ? "Bu film için açıklama girilmemiş." : movie.MovieDescription)</p>
+
+                <h3 class="detail-section-title">Film Bilgileri</h3>
+                <dl class="detail-facts">
+                    <div><dt>Çıkış Tarihi</dt><dd>@movie.MovieReleaseDate.ToString("d MMMM yyyy", tr)</dd></div>
+                    <div><dt>Süre</dt><dd>@FormatDuration(movie.MovieDuration)</dd></div>
+                    <div><dt>Dil</dt><dd>@Text(movie.MovieLanguage)</dd></div>
+                    <div><dt>Ülke</dt><dd>@Text(movie.MovieCountry)</dd></div>
+                    <div><dt>Kalite</dt><dd>@Text(movie.MovieQuality)</dd></div>
+                    <div><dt>Yaş Sınırı</dt><dd>@Text(movie.MovieAgeRating)</dd></div>
+                </dl>
+            </div>
+        </section>
+
+        <!-- Oyuncu tablosu -->
+        <section class="ad-card table-card" aria-labelledby="castTitle">
+            <div class="table-card__head">
+                <div>
+                    <h2 class="table-card__title" id="castTitle">Karakterler ve Oyuncular</h2>
+                    <p class="table-card__subtitle">Oyuncu sayfası için satıra, hızlı önizleme için göz ikonuna tıklayın.</p>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                @if (cast.Any())
+                {
+                    <table class="ad-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Oyuncu</th>
+                                <th scope="col">Karakter</th>
+                                <th scope="col">Rol</th>
+                                <th scope="col">Doğum Tarihi</th>
+                                <th scope="col">Doğum Yeri</th>
+                                <th class="col-status" scope="col">Durum</th>
+                                <th class="col-actions" scope="col">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in cast)
+                            {
+                                var actor = item.Actor;
+                                var fullName = $"{actor.ActorName} {actor.ActorSurname}";
+                                var birthDate = actor.ActorBirthDate?.ToString("d MMMM yyyy", tr) ?? "—";
+
+                                <tr class="clickable-row" data-href="/Admin/AdminActor/ActorDetail/@item.ActorId">
+                                    <td>
+                                        <div class="movie-cell">
+                                            <span class="movie-thumb">
+                                                @Initial(actor.ActorName)
+                                                @if (!string.IsNullOrWhiteSpace(actor.ActorImageUrl))
+                                                {
+                                                    <img src="@actor.ActorImageUrl" alt="" loading="lazy" onerror="this.remove()">
+                                                }
+                                            </span>
+                                            <div>
+                                                <span class="movie-cell__title">@fullName</span>
+                                                <span class="movie-cell__meta">@Text(actor.ActorNationality)</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>@Text(item.CharacterName)</td>
+                                    <td>
+                                        @if (item.IsLeadingRole)
+                                        {
+                                            <span class="flag-chip flag-chip--featured"><i class="bi bi-star-fill"></i>Başrol</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="mini-badge">Yardımcı Rol</span>
+                                        }
+                                    </td>
+                                    <td>@birthDate</td>
+                                    <td>@Text(actor.ActorBirthPlace)</td>
+                                    <td class="col-status">
+                                        <span class="status-badge @(actor.ActorStatus ? "status-badge--active" : "status-badge--inactive")">@(actor.ActorStatus ? "Aktif" : "Pasif")</span>
+                                    </td>
+                                    <td class="col-actions">
+                                        <div class="row-actions">
+                                            <button class="row-action row-action--view" type="button" title="Oyuncuyu Gör" aria-label="@fullName bilgilerini gör"
+                                                    data-bs-toggle="modal" data-bs-target="#actorModal" data-actor-detail
+                                                    data-name="@fullName"
+                                                    data-initial="@Initial(actor.ActorName)"
+                                                    data-image="@actor.ActorImageUrl"
+                                                    data-character="@Text(item.CharacterName)"
+                                                    data-role="@(item.IsLeadingRole ? "Başrol" : "Yardımcı Rol")"
+                                                    data-birthdate="@birthDate"
+                                                    data-birthplace="@Text(actor.ActorBirthPlace)"
+                                                    data-nationality="@Text(actor.ActorNationality)"
+                                                    data-status="@(actor.ActorStatus ? "Aktif" : "Pasif")"
+                                                    data-biography="@actor.ActorBiography">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <div class="empty-state__icon"><i class="bi bi-people"></i></div>
+                        <h3>Henüz Oyuncu Yok</h3>
+                        <p>Bu filme oyuncu eklenmemiş.</p>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+</main>
+
+<!-- Oyuncu penceresi -->
+<div class="modal fade ad-modal" id="actorModal" tabindex="-1" aria-labelledby="actorModalName" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-body p-4">
+                <div class="actor-modal__head">
+                    <span class="movie-thumb actor-modal__photo" id="actorPhoto"></span>
+                    <div>
+                        <h2 class="actor-modal__name" id="actorModalName" data-actor="name"></h2>
+                        <p class="actor-modal__character">Karakter: <strong data-actor="character"></strong></p>
+                        <div class="detail-badges">
+                            <span class="mini-badge" data-actor="role"></span>
+                            <span class="status-badge" id="actorStatus"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="detail-section-title">Biyografi</h3>
+                <p class="detail-desc" id="actorBiography"></p>
+
+                <h3 class="detail-section-title">Kişisel Bilgiler</h3>
+                <dl class="detail-facts">
+                    <div><dt>Doğum Tarihi</dt><dd data-actor="birthdate"></dd></div>
+                    <div><dt>Doğum Yeri</dt><dd data-actor="birthplace"></dd></div>
+                    <div><dt>Uyruk</dt><dd data-actor="nationality"></dd></div>
+                </dl>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="ad-btn" data-bs-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        // ----- Göz ikonu: önizleme penceresini doldur -----
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-actor-detail]');
+            if (!btn) return;
+
+            const d = btn.dataset;
+            const modal = document.getElementById('actorModal');
+
+            modal.querySelectorAll('[data-actor]').forEach(function (el) {
+                el.textContent = d[el.dataset.actor] || '—';
+            });
+            document.getElementById('actorBiography').textContent = d.biography || 'Bu oyuncu için biyografi girilmemiş.';
+
+            const status = document.getElementById('actorStatus');
+            status.textContent = d.status;
+            status.className = 'status-badge ' + (d.status === 'Aktif' ? 'status-badge--active' : 'status-badge--inactive');
+
+            const photo = document.getElementById('actorPhoto');
+            photo.textContent = d.initial;
+            if (d.image) {
+                const img = document.createElement('img');
+                img.alt = d.name;
+                img.onerror = function () { img.remove(); };
+                img.src = d.image;
+                photo.appendChild(img);
+            }
+        });
+
+        // ----- Satır: oyuncu sayfasına git -----
+        document.addEventListener('click', function (e) {
+            const row = e.target.closest('.clickable-row');
+            if (!row || e.target.closest('a, button, .col-actions')) return;
+            if (window.getSelection().toString()) return;
+
+            if (e.ctrlKey || e.metaKey) window.open(row.dataset.href, '_blank');
+            else window.location.href = row.dataset.href;
+        });
+    })();
+</script>

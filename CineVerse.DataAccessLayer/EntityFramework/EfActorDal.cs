@@ -2,6 +2,7 @@
 using CineVerse.DataAccessLayer.Context;
 using CineVerse.DataAccessLayer.Repositories;
 using CineVerse.EntityLayer.Entities;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +16,16 @@ namespace CineVerse.DataAccessLayer.EntityFramework
         public EfActorDal(CineverseContext context) : base(context)
         {
             
+        }
+        public Actor GetActorWithMoviesById(int id)
+        {
+            var actor = _context.Actors.Where(x => x.ActorId == id)
+                .Include(x => x.MovieActors)
+                .ThenInclude(y => y.Movie)
+                .AsNoTracking()
+                .FirstOrDefault();
+
+            return actor;
         }
     }
 }

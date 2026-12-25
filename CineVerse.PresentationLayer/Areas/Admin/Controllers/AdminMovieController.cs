@@ -17,12 +17,6 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
             _genreService = genreService;
         }
 
-        public IActionResult MovieList()
-        {
-            var values = _movieService.TGetAll();
-            return View(values);
-        }
-
         [HttpGet]
         public IActionResult CreateMovie()
         {
@@ -41,7 +35,6 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
         [HttpPost]
         public IActionResult CreateMovie(Movie movie)
         {
-            movie.MovieCreatedDate = DateTime.Now;
             _movieService.TInsert(movie);
 
             return RedirectToAction("MovieList");
@@ -89,13 +82,11 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
         }
 
         [HttpGet]
-        public IActionResult MovieListWithFilter()
+        public IActionResult MovieDetail(int id)
         {
-            var values = _movieService.TGetListByFilter(x => x.MovieStatus == true).ToList();
-            var values2 = _movieService.TGetListByFilter(x => x.MovieTitle.Length >= 20).ToList();
+            var values = _movieService.TGetMovieWithActorsById(id);
 
             return View(values);
         }
-
     }
 }

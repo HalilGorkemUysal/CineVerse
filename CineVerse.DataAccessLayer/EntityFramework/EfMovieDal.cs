@@ -22,5 +22,16 @@ namespace CineVerse.DataAccessLayer.EntityFramework
         {
             return _context.Movies.Include(x => x.Genre).ToList();
         }
+
+        public List<Movie> GetMovieWithActorsById(int id)
+        {
+            var movieWithActors = _context.Movies.Where(x => x.MovieId == id)
+                .Include(x => x.MovieActors)
+                .ThenInclude(y => y.Actor)
+                .AsNoTracking()
+                .ToList();
+
+            return movieWithActors;
+        }
     }
 }
