@@ -10,6 +10,6 @@ namespace CineVerse.BusinessLayer.Abstract
     public interface IMovieService : IGenericService<Movie>
     {
         List<Movie> TGetAllMoviesWithGenres();
-        List<Movie> TGetMovieWithActorsById(int id);
+        List<Movie> TGetMovieWithGenresandAwardsAndActorsById(int id);
     }
 }

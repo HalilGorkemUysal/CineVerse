@@ -8,11 +8,13 @@
         public string ActorImageUrl { get; set; }
         public string ActorBiography { get; set; }
         public DateTime? ActorBirthDate { get; set; }
+        public DateTime? ActorDeathDate { get; set; }
         public string ActorBirthPlace { get; set; }
         public string ActorNationality { get; set; }
         public bool ActorStatus { get; set; }
 
         public List<MovieActor> MovieActors { get; set; }
+        public List<MovieAward> MovieAwards { get; set; } = new();
     }
 
 }

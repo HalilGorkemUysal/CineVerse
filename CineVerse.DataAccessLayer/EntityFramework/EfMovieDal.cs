@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace CineVerse.DataAccessLayer.EntityFramework
 {
-    public class EfMovieDal : GenericRepository<Movie> , IMovieDal
+    public class EfMovieDal : GenericRepository<Movie>, IMovieDal
     {
         public EfMovieDal(CineverseContext context) : base(context)
         {
@@ -22,16 +22,20 @@ namespace CineVerse.DataAccessLayer.EntityFramework
         {
             return _context.Movies.Include(x => x.Genre).ToList();
         }
-
-        public List<Movie> GetMovieWithActorsById(int id)
+        public List<Movie> GetMovieWithGenresandAwardsAndActorsById(int id)
         {
-            var movieWithActors = _context.Movies.Where(x => x.MovieId == id)
+            var values = _context.Movies.Where(x => x.MovieId == id)
+                .Include(x => x.Genre)
                 .Include(x => x.MovieActors)
-                .ThenInclude(y => y.Actor)
+                    .ThenInclude(y => y.Actor)
+                .Include(x => x.MovieAwards)
+                    .ThenInclude(y => y.Actor)
+                .Include(x=> x.MovieAwards)
+                    .ThenInclude(y=> y.Award)
                 .AsNoTracking()
                 .ToList();
 
-            return movieWithActors;
+            return values;
         }
     }
 }

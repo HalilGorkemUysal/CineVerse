@@ -31,5 +31,8 @@
 
         public int? GenreId { get; set; }
         public Genre Genre { get; set; }
+
+        public List<MovieAward> MovieAwards { get; set; } = new();
+
     }
 }

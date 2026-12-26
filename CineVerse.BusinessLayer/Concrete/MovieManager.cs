@@ -28,9 +28,9 @@ namespace CineVerse.BusinessLayer.Concrete
             return _movieDal.GetAll();
         }
 
-        public List<Movie> TGetMovieWithActorsById(int id)
+        public List<Movie> TGetMovieWithGenresandAwardsAndActorsById(int id)
         {
-            return _movieDal.GetMovieWithActorsById(id);
+            return _movieDal.GetMovieWithGenresandAwardsAndActorsById(id);
         }
 
         public List<Movie> TGetAllMoviesWithGenres()
@@ -59,5 +59,6 @@ namespace CineVerse.BusinessLayer.Concrete
         {
             _movieDal.Update(entity);
         }
+
     }
 }

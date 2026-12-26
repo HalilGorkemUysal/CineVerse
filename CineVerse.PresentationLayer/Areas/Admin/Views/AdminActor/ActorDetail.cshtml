@@ -10,12 +10,13 @@
     string Initial(string value) => string.IsNullOrWhiteSpace(value) ? "?" : value.Substring(0, 1).ToUpper(tr);
     string FormatDuration(int minutes) => minutes <= 0 ? "—" : (minutes / 60 > 0 ? $"{minutes / 60} sa {minutes % 60} dk" : $"{minutes} dk");
 
-    int? CalculateAge(DateTime? birthDate)
+    // Oyuncu vefat ettiyse yaş ölüm tarihine, yaşıyorsa bugüne göre hesaplanır
+    int? CalculateAge(DateTime? birthDate, DateTime? deathDate)
     {
         if (birthDate == null) return null;
-        var today = DateTime.Today;
-        var age = today.Year - birthDate.Value.Year;
-        if (birthDate.Value.Date > today.AddYears(-age)) age--;
+        var end = (deathDate ?? DateTime.Today).Date;
+        var age = end.Year - birthDate.Value.Year;
+        if (birthDate.Value.Date > end.AddYears(-age)) age--;
         return age;
     }
 }
@@ -279,7 +280,7 @@
     else
     {
         var fullName = $"{actor.ActorName} {actor.ActorSurname}";
-        var age = CalculateAge(actor.ActorBirthDate);
+        var age = CalculateAge(actor.ActorBirthDate, actor.ActorDeathDate);
         var roles = actor.MovieActors.OrderByDescending(x => x.Movie.MovieReleaseDate).ToList();
         var leadCount = roles.Count(x => x.IsLeadingRole);
         var averageImdb = roles.Any() ? roles.Average(x => x.Movie.MovieImdbRating) : 0m;
@@ -343,8 +344,15 @@
                 <dl class="detail-facts">
                     <div>
                         <dt>Doğum Tarihi</dt>
-                        <dd>@(actor.ActorBirthDate?.ToString("d MMMM yyyy", tr) ?? "—")@(age.HasValue ? $" ({age} yaş)" : "")</dd>
+                        <dd>@(actor.ActorBirthDate?.ToString("d MMMM yyyy", tr) ?? "—")@(age.HasValue && actor.ActorDeathDate == null ? $" ({age} yaş)" : "")</dd>
                     </div>
+                    @if (actor.ActorDeathDate != null)
+                    {
+                        <div>
+                            <dt>Ölüm Tarihi</dt>
+                            <dd>@actor.ActorDeathDate.Value.ToString("d MMMM yyyy", tr)@(age.HasValue ? $" ({age} yaşında)" : "")</dd>
+                        </div>
+                    }
                     <div><dt>Doğum Yeri</dt><dd>@Text(actor.ActorBirthPlace)</dd></div>
                     <div><dt>Uyruk</dt><dd>@Text(actor.ActorNationality)</dd></div>
                 </dl>

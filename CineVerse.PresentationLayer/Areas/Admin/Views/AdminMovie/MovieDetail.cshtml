@@ -9,6 +9,16 @@
     string Text(string value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
     string Initial(string value) => string.IsNullOrWhiteSpace(value) ? "?" : value.Substring(0, 1).ToUpper(tr);
     string FormatDuration(int minutes) => minutes <= 0 ? "—" : (minutes / 60 > 0 ? $"{minutes / 60} sa {minutes % 60} dk" : $"{minutes} dk");
+
+    // Oyuncu vefat ettiyse yaş ölüm tarihine, yaşıyorsa bugüne göre hesaplanır
+    string AgeText(DateTime? birth, DateTime? death)
+    {
+        if (birth == null) return "";
+        var end = (death ?? DateTime.Today).Date;
+        var age = end.Year - birth.Value.Year;
+        if (birth.Value.Date > end.AddYears(-age)) age--;
+        return death == null ? $"{age} yaşında" : $"{age} yaşında vefat etti";
+    }
 }
 
 <style>
@@ -243,6 +253,121 @@
         padding: 1.5rem;
     }
 
+    /* Aldığı ödüller */
+    .awards-card {
+        margin-bottom: 1.5rem;
+        padding: 1.5rem;
+    }
+
+    .awards-card__head {
+        margin-bottom: 1.4rem;
+    }
+
+    .award-group + .award-group {
+        margin-top: 1.4rem;
+        padding-top: 1.4rem;
+        border-top: 1px solid var(--ad-border);
+    }
+
+    .award-group__title {
+        display: flex;
+        align-items: center;
+        gap: .55rem;
+        margin: 0 0 .8rem;
+        font-size: .95rem;
+        font-weight: 700;
+    }
+
+        .award-group__title i {
+            color: #fcd34d;
+        }
+
+    .award-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+        gap: .7rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .award-item {
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        min-width: 0;
+        padding: .7rem .85rem;
+        border: 1px solid var(--ad-border);
+        border-radius: var(--ad-radius);
+    }
+
+    .award-item--actor {
+        border-color: rgba(245, 158, 11, .3);
+        background: rgba(245, 158, 11, .06);
+    }
+
+    .award-item__icon {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        color: #fcd34d;
+        background: rgba(245, 158, 11, .1);
+    }
+
+    .award-item__photos {
+        display: flex;
+        flex: 0 0 auto;
+    }
+
+        .award-item__photos .movie-thumb + .movie-thumb {
+            margin-left: -14px;
+            box-shadow: -3px 0 8px rgba(0, 0, 0, .45);
+        }
+
+    .award-item__body {
+        min-width: 0;
+    }
+
+    .award-item__name {
+        display: block;
+        font-size: .87rem;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--ad-text);
+    }
+
+    .award-item__actors {
+        display: block;
+        margin-top: .15rem;
+        font-size: .8rem;
+        color: var(--ad-text-2);
+    }
+
+        .award-item__actors a {
+            color: #fcd34d;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+            .award-item__actors a:hover,
+            .award-item__actors a:focus-visible {
+                text-decoration: underline;
+            }
+
+    .award-item__year {
+        display: block;
+        margin-top: .15rem;
+        font-size: .74rem;
+        color: var(--ad-text-3);
+    }
+
+    .cast-award {
+        margin-top: .35rem;
+    }
+
     /* Oyuncu penceresi */
     .actor-modal__head {
         display: flex;
@@ -313,6 +438,30 @@
     {
         var cast = movie.MovieActors.OrderByDescending(x => x.IsLeadingRole).ThenBy(x => x.CastOrder).ToList();
         var leadCount = cast.Count(x => x.IsLeadingRole);
+
+        // Ödüller: "Oscar - En İyi Film" => kurum "Oscar", dal "En İyi Film"
+        // Aynı ödülü birlikte alan oyuncular tek kutuda toplanır
+        var trComparer = StringComparer.Create(tr, true);
+        var awards = movie.MovieAwards
+            .Where(x => x.Award != null)
+            .GroupBy(x => new { x.AwardId, x.Award.AwardName, x.AwardYear })
+            .Select(g =>
+            {
+                var parts = g.Key.AwardName.Split(" - ", 2);
+                return new
+                {
+                    Organization = parts[0],
+                    Category = parts.Length > 1 ? parts[1] : parts[0],
+                    Year = g.Key.AwardYear,
+                    Actors = g.Where(x => x.Actor != null).Select(x => x.Actor).ToList()
+                };
+            })
+            .ToList();
+        var awardGroups = awards
+            .GroupBy(x => x.Organization)
+            .OrderByDescending(g => g.Count())
+            .ThenBy(g => g.Key, trComparer)
+            .ToList();
 
         <!-- Sayfa başlığı -->
         <section class="page-header" aria-labelledby="pageTitle">
@@ -392,6 +541,14 @@
                         {
                             <span class="mini-badge">@movie.MovieAgeRating</span>
                         }
+                        @if (movie.Genre != null)
+                        {
+                            <span class="mini-badge"><i class="@movie.Genre.GenreIcon"></i>@movie.Genre.GenreTitle</span>
+                        }
+                        @if (awards.Any())
+                        {
+                            <span class="flag-chip flag-chip--featured"><i class="bi bi-trophy-fill"></i>@awards.Count Ödül</span>
+                        }
                     </div>
                 </div>
             </div>
@@ -411,6 +568,71 @@
                 </dl>
             </div>
         </section>
+
+        <!-- Aldığı ödüller: filmin ödülü yoksa görünmez -->
+        @if (awards.Any())
+        {
+            <section class="ad-card awards-card" aria-labelledby="awardsTitle">
+                <div class="awards-card__head">
+                    <h2 class="table-card__title" id="awardsTitle">Aldığı Ödüller</h2>
+                    <p class="table-card__subtitle">Oyunculara verilen ödüller, ödülü alan oyuncuyla birlikte gösterilir.</p>
+                </div>
+
+                @foreach (var awardGroup in awardGroups)
+                {
+                    <div class="award-group">
+                        <h3 class="award-group__title">
+                            <i class="bi bi-trophy-fill" aria-hidden="true"></i>@awardGroup.Key
+                            <span class="mini-badge">@awardGroup.Count() ödül</span>
+                        </h3>
+                        <ul class="award-list">
+                            @foreach (var award in awardGroup.OrderByDescending(x => x.Actors.Any()).ThenBy(x => x.Category, trComparer))
+                            {
+                                <li class="award-item @(award.Actors.Any() ? "award-item--actor" : "")">
+                                    @if (award.Actors.Any())
+                                    {
+                                        <span class="award-item__photos" aria-hidden="true">
+                                            @foreach (var winner in award.Actors)
+                                            {
+                                                <span class="movie-thumb">
+                                                    @Initial(winner.ActorName)
+                                                    @if (!string.IsNullOrWhiteSpace(winner.ActorImageUrl))
+                                                    {
+                                                        <img src="@winner.ActorImageUrl" alt="" loading="lazy" onerror="this.remove()">
+                                                    }
+                                                </span>
+                                            }
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="award-item__icon" aria-hidden="true"><i class="bi bi-award"></i></span>
+                                    }
+                                    <div class="award-item__body">
+                                        <span class="award-item__name">@award.Category</span>
+                                        @if (award.Actors.Any())
+                                        {
+                                            <span class="award-item__actors">
+                                                @for (var i = 0; i < award.Actors.Count; i++)
+                                                {
+                                                    var winner = award.Actors[i];
+                                                    <a href="/Admin/AdminActor/ActorDetail/@winner.ActorId">@winner.ActorName @winner.ActorSurname</a>
+                                                    @(i < award.Actors.Count - 1 ? ", " : "")
+                                                }
+                                            </span>
+                                        }
+                                        @if (award.Year != null)
+                                        {
+                                            <span class="award-item__year">@award.Year</span>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </section>
+        }
 
         <!-- Oyuncu tablosu -->
         <section class="ad-card table-card" aria-labelledby="castTitle">
@@ -442,6 +664,9 @@
                                 var actor = item.Actor;
                                 var fullName = $"{actor.ActorName} {actor.ActorSurname}";
                                 var birthDate = actor.ActorBirthDate?.ToString("d MMMM yyyy", tr) ?? "—";
+                                var deathDate = actor.ActorDeathDate?.ToString("d MMMM yyyy", tr);
+                                var ageText = AgeText(actor.ActorBirthDate, actor.ActorDeathDate);
+                                var actorAwards = movie.MovieAwards.Where(x => x.ActorId == item.ActorId && x.Award != null).Select(x => x.Award.AwardName).Distinct().ToList();
 
                                 <tr class="clickable-row" data-href="/Admin/AdminActor/ActorDetail/@item.ActorId">
                                     <td>
@@ -456,6 +681,10 @@
                                             <div>
                                                 <span class="movie-cell__title">@fullName</span>
                                                 <span class="movie-cell__meta">@Text(actor.ActorNationality)</span>
+                                                @if (actorAwards.Any())
+                                                {
+                                                    <span class="flag-chip flag-chip--featured cast-award" title="@string.Join(", ", actorAwards)"><i class="bi bi-trophy-fill"></i>@actorAwards.Count ödül</span>
+                                                }
                                             </div>
                                         </div>
                                     </td>
@@ -470,7 +699,17 @@
                                             <span class="mini-badge">Yardımcı Rol</span>
                                         }
                                     </td>
-                                    <td>@birthDate</td>
+                                    <td>
+                                        @birthDate
+                                        @if (deathDate != null)
+                                        {
+                                            <span class="movie-cell__meta">Ölüm: @deathDate</span>
+                                        }
+                                        @if (ageText != "")
+                                        {
+                                            <span class="movie-cell__meta">@ageText</span>
+                                        }
+                                    </td>
                                     <td>@Text(actor.ActorBirthPlace)</td>
                                     <td class="col-status">
                                         <span class="status-badge @(actor.ActorStatus ? "status-badge--active" : "status-badge--inactive")">@(actor.ActorStatus ? "Aktif" : "Pasif")</span>
@@ -485,9 +724,12 @@
                                                     data-character="@Text(item.CharacterName)"
                                                     data-role="@(item.IsLeadingRole ? "Başrol" : "Yardımcı Rol")"
                                                     data-birthdate="@birthDate"
+                                                    data-deathdate="@deathDate"
+                                                    data-age="@ageText"
                                                     data-birthplace="@Text(actor.ActorBirthPlace)"
                                                     data-nationality="@Text(actor.ActorNationality)"
                                                     data-status="@(actor.ActorStatus ? "Aktif" : "Pasif")"
+                                                    data-awards="@string.Join("\n", actorAwards)"
                                                     data-biography="@actor.ActorBiography">
                                                 <i class="bi bi-eye"></i>
                                             </button>
@@ -531,11 +773,18 @@
                 <h3 class="detail-section-title">Biyografi</h3>
                 <p class="detail-desc" id="actorBiography"></p>
 
+                <div id="actorAwards" hidden>
+                    <h3 class="detail-section-title">Bu Filmle Aldığı Ödüller</h3>
+                    <p class="detail-desc" id="actorAwardList"></p>
+                </div>
+
                 <h3 class="detail-section-title">Kişisel Bilgiler</h3>
                 <dl class="detail-facts">
                     <div><dt>Doğum Tarihi</dt><dd data-actor="birthdate"></dd></div>
                     <div><dt>Doğum Yeri</dt><dd data-actor="birthplace"></dd></div>
                     <div><dt>Uyruk</dt><dd data-actor="nationality"></dd></div>
+                    <div><dt>Yaş</dt><dd data-actor="age"></dd></div>
+                    <div id="actorDeath"><dt>Ölüm Tarihi</dt><dd data-actor="deathdate"></dd></div>
                 </dl>
             </div>
             <div class="modal-footer">
@@ -559,6 +808,9 @@
                 el.textContent = d[el.dataset.actor] || '—';
             });
             document.getElementById('actorBiography').textContent = d.biography || 'Bu oyuncu için biyografi girilmemiş.';
+            document.getElementById('actorDeath').hidden = !d.deathdate;
+            document.getElementById('actorAwards').hidden = !d.awards;
+            document.getElementById('actorAwardList').textContent = d.awards || '';
 
             const status = document.getElementById('actorStatus');
             status.textContent = d.status;

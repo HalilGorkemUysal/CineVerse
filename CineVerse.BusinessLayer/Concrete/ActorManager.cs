@@ -29,6 +29,11 @@ namespace CineVerse.BusinessLayer.Concrete
             }
         }
 
+        public List<Actor> TGetActorsWithMovies()
+        {
+            return _actorDal.GetActorsWithMovies();
+        }
+
         public Actor TGetActorWithMoviesById(int id)
         {
             return _actorDal.GetActorWithMoviesById(id);
@@ -46,7 +51,7 @@ namespace CineVerse.BusinessLayer.Concrete
 
         public List<Actor> TGetListByFilter(Expression<Func<Actor, bool>> filter)
         {
-            throw new NotImplementedException();
+            return _actorDal.GetListByFilter(filter);
         }
 
         public void TInsert(Actor entity)

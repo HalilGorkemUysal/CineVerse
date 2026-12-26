@@ -33,7 +33,7 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
             try
             {
                 _genreService.TInsert(genre);
-                return RedirectToAction("CategoryList");
+                return RedirectToAction("GenreList");
             }
             catch (ValidationException ex)
             {

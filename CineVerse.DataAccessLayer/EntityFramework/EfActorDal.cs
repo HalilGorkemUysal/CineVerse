@@ -15,8 +15,9 @@ namespace CineVerse.DataAccessLayer.EntityFramework
     {
         public EfActorDal(CineverseContext context) : base(context)
         {
-            
+
         }
+
         public Actor GetActorWithMoviesById(int id)
         {
             var actor = _context.Actors.Where(x => x.ActorId == id)
@@ -27,5 +28,17 @@ namespace CineVerse.DataAccessLayer.EntityFramework
 
             return actor;
         }
+
+        public List<Actor> GetActorsWithMovies()
+        {
+            var values = _context.Actors
+                .Include(x => x.MovieActors)
+                .ThenInclude(y => y.Movie)
+                .AsNoTracking()
+                .ToList();
+
+            return values;
+        }
+
     }
 }
