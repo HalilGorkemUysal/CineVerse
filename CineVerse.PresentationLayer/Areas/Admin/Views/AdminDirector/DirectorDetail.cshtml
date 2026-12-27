@@ -1,0 +1,591 @@
+﻿@using System.Globalization
+@model CineVerse.EntityLayer.Entities.Director
+@{
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+    var director = Model;
+
+    string Initial(string value) => string.IsNullOrWhiteSpace(value) ? "?" : value.Substring(0, 1).ToUpper(tr);
+    string FormatDuration(int minutes) => minutes / 60 > 0 ? $"{minutes / 60} sa {minutes % 60} dk" : $"{minutes} dk";
+
+    // 1.006.000.000 => "1 milyar $"
+    string FormatMoney(decimal value) =>
+        value >= 1000000000m ? (value / 1000000000m).ToString("0.#", tr) + " milyar $" :
+        value >= 1000000m ? (value / 1000000m).ToString("0", tr) + " milyon $" :
+        value > 0 ? value.ToString("N0", tr) + " $" : "—";
+
+    // Yönetmen vefat ettiyse yaş ölüm tarihine, yaşıyorsa bugüne göre hesaplanır
+    string AgeText(DateTime birth, DateTime? death)
+    {
+        var end = (death ?? DateTime.Today).Date;
+        var age = end.Year - birth.Year;
+        if (birth.Date > end.AddYears(-age)) age--;
+        return death == null ? $"{age} yaşında" : $"{age} yaşında vefat etti";
+    }
+
+    // Orijinal başlık varsa o, yoksa film başlığı
+    string MainTitle(CineVerse.EntityLayer.Entities.Movie movie) =>
+        string.IsNullOrWhiteSpace(movie.MovieOriginalTitle) ? movie.MovieTitle : movie.MovieOriginalTitle;
+}
+
+<style>
+    /* Üst alan */
+    .director-hero {
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+
+    .director-hero__cover {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, rgba(229, 9, 70, .22), transparent 60%);
+    }
+
+        .director-hero__cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: .38;
+        }
+
+        .director-hero__cover::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, var(--ad-card) 0%, rgba(23, 28, 40, .82) 50%, rgba(23, 28, 40, .45) 100%), linear-gradient(0deg, var(--ad-card) 0%, transparent 55%);
+        }
+
+    .director-hero__content {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        padding: 2rem;
+    }
+
+    .director-hero__photo {
+        position: relative;
+        width: 210px;
+        aspect-ratio: 3 / 4;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 14px;
+        border: 1px solid var(--ad-border);
+        background: linear-gradient(145deg, rgba(229, 9, 70, .25), #151a26);
+        box-shadow: 0 24px 48px -18px rgba(0, 0, 0, .9);
+        font-family: var(--ad-font-display);
+        font-size: 3.5rem;
+        font-weight: 700;
+        color: rgba(255, 255, 255, .7);
+    }
+
+        .director-hero__photo img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 20%;
+        }
+
+    .director-hero__info {
+        min-width: 0;
+    }
+
+    .director-hero__name {
+        margin: 0 0 .8rem;
+        font-size: clamp(1.7rem, 4vw, 2.6rem);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -.02em;
+        overflow-wrap: anywhere;
+    }
+
+    .director-hero__dates {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .4rem 1.4rem;
+        margin: 0 0 1.1rem;
+        padding: 0;
+        list-style: none;
+        font-size: .9rem;
+        color: var(--ad-text-2);
+    }
+
+        .director-hero__dates i {
+            margin-right: .45rem;
+            color: var(--ad-accent);
+        }
+
+    .director-hero__bio {
+        max-width: 68ch;
+        margin: 0;
+        line-height: 1.75;
+        color: rgba(248, 250, 252, .88);
+        white-space: pre-line;
+    }
+
+    /* Bölümler */
+    .director-section {
+        margin-bottom: 1.5rem;
+        padding: 1.5rem;
+    }
+
+    .director-section__head {
+        margin-bottom: 1.25rem;
+    }
+
+    .director-section__empty {
+        margin: 0;
+        color: var(--ad-text-2);
+    }
+
+    /* Yönettiği filmler */
+    .film-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+        gap: 1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .film-item {
+        display: flex;
+        gap: 1.1rem;
+        height: 100%;
+        padding: 1rem;
+        border: 1px solid var(--ad-border);
+        border-radius: 12px;
+        background: var(--ad-content);
+        color: inherit;
+        text-decoration: none;
+        transition: border-color .15s, transform .15s;
+    }
+
+        .film-item:hover,
+        .film-item:focus-visible {
+            border-color: var(--ad-accent);
+            transform: translateY(-2px);
+            color: inherit;
+        }
+
+    .film-item__poster {
+        position: relative;
+        width: 104px;
+        height: 156px;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 8px;
+        background: #151a26;
+        font-size: 1.6rem;
+        color: var(--ad-text-3);
+    }
+
+        .film-item__poster img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .film-item__body {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .film-item__title {
+        display: block;
+        font-size: 1.05rem;
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--ad-text);
+    }
+
+    .film-item__subtitle {
+        display: block;
+        margin-top: .15rem;
+        font-size: .82rem;
+        color: var(--ad-text-3);
+    }
+
+    .film-item__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .25rem .9rem;
+        margin-top: .55rem;
+        font-size: .8rem;
+        color: var(--ad-text-2);
+    }
+
+        .film-item__meta .bi-star-fill {
+            color: #F5C518;
+        }
+
+        .film-item__meta .bi-trophy-fill {
+            color: #fcd34d;
+        }
+
+    .film-item__note {
+        display: block;
+        margin-top: .75rem;
+        padding: .6rem .8rem;
+        border-radius: 8px;
+        background: rgba(229, 9, 70, .08);
+        font-size: .84rem;
+        line-height: 1.55;
+        color: rgba(248, 250, 252, .88);
+    }
+
+    .film-item__note-label {
+        display: block;
+        margin-bottom: .15rem;
+        font-size: .72rem;
+        font-weight: 700;
+        color: #ff6b93;
+    }
+
+    /* Aldığı ödüller */
+    .award-group + .award-group {
+        margin-top: 1.4rem;
+        padding-top: 1.4rem;
+        border-top: 1px solid var(--ad-border);
+    }
+
+    .award-group__title {
+        display: flex;
+        align-items: center;
+        gap: .55rem;
+        margin: 0 0 .8rem;
+        font-size: .95rem;
+        font-weight: 700;
+    }
+
+        .award-group__title i {
+            color: #fcd34d;
+        }
+
+    .award-group__count {
+        padding: .1rem .45rem;
+        border: 1px solid var(--ad-border);
+        border-radius: 5px;
+        font-size: .7rem;
+        font-weight: 600;
+        color: var(--ad-text-2);
+    }
+
+    .award-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+        gap: .7rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .award-item {
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        min-width: 0;
+        padding: .75rem .9rem;
+        border: 1px solid rgba(245, 158, 11, .3);
+        border-radius: var(--ad-radius);
+        background: rgba(245, 158, 11, .06);
+    }
+
+    .award-item__icon {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        color: #fcd34d;
+        background: rgba(245, 158, 11, .12);
+    }
+
+    .award-item__name {
+        display: block;
+        font-size: .88rem;
+        font-weight: 600;
+        line-height: 1.35;
+    }
+
+    .award-item__meta {
+        display: block;
+        margin-top: .15rem;
+        font-size: .78rem;
+        color: var(--ad-text-2);
+    }
+
+        .award-item__meta a {
+            color: #fcd34d;
+            text-decoration: none;
+        }
+
+            .award-item__meta a:hover,
+            .award-item__meta a:focus-visible {
+                text-decoration: underline;
+            }
+
+    @@media (max-width: 767.98px) {
+        .director-hero__content {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1.25rem;
+            padding: 1.25rem;
+        }
+
+        .director-hero__photo {
+            width: 150px;
+        }
+
+        .film-item__poster {
+            width: 80px;
+            height: 120px;
+        }
+    }
+</style>
+
+<main class="admin-content" id="adminContent" tabindex="-1">
+    @if (director == null)
+    {
+        <div class="empty-state">
+            <div class="empty-state__icon"><i class="bi bi-camera-reels"></i></div>
+            <h3>Yönetmen Bulunamadı</h3>
+            <p>Bu yönetmen silinmiş veya bağlantı hatalı olabilir.</p>
+            <a class="ad-btn ad-btn--primary" href="/Admin/AdminDirector/DirectorList/"><i class="bi bi-arrow-left"></i>Listeye Dön</a>
+        </div>
+    }
+    else
+    {
+        var fullName = $"{director.FirstName} {director.LastName}";
+        var films = director.MovieDirectors
+            .Where(x => x.Movie != null)
+            .OrderByDescending(x => x.Movie.MovieReleaseDate)
+            .ToList();
+        var averageImdb = films.Any() ? films.Average(x => x.Movie.MovieImdbRating) : 0m;
+        var totalBoxOffice = films.Sum(x => x.Movie.MovieBoxOffice);
+
+        // Üst alanın arka planı: yönetmenin en yüksek puanlı filminin kapağı
+        var coverUrl = films
+            .Where(x => !string.IsNullOrWhiteSpace(x.Movie.MovieCoverImageUrl))
+            .OrderByDescending(x => x.Movie.MovieImdbRating)
+            .Select(x => x.Movie.MovieCoverImageUrl)
+            .FirstOrDefault();
+
+        // Ödüller: "Oscar - En İyi Yönetmen" => kurum "Oscar", dal "En İyi Yönetmen"
+        var awards = director.MovieAwards
+            .Where(x => x.Award != null)
+            .Select(x =>
+            {
+                var parts = x.Award.AwardName.Split(" - ", 2);
+                return new
+                {
+                    Organization = parts[0],
+                    Category = parts.Length > 1 ? parts[1] : parts[0],
+                    Year = x.AwardYear,
+                    Movie = films.FirstOrDefault(f => f.MovieId == x.MovieId)?.Movie
+                };
+            })
+            .ToList();
+        var awardGroups = awards
+            .GroupBy(x => x.Organization)
+            .OrderByDescending(g => g.Count())
+            .ThenBy(g => g.Key, StringComparer.Create(tr, true))
+            .ToList();
+
+        <!-- Sayfa başlığı -->
+        <section class="page-header" aria-labelledby="pageTitle">
+            <div>
+                <span class="page-header__eyebrow"><i class="bi bi-camera-reels"></i>İçerik Yönetimi</span>
+                <h1 id="pageTitle">Yönetmen Detayı</h1>
+                <p>Yönetmenin bilgilerini, filmlerini ve ödüllerini görüntüleyin.</p>
+            </div>
+            <div class="page-header__actions">
+                <a class="ad-btn" href="/Admin/AdminDirector/DirectorList/"><i class="bi bi-arrow-left"></i>Listeye Dön</a>
+            </div>
+        </section>
+
+        <!-- Yönetmen bilgileri -->
+        <section class="ad-card director-hero" aria-labelledby="directorName">
+            <div class="director-hero__cover" aria-hidden="true">
+                @if (coverUrl != null)
+                {
+                    <img src="@coverUrl" alt="" onerror="this.remove()">
+                }
+            </div>
+            <div class="director-hero__content">
+                <div class="director-hero__photo">
+                    @Initial(director.FirstName)
+                    @if (!string.IsNullOrWhiteSpace(director.ImageUrl))
+                    {
+                        <img src="@director.ImageUrl" alt="@fullName" onerror="this.remove()">
+                    }
+                </div>
+                <div class="director-hero__info">
+                    <h2 class="director-hero__name" id="directorName">@fullName</h2>
+                    @if (director.BirthDate != null || director.DeathDate != null)
+                    {
+                        <ul class="director-hero__dates">
+                            @if (director.BirthDate != null)
+                            {
+                                <li><i class="bi bi-calendar-event" aria-hidden="true"></i>Doğum: @director.BirthDate.Value.ToString("d MMMM yyyy", tr)</li>
+                            }
+                            @if (director.DeathDate != null)
+                            {
+                                <li><i class="bi bi-calendar-x" aria-hidden="true"></i>Ölüm: @director.DeathDate.Value.ToString("d MMMM yyyy", tr)</li>
+                            }
+                            @if (director.BirthDate != null)
+                            {
+                                <li><i class="bi bi-person" aria-hidden="true"></i>@AgeText(director.BirthDate.Value, director.DeathDate)</li>
+                            }
+                        </ul>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(director.Biography))
+                    {
+                        <p class="director-hero__bio">@director.Biography</p>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <!-- Özet kartları -->
+        <section class="stats-grid" aria-label="Yönetmen özeti">
+            <article class="ad-card stat-card">
+                <span class="stat-card__icon tone-accent"><i class="bi bi-film"></i></span>
+                <div class="stat-card__body">
+                    <span class="stat-card__label">Yönettiği Film</span>
+                    <div class="stat-card__value"><span>@films.Count</span></div>
+                </div>
+            </article>
+            <article class="ad-card stat-card">
+                <span class="stat-card__icon tone-warning"><i class="bi bi-trophy"></i></span>
+                <div class="stat-card__body">
+                    <span class="stat-card__label">Aldığı Ödül</span>
+                    <div class="stat-card__value"><span>@awards.Count</span></div>
+                </div>
+            </article>
+            <article class="ad-card stat-card">
+                <span class="stat-card__icon tone-info"><i class="bi bi-star-half"></i></span>
+                <div class="stat-card__body">
+                    <span class="stat-card__label">Ortalama IMDb</span>
+                    <div class="stat-card__value"><span>@(films.Any() ? averageImdb.ToString("0.0", tr) : "—")</span><small>/ 10</small></div>
+                </div>
+            </article>
+            <article class="ad-card stat-card">
+                <span class="stat-card__icon tone-success"><i class="bi bi-cash-stack"></i></span>
+                <div class="stat-card__body">
+                    <span class="stat-card__label">Toplam Gişe</span>
+                    <div class="stat-card__value"><span>@FormatMoney(totalBoxOffice)</span></div>
+                </div>
+            </article>
+        </section>
+
+        <!-- Yönettiği filmler -->
+        <section class="ad-card director-section" aria-labelledby="filmsTitle">
+            <div class="director-section__head">
+                <h2 class="table-card__title" id="filmsTitle">Yönettiği Filmler</h2>
+                <p class="table-card__subtitle">Film detayı için filme tıklayın.</p>
+            </div>
+            @if (films.Any())
+            {
+                <ul class="film-list">
+                    @foreach (var film in films)
+                    {
+                        var movie = film.Movie;
+                        var hasOriginal = !string.IsNullOrWhiteSpace(movie.MovieOriginalTitle) && movie.MovieOriginalTitle != movie.MovieTitle;
+                        var filmAwardCount = director.MovieAwards.Count(x => x.MovieId == film.MovieId);
+
+                        <li>
+                            <a class="film-item" href="/Admin/AdminMovie/MovieDetail/@movie.MovieId">
+                                <span class="film-item__poster">
+                                    <i class="bi bi-film" aria-hidden="true"></i>
+                                    @if (!string.IsNullOrWhiteSpace(movie.MoviePosterUrl))
+                                    {
+                                        <img src="@movie.MoviePosterUrl" alt="" loading="lazy" onerror="this.remove()">
+                                    }
+                                </span>
+                                <span class="film-item__body">
+                                    <span class="film-item__title">@MainTitle(movie)</span>
+                                    @if (hasOriginal)
+                                    {
+                                        <span class="film-item__subtitle">@movie.MovieTitle</span>
+                                    }
+                                    <span class="film-item__meta">
+                                        <span>@movie.MovieReleaseDate.Year</span>
+                                        @if (movie.MovieDuration > 0)
+                                        {
+                                            <span>@FormatDuration(movie.MovieDuration)</span>
+                                        }
+                                        <span><i class="bi bi-star-fill" aria-hidden="true"></i> @movie.MovieImdbRating.ToString("0.0", tr)</span>
+                                        @if (filmAwardCount > 0)
+                                        {
+                                            <span><i class="bi bi-trophy-fill" aria-hidden="true"></i> @filmAwardCount ödül</span>
+                                        }
+                                    </span>
+                                    @if (!string.IsNullOrWhiteSpace(film.DirectorNotes))
+                                    {
+                                        <span class="film-item__note">
+                                            <span class="film-item__note-label">Yönetmen Notu</span>
+                                            @film.DirectorNotes
+                                        </span>
+                                    }
+                                </span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="director-section__empty">Bu yönetmene bağlı film yok.</p>
+            }
+        </section>
+
+        <!-- Aldığı ödüller: ödülü yoksa görünmez -->
+        @if (awards.Any())
+        {
+            <section class="ad-card director-section" aria-labelledby="awardsTitle">
+                <div class="director-section__head">
+                    <h2 class="table-card__title" id="awardsTitle">Aldığı Ödüller</h2>
+                </div>
+                @foreach (var awardGroup in awardGroups)
+                {
+                    <div class="award-group">
+                        <h3 class="award-group__title">
+                            <i class="bi bi-trophy-fill" aria-hidden="true"></i>@awardGroup.Key
+                            <span class="award-group__count">@awardGroup.Count() ödül</span>
+                        </h3>
+                        <ul class="award-list">
+                            @foreach (var award in awardGroup.OrderByDescending(x => x.Year))
+                            {
+                                <li class="award-item">
+                                    <span class="award-item__icon" aria-hidden="true"><i class="bi bi-award"></i></span>
+                                    <div>
+                                        <span class="award-item__name">@award.Category</span>
+                                        <span class="award-item__meta">
+                                            @if (award.Movie != null)
+                                            {
+                                                <a href="/Admin/AdminMovie/MovieDetail/@award.Movie.MovieId">@MainTitle(award.Movie)</a>
+                                            }
+                                            @(award.Movie != null && award.Year != null ? "·" : "") @award.Year
+                                        </span>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </section>
+        }
+    }
+</main>

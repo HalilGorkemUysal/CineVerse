@@ -27,12 +27,14 @@
         public bool MovieStatus { get; set; }
         public DateTime MovieCreatedDate { get; set; } = DateTime.Now;
 
-        public List<MovieActor> MovieActors { get; set; }
+        public List<MovieActor> MovieActors { get; set; } = new();
 
         public int? GenreId { get; set; }
         public Genre Genre { get; set; }
 
         public List<MovieAward> MovieAwards { get; set; } = new();
+
+        public List<MovieDirector> MovieDirectors { get; set; } = new();
 
     }
 }

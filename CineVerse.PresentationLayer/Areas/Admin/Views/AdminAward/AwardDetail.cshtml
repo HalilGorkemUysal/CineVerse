@@ -1,0 +1,297 @@
+﻿@using System.Globalization
+@model CineVerse.EntityLayer.Entities.Award
+@{
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+    var award = Model;
+
+    string Initial(string value) => string.IsNullOrWhiteSpace(value) ? "?" : value.Substring(0, 1).ToUpper(tr);
+}
+
+<style>
+    .award-hero {
+        display: flex;
+        align-items: center;
+        gap: 1.4rem;
+        margin-bottom: 1.5rem;
+        padding: 1.75rem;
+        background-image: linear-gradient(120deg, rgba(245, 158, 11, .14), transparent 55%);
+    }
+
+    .award-hero__icon {
+        width: 84px;
+        height: 84px;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-size: 2.2rem;
+        color: #fcd34d;
+        background: rgba(245, 158, 11, .12);
+        border: 1px solid rgba(245, 158, 11, .35);
+    }
+
+    .award-hero__name {
+        margin: 0;
+        font-size: clamp(1.4rem, 3vw, 2rem);
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -.02em;
+        overflow-wrap: anywhere;
+    }
+
+    .award-hero__count {
+        margin: .35rem 0 0;
+        color: var(--ad-text-2);
+    }
+
+    .winners {
+        padding: 1.5rem;
+    }
+
+    .winners__title {
+        margin: 0 0 1.25rem;
+    }
+
+    .winners__empty {
+        margin: 0;
+        color: var(--ad-text-2);
+    }
+
+    .winner-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+        gap: 1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .winner {
+        display: flex;
+        gap: 1.1rem;
+        min-width: 0;
+        padding: 1rem;
+        border: 1px solid var(--ad-border);
+        border-radius: 12px;
+        background: var(--ad-content);
+    }
+
+    .winner__poster {
+        position: relative;
+        width: 104px;
+        height: 156px;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 8px;
+        background: #151a26;
+        font-size: 1.6rem;
+        color: var(--ad-text-3);
+    }
+
+        .winner__poster img,
+        .winner-person__photo img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .winner__body {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .winner__title {
+        display: block;
+        font-size: 1.05rem;
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--ad-text);
+        text-decoration: none;
+    }
+
+        .winner__title:hover,
+        .winner__title:focus-visible {
+            color: var(--ad-accent);
+        }
+
+    .winner__subtitle {
+        display: block;
+        margin-top: .15rem;
+        font-size: .82rem;
+        color: var(--ad-text-3);
+    }
+
+    .winner__year {
+        display: block;
+        margin-top: .45rem;
+        font-size: .84rem;
+        color: var(--ad-text-2);
+    }
+
+    .winner-person {
+        display: flex;
+        align-items: center;
+        gap: .7rem;
+        margin-top: .7rem;
+        color: var(--ad-text);
+        text-decoration: none;
+    }
+
+    .winner-person__photo {
+        position: relative;
+        width: 42px;
+        height: 54px;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 6px;
+        border: 1px solid var(--ad-border);
+        background: linear-gradient(145deg, rgba(229, 9, 70, .25), #151a26);
+        font-weight: 700;
+        color: rgba(255, 255, 255, .7);
+    }
+
+    .winner-person__name {
+        display: block;
+        font-size: .88rem;
+        font-weight: 600;
+        color: #fcd34d;
+    }
+
+    .winner-person:hover .winner-person__name,
+    .winner-person:focus-visible .winner-person__name {
+        text-decoration: underline;
+    }
+
+    .winner-person__role {
+        display: block;
+        font-size: .75rem;
+        color: var(--ad-text-3);
+    }
+
+    @@media (max-width: 575.98px) {
+        .award-hero__icon {
+            width: 60px;
+            height: 60px;
+            font-size: 1.6rem;
+        }
+
+        .winner__poster {
+            width: 80px;
+            height: 120px;
+        }
+    }
+</style>
+
+<main class="admin-content" id="adminContent" tabindex="-1">
+    @if (award == null)
+    {
+        <div class="empty-state">
+            <div class="empty-state__icon"><i class="bi bi-trophy"></i></div>
+            <h3>Ödül Bulunamadı</h3>
+            <p>Bu ödül silinmiş veya bağlantı hatalı olabilir.</p>
+            <a class="ad-btn ad-btn--primary" href="/Admin/AdminAward/AwardList/"><i class="bi bi-arrow-left"></i>Listeye Dön</a>
+        </div>
+    }
+    else
+    {
+        // Ödülü aynı filmle birlikte alan kişiler tek kutuda toplanır
+        var winners = award.MovieAwards
+            .Where(x => x.Movie != null)
+            .GroupBy(x => new { x.MovieId, x.AwardYear })
+            .OrderByDescending(g => g.Key.AwardYear)
+            .Select(g => new
+            {
+                Movie = g.First().Movie,
+                Year = g.Key.AwardYear,
+                People = g.Where(x => x.Actor != null)
+                    .Select(x => new { Name = $"{x.Actor.ActorName} {x.Actor.ActorSurname}", ImageUrl = x.Actor.ActorImageUrl, Role = "Oyuncu", Url = $"/Admin/AdminActor/ActorDetail/{x.ActorId}" })
+                    .Concat(g.Where(x => x.Director != null)
+                        .Select(x => new { Name = $"{x.Director.FirstName} {x.Director.LastName}", ImageUrl = x.Director.ImageUrl, Role = "Yönetmen", Url = $"/Admin/AdminDirector/DirectorDetail/{x.DirectorId}" }))
+                    .ToList()
+            })
+            .ToList();
+
+        <!-- Sayfa başlığı -->
+        <section class="page-header" aria-labelledby="pageTitle">
+            <div>
+                <h1 id="pageTitle">Ödül Detayı</h1>
+            </div>
+            <div class="page-header__actions">
+                <a class="ad-btn" href="/Admin/AdminAward/AwardList/"><i class="bi bi-arrow-left"></i>Listeye Dön</a>
+            </div>
+        </section>
+
+        <!-- Ödül -->
+        <section class="ad-card award-hero" aria-labelledby="awardName">
+            <span class="award-hero__icon" aria-hidden="true"><i class="bi bi-trophy-fill"></i></span>
+            <div>
+                <h2 class="award-hero__name" id="awardName">@award.AwardName</h2>
+                <p class="award-hero__count">@winners.Count kazanan</p>
+            </div>
+        </section>
+
+        <!-- Kazananlar -->
+        <section class="ad-card winners" aria-labelledby="winnersTitle">
+            <h2 class="table-card__title winners__title" id="winnersTitle">Kazananlar</h2>
+            @if (winners.Any())
+            {
+                <ul class="winner-list">
+                    @foreach (var winner in winners)
+                    {
+                        var movie = winner.Movie;
+                        var hasOriginal = !string.IsNullOrWhiteSpace(movie.MovieOriginalTitle) && movie.MovieOriginalTitle != movie.MovieTitle;
+
+                        <li class="winner">
+                            <a class="winner__poster" href="/Admin/AdminMovie/MovieDetail/@movie.MovieId" tabindex="-1" aria-hidden="true">
+                                <i class="bi bi-film"></i>
+                                @if (!string.IsNullOrWhiteSpace(movie.MoviePosterUrl))
+                                {
+                                    <img src="@movie.MoviePosterUrl" alt="" loading="lazy" onerror="this.remove()">
+                                }
+                            </a>
+                            <div class="winner__body">
+                                <a class="winner__title" href="/Admin/AdminMovie/MovieDetail/@movie.MovieId">@(hasOriginal ? movie.MovieOriginalTitle : movie.MovieTitle)</a>
+                                @if (hasOriginal)
+                                {
+                                    <span class="winner__subtitle">@movie.MovieTitle</span>
+                                }
+                                @if (winner.Year != null)
+                                {
+                                    <span class="winner__year">Ödül yılı: @winner.Year</span>
+                                }
+                                @foreach (var person in winner.People)
+                                {
+                                    <a class="winner-person" href="@person.Url">
+                                        <span class="winner-person__photo" aria-hidden="true">
+                                            @Initial(person.Name)
+                                            @if (!string.IsNullOrWhiteSpace(person.ImageUrl))
+                                            {
+                                                <img src="@person.ImageUrl" alt="" loading="lazy" onerror="this.remove()">
+                                            }
+                                        </span>
+                                        <span>
+                                            <span class="winner-person__name">@person.Name</span>
+                                            <span class="winner-person__role">@person.Role</span>
+                                        </span>
+                                    </a>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="winners__empty">Bu ödülü kazanan kayıtlı film yok.</p>
+            }
+        </section>
+    }
+</main>

@@ -1,0 +1,108 @@
+﻿@model List<CineVerse.EntityLayer.Entities.Award>
+@{
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+
+    var awards = Model ?? new List<CineVerse.EntityLayer.Entities.Award>();
+}
+
+<style>
+    .award-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+        gap: 1rem;
+    }
+
+    .award-card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        min-width: 0;
+        padding: 1.1rem;
+        transition: border-color .15s;
+    }
+
+        .award-card:hover,
+        .award-card:focus-within {
+            border-color: var(--ad-accent);
+        }
+
+    .award-card__icon {
+        width: 48px;
+        height: 48px;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-size: 1.25rem;
+        color: #fcd34d;
+        background: rgba(245, 158, 11, .12);
+        border: 1px solid rgba(245, 158, 11, .3);
+    }
+
+    .award-card__name {
+        flex: 1;
+        margin: 0;
+        min-width: 0;
+        font-size: .95rem;
+        font-weight: 700;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+        .award-card__name a {
+            color: var(--ad-text);
+            text-decoration: none;
+        }
+
+            /* Bağlantı kartın tamamını kaplar */
+            .award-card__name a::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+            }
+
+    /* Butonlar kart bağlantısının üstünde kalır */
+    .award-card__actions {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex: 0 0 auto;
+        gap: .4rem;
+    }
+</style>
+
+<main class="admin-content" id="adminContent" tabindex="-1">
+    <section class="page-header" aria-labelledby="pageTitle">
+        <div>
+            <h1 id="pageTitle">Ödüller</h1>
+        </div>
+        <div class="page-header__actions">
+            <a class="ad-btn ad-btn--primary" href="/Admin/AdminAward/CreateAward/"><i class="bi bi-plus-lg"></i>Yeni Ödül Ekle</a>
+        </div>
+    </section>
+
+    <section class="award-grid" aria-labelledby="pageTitle">
+        @foreach (var award in awards)
+        {
+            <article class="ad-card award-card">
+                <span class="award-card__icon" aria-hidden="true"><i class="bi bi-trophy-fill"></i></span>
+                <h2 class="award-card__name"><a href="/Admin/AdminAward/AwardDetail/@award.AwardId">@award.AwardName</a></h2>
+                <div class="award-card__actions">
+                    <a class="row-action row-action--edit" href="/Admin/AdminAward/UpdateAward/@award.AwardId"
+                       title="Düzenle" aria-label="@award.AwardName ödülünü düzenle"><i class="bi bi-pencil-square"></i></a>
+                    <button class="row-action row-action--delete" type="submit" form="deleteAwardForm" name="id" value="@award.AwardId"
+                            data-name="@award.AwardName" title="Sil" aria-label="@award.AwardName ödülünü sil"
+                            onclick="return confirm(this.dataset.name + ' ödülü ve bu ödülün kazanan kayıtları silinsin mi?');">
+                        <i class="bi bi-trash3"></i>
+                    </button>
+                </div>
+            </article>
+        }
+    </section>
+
+    <!-- Tüm sil butonları bu formu gönderir -->
+    <form id="deleteAwardForm" method="post" action="/Admin/AdminAward/DeleteAward/">
+        @Html.AntiForgeryToken()
+    </form>
+</main>

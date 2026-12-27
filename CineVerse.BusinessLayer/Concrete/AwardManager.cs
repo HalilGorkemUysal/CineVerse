@@ -1,6 +1,8 @@
 ﻿using CineVerse.BusinessLayer.Abstract;
 using CineVerse.DataAccessLayer.Abstract;
 using CineVerse.EntityLayer.Entities;
+using FluentValidation;
+using FluentValidation.Results;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,10 +15,13 @@ namespace CineVerse.BusinessLayer.Concrete
     public class AwardManager : IAwardService
     {
         private readonly IAwardDal _dal;
-        public AwardManager(IAwardDal dal)
+        private readonly IValidator<Award> _validator;
+        public AwardManager(IAwardDal dal, IValidator<Award> validator)
         {
             _dal = dal;
+            _validator = validator;
         }
+
         public void TDelete(Award entity)
         {
             _dal.Delete(entity);
@@ -25,6 +30,16 @@ namespace CineVerse.BusinessLayer.Concrete
         public List<Award> TGetAll()
         {
             return _dal.GetAll();
+        }
+
+        public Award TGetAwardsWithMovieAndActorAndDirectorById(int id)
+        {
+            return _dal.GetAwardsWithMovieAndActorAndDirectorById(id);
+        }
+
+        public bool TAwardNameExists(string name)
+        {
+            return _dal.AwardNameExists(name); 
         }
 
         public Award TGetById(int id)
@@ -39,12 +54,28 @@ namespace CineVerse.BusinessLayer.Concrete
 
         public void TInsert(Award entity)
         {
+            _validator.ValidateAndThrow(entity);
+            CheckAwardNameIsUnique(entity);
             _dal.Insert(entity);
         }
 
         public void TUpdate(Award entity)
         {
+            _validator.ValidateAndThrow(entity);
+            CheckAwardNameIsUnique(entity);
             _dal.Update(entity);
+        }
+
+        private void CheckAwardNameIsUnique(Award entity)
+        {
+            entity.AwardName = entity.AwardName.Trim();
+
+            // Eklerken AwardId 0'dır, güncellerken ödülün kendisi hariç tutulur
+            if (_dal.AwardNameExists(entity.AwardName, entity.AwardId))
+                throw new ValidationException(new[]
+                {
+            new ValidationFailure("AwardName", "Bu ödül zaten kayıtlı.")
+        });
         }
     }
 }

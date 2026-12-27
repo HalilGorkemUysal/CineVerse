@@ -1,0 +1,73 @@
+﻿@model CineVerse.EntityLayer.Entities.Award
+@{
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+
+    // AwardValidator'dan gelen hata mesajları
+    var errors = ViewData.ModelState["AwardName"]?.Errors.Select(x => x.ErrorMessage).ToList() ?? new List<string>();
+}
+
+<style>
+    .award-form {
+        max-width: 640px;
+        padding: 1.75rem;
+    }
+
+    .award-form__label {
+        display: block;
+        margin-bottom: .5rem;
+        font-size: .88rem;
+        font-weight: 600;
+    }
+
+    .award-form__input {
+        width: 100%;
+    }
+
+    .award-form__hint,
+    .award-form__error {
+        margin: .5rem 0 0;
+        font-size: .8rem;
+        color: var(--ad-text-2);
+    }
+
+    .award-form__error {
+        color: #ff6b93;
+    }
+
+    .award-form__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: .6rem;
+        margin-top: 1.75rem;
+    }
+</style>
+
+<main class="admin-content" id="adminContent" tabindex="-1">
+    <section class="page-header" aria-labelledby="pageTitle">
+        <div>
+            <h1 id="pageTitle">Yeni Ödül Ekle</h1>
+        </div>
+    </section>
+
+    <form class="ad-card award-form" method="post" action="/Admin/AdminAward/CreateAward/">
+        @Html.AntiForgeryToken()
+
+        <label class="award-form__label" for="AwardName">Ödül Adı</label>
+        <input class="ad-input award-form__input" type="text" id="AwardName" name="AwardName" value="@Model?.AwardName"
+               placeholder="Oscar - En İyi Film" autocomplete="off" autofocus
+               aria-invalid="@(errors.Any() ? "true" : "false")" aria-describedby="awardNameHint awardNameErrors">
+        <p class="award-form__hint" id="awardNameHint">Kurum ve dalı " - " ile ayırarak yazın.</p>
+        <div id="awardNameErrors">
+            @foreach (var error in errors)
+            {
+                <p class="award-form__error" role="alert">@error</p>
+            }
+        </div>
+
+        <div class="award-form__actions">
+            <a class="ad-btn" href="/Admin/AdminAward/AwardList/">Vazgeç</a>
+            <button class="ad-btn ad-btn--primary" type="submit"><i class="bi bi-check-lg"></i>Kaydet</button>
+        </div>
+    </form>
+</main>

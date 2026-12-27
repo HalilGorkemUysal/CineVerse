@@ -84,7 +84,7 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
         [HttpGet]
         public IActionResult MovieDetail(int id)
         {
-            var values = _movieService.TGetMovieWithGenresandAwardsAndActorsById(id);
+            var values = _movieService.TGetMovieWithGenresandAwardsAndActorsAndDirectorsById(id);
 
             return View(values);
         }

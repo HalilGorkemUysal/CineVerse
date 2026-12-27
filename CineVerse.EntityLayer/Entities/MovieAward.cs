@@ -18,5 +18,9 @@ namespace CineVerse.EntityLayer.Entities
 
         public int? ActorId { get; set; }
         public Actor? Actor { get; set; }
+
+        public int? DirectorId { get; set; }
+        public Director? Director { get; set; }
+
     }
 }

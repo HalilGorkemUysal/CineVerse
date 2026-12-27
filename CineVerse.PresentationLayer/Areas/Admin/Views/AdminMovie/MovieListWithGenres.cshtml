@@ -485,8 +485,8 @@
                                             }
                                         </span>
                                         <div style="min-width: 0">
-                                            <span class="movie-cell__title" title="@item.MovieTitle">@item.MovieTitle</span>
-                                            <span class="movie-cell__meta">@(hasOriginal ? item.MovieOriginalTitle : item.MovieLanguage + " · " + item.MovieCountry)</span>
+                                            <span class="movie-cell__title" title="@(hasOriginal ? item.MovieOriginalTitle : item.MovieTitle)">@(hasOriginal ? item.MovieOriginalTitle : item.MovieTitle)</span>
+                                            <span class="movie-cell__meta">@(hasOriginal ? item.MovieTitle : item.MovieLanguage + " · " + item.MovieCountry)</span>
                                         </div>
                                     </div>
                                 </td>
@@ -537,8 +537,8 @@
                                         <button class="row-action row-action--view" type="button" title="Detayları Gör" aria-label="@item.MovieTitle detaylarını gör"
                                                 data-bs-toggle="modal" data-bs-target="#movieDetailModal" data-movie-detail
                                                 data-id="@item.MovieId"
-                                                data-title="@item.MovieTitle"
-                                                data-original="@(hasOriginal ? item.MovieOriginalTitle : "")"
+                                                data-title="@(hasOriginal ? item.MovieOriginalTitle : item.MovieTitle)"
+                                                data-original="@(hasOriginal ? item.MovieTitle : "")"
                                                 data-tagline="@item.MovieTagline"
                                                 data-description="@item.MovieDescription"
                                                 data-poster="@item.MoviePosterUrl"

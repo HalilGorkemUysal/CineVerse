@@ -9,6 +9,7 @@ namespace CineVerse.DataAccessLayer.Abstract
 {
     public interface IAwardDal : IGenericDal<Award>
     {
-        
+        Award GetAwardsWithMovieAndActorAndDirectorById(int id);
+        bool AwardNameExists(string name, int excludedId = 0);
     }
 }

@@ -99,6 +99,41 @@ namespace CineVerse.DataAccessLayer.Migrations
                     b.ToTable("Awards");
                 });
 
+            modelBuilder.Entity("CineVerse.EntityLayer.Entities.Director", b =>
+                {
+                    b.Property<int>("DirectorId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DirectorId"));
+
+                    b.Property<string>("Biography")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("BirthDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeathDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("DirectorId");
+
+                    b.ToTable("Directors");
+                });
+
             modelBuilder.Entity("CineVerse.EntityLayer.Entities.Genre", b =>
                 {
                     b.Property<int>("GenreId")
@@ -273,6 +308,9 @@ namespace CineVerse.DataAccessLayer.Migrations
                     b.Property<int?>("AwardYear")
                         .HasColumnType("int");
 
+                    b.Property<int?>("DirectorId")
+                        .HasColumnType("int");
+
                     b.Property<int>("MovieId")
                         .HasColumnType("int");
 
@@ -282,9 +320,37 @@ namespace CineVerse.DataAccessLayer.Migrations
 
                     b.HasIndex("AwardId");
 
+                    b.HasIndex("DirectorId");
+
                     b.HasIndex("MovieId");
 
                     b.ToTable("MovieAwards");
+                });
+
+            modelBuilder.Entity("CineVerse.EntityLayer.Entities.MovieDirector", b =>
+                {
+                    b.Property<int>("MovieDirectorId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MovieDirectorId"));
+
+                    b.Property<int>("DirectorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DirectorNotes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("MovieId")
+                        .HasColumnType("int");
+
+                    b.HasKey("MovieDirectorId");
+
+                    b.HasIndex("DirectorId");
+
+                    b.HasIndex("MovieId");
+
+                    b.ToTable("MovieDirectors");
                 });
 
             modelBuilder.Entity("CineVerse.EntityLayer.Entities.Review", b =>
@@ -380,6 +446,10 @@ namespace CineVerse.DataAccessLayer.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("CineVerse.EntityLayer.Entities.Director", "Director")
+                        .WithMany("MovieAwards")
+                        .HasForeignKey("DirectorId");
+
                     b.HasOne("CineVerse.EntityLayer.Entities.Movie", "Movie")
                         .WithMany("MovieAwards")
                         .HasForeignKey("MovieId")
@@ -389,6 +459,27 @@ namespace CineVerse.DataAccessLayer.Migrations
                     b.Navigation("Actor");
 
                     b.Navigation("Award");
+
+                    b.Navigation("Director");
+
+                    b.Navigation("Movie");
+                });
+
+            modelBuilder.Entity("CineVerse.EntityLayer.Entities.MovieDirector", b =>
+                {
+                    b.HasOne("CineVerse.EntityLayer.Entities.Director", "Director")
+                        .WithMany("MovieDirectors")
+                        .HasForeignKey("DirectorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CineVerse.EntityLayer.Entities.Movie", "Movie")
+                        .WithMany("MovieDirectors")
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Director");
 
                     b.Navigation("Movie");
                 });
@@ -424,6 +515,13 @@ namespace CineVerse.DataAccessLayer.Migrations
                     b.Navigation("MovieAwards");
                 });
 
+            modelBuilder.Entity("CineVerse.EntityLayer.Entities.Director", b =>
+                {
+                    b.Navigation("MovieAwards");
+
+                    b.Navigation("MovieDirectors");
+                });
+
             modelBuilder.Entity("CineVerse.EntityLayer.Entities.Genre", b =>
                 {
                     b.Navigation("Movies");
@@ -434,6 +532,8 @@ namespace CineVerse.DataAccessLayer.Migrations
                     b.Navigation("MovieActors");
 
                     b.Navigation("MovieAwards");
+
+                    b.Navigation("MovieDirectors");
                 });
 #pragma warning restore 612, 618
         }

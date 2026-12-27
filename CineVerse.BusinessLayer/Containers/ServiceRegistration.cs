@@ -33,7 +33,14 @@ namespace CineVerse.BusinessLayer.Containers
             services.AddScoped<IReviewService, ReviewManager>();
             services.AddScoped<IReviewDal, EfReviewDal>();
 
+            services.AddScoped<IDirectorService, DirectorManager>();
+            services.AddScoped<IDirectorDal, EfDirectorDal>();
+           
+            services.AddScoped<IAwardService, AwardManager>();
+            services.AddScoped<IAwardDal, EfAwardDal>();
+
             services.AddScoped<IValidator<Genre>, GenreValidator>();
+            services.AddScoped<IValidator<Award>, AwardValidator>();
         }
     }
 }

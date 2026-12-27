@@ -6,6 +6,6 @@ namespace CineVerse.DataAccessLayer.Abstract
     {
         List<Movie> GetAllMoviesWithGenres();
 
-        List<Movie> GetMovieWithGenresandAwardsAndActorsById(int id);
+        List<Movie> GetMovieWithGenresandAwardsAndActorsAndDirectorsById(int id);
     }
 }

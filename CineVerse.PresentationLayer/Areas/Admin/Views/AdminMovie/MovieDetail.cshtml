@@ -249,6 +249,85 @@
         line-height: 1.15;
     }
 
+    .film-card__subtitle {
+        margin: .3rem 0 0;
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--ad-text-2);
+    }
+
+    .film-card__info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* Filmin yönetmenleri: kartın sağında */
+    .film-directors {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 1rem;
+    }
+
+    .film-director {
+        display: block;
+        width: 130px;
+        text-align: center;
+        color: var(--ad-text);
+        text-decoration: none;
+    }
+
+    .film-director__photo {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        overflow: hidden;
+        border-radius: 10px;
+        border: 1px solid var(--ad-border);
+        background: linear-gradient(145deg, rgba(229, 9, 70, .25), #151a26);
+        box-shadow: 0 20px 40px -16px rgba(0, 0, 0, .9);
+        font-family: var(--ad-font-display);
+        font-size: 2rem;
+        font-weight: 700;
+        color: rgba(255, 255, 255, .7);
+        transition: border-color .15s;
+    }
+
+        .film-director__photo img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 20%;
+        }
+
+    .film-director__name {
+        display: block;
+        margin-top: .6rem;
+        font-size: .9rem;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .film-director__role {
+        display: block;
+        margin-top: .1rem;
+        font-size: .74rem;
+        color: var(--ad-text-3);
+    }
+
+    .film-director:hover,
+    .film-director:focus-visible {
+        color: var(--ad-accent);
+    }
+
+        .film-director:hover .film-director__photo,
+        .film-director:focus-visible .film-director__photo {
+            border-color: var(--ad-accent);
+        }
+
     .film-card__body {
         padding: 1.5rem;
     }
@@ -301,7 +380,7 @@
         border-radius: var(--ad-radius);
     }
 
-    .award-item--actor {
+    .award-item--winner {
         border-color: rgba(245, 158, 11, .3);
         background: rgba(245, 158, 11, .06);
     }
@@ -339,21 +418,21 @@
         color: var(--ad-text);
     }
 
-    .award-item__actors {
+    .award-item__winners {
         display: block;
         margin-top: .15rem;
         font-size: .8rem;
         color: var(--ad-text-2);
     }
 
-        .award-item__actors a {
+        .award-item__winners a {
             color: #fcd34d;
             font-weight: 600;
             text-decoration: none;
         }
 
-            .award-item__actors a:hover,
-            .award-item__actors a:focus-visible {
+            .award-item__winners a:hover,
+            .award-item__winners a:focus-visible {
                 text-decoration: underline;
             }
 
@@ -410,6 +489,14 @@
             width: 120px;
         }
 
+        .film-directors {
+            flex-wrap: wrap;
+        }
+
+        .film-director {
+            width: 95px;
+        }
+
         .detail-facts {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
@@ -438,9 +525,12 @@
     {
         var cast = movie.MovieActors.OrderByDescending(x => x.IsLeadingRole).ThenBy(x => x.CastOrder).ToList();
         var leadCount = cast.Count(x => x.IsLeadingRole);
+        var hasOriginal = !string.IsNullOrWhiteSpace(movie.MovieOriginalTitle) && movie.MovieOriginalTitle != movie.MovieTitle;
+
+        var directors = movie.MovieDirectors.Where(x => x.Director != null).Select(x => x.Director).ToList();
 
         // Ödüller: "Oscar - En İyi Film" => kurum "Oscar", dal "En İyi Film"
-        // Aynı ödülü birlikte alan oyuncular tek kutuda toplanır
+        // Aynı ödülü birlikte alan oyuncular veya yönetmenler tek kutuda toplanır
         var trComparer = StringComparer.Create(tr, true);
         var awards = movie.MovieAwards
             .Where(x => x.Award != null)
@@ -453,7 +543,11 @@
                     Organization = parts[0],
                     Category = parts.Length > 1 ? parts[1] : parts[0],
                     Year = g.Key.AwardYear,
-                    Actors = g.Where(x => x.Actor != null).Select(x => x.Actor).ToList()
+                    Winners = g.Where(x => x.Actor != null)
+                        .Select(x => new { Name = $"{x.Actor.ActorName} {x.Actor.ActorSurname}", ImageUrl = x.Actor.ActorImageUrl, Url = $"/Admin/AdminActor/ActorDetail/{x.ActorId}" })
+                        .Concat(g.Where(x => x.Director != null)
+                            .Select(x => new { Name = $"{x.Director.FirstName} {x.Director.LastName}", ImageUrl = x.Director.ImageUrl, Url = $"/Admin/AdminDirector/DirectorDetail/{x.DirectorId}" }))
+                        .ToList()
                 };
             })
             .ToList();
@@ -529,8 +623,12 @@
                         <img src="@movie.MoviePosterUrl" alt="@movie.MovieTitle afişi" onerror="this.remove()">
                     }
                 </div>
-                <div>
-                    <h2 class="film-card__title" id="movieTitle">@movie.MovieTitle</h2>
+                <div class="film-card__info">
+                    <h2 class="film-card__title" id="movieTitle">@(hasOriginal ? movie.MovieOriginalTitle : movie.MovieTitle)</h2>
+                    @if (hasOriginal)
+                    {
+                        <p class="film-card__subtitle">@movie.MovieTitle</p>
+                    }
                     <div class="detail-badges">
                         <span class="imdb-cell mini-badge"><i class="bi bi-star-fill"></i>@movie.MovieImdbRating.ToString("0.0", tr)</span>
                         @if (!string.IsNullOrWhiteSpace(movie.MovieQuality))
@@ -551,6 +649,25 @@
                         }
                     </div>
                 </div>
+                @if (directors.Any())
+                {
+                    <div class="film-directors">
+                        @foreach (var director in directors)
+                        {
+                            <a class="film-director" href="/Admin/AdminDirector/DirectorDetail/@director.DirectorId">
+                                <span class="film-director__photo">
+                                    @Initial(director.FirstName)
+                                    @if (!string.IsNullOrWhiteSpace(director.ImageUrl))
+                                    {
+                                        <img src="@director.ImageUrl" alt="" onerror="this.remove()">
+                                    }
+                                </span>
+                                <span class="film-director__name">@director.FirstName @director.LastName</span>
+                                <span class="film-director__role">Yönetmen</span>
+                            </a>
+                        }
+                    </div>
+                }
             </div>
 
             <div class="film-card__body">
@@ -575,7 +692,7 @@
             <section class="ad-card awards-card" aria-labelledby="awardsTitle">
                 <div class="awards-card__head">
                     <h2 class="table-card__title" id="awardsTitle">Aldığı Ödüller</h2>
-                    <p class="table-card__subtitle">Oyunculara verilen ödüller, ödülü alan oyuncuyla birlikte gösterilir.</p>
+                    <p class="table-card__subtitle">Oyunculara ve yönetmenlere verilen ödüller, ödülü alan kişiyle birlikte gösterilir.</p>
                 </div>
 
                 @foreach (var awardGroup in awardGroups)
@@ -586,19 +703,19 @@
                             <span class="mini-badge">@awardGroup.Count() ödül</span>
                         </h3>
                         <ul class="award-list">
-                            @foreach (var award in awardGroup.OrderByDescending(x => x.Actors.Any()).ThenBy(x => x.Category, trComparer))
+                            @foreach (var award in awardGroup.OrderByDescending(x => x.Winners.Any()).ThenBy(x => x.Category, trComparer))
                             {
-                                <li class="award-item @(award.Actors.Any() ? "award-item--actor" : "")">
-                                    @if (award.Actors.Any())
+                                <li class="award-item @(award.Winners.Any() ? "award-item--winner" : "")">
+                                    @if (award.Winners.Any())
                                     {
                                         <span class="award-item__photos" aria-hidden="true">
-                                            @foreach (var winner in award.Actors)
+                                            @foreach (var winner in award.Winners)
                                             {
                                                 <span class="movie-thumb">
-                                                    @Initial(winner.ActorName)
-                                                    @if (!string.IsNullOrWhiteSpace(winner.ActorImageUrl))
+                                                    @Initial(winner.Name)
+                                                    @if (!string.IsNullOrWhiteSpace(winner.ImageUrl))
                                                     {
-                                                        <img src="@winner.ActorImageUrl" alt="" loading="lazy" onerror="this.remove()">
+                                                        <img src="@winner.ImageUrl" alt="" loading="lazy" onerror="this.remove()">
                                                     }
                                                 </span>
                                             }
@@ -610,14 +727,14 @@
                                     }
                                     <div class="award-item__body">
                                         <span class="award-item__name">@award.Category</span>
-                                        @if (award.Actors.Any())
+                                        @if (award.Winners.Any())
                                         {
-                                            <span class="award-item__actors">
-                                                @for (var i = 0; i < award.Actors.Count; i++)
+                                            <span class="award-item__winners">
+                                                @for (var i = 0; i < award.Winners.Count; i++)
                                                 {
-                                                    var winner = award.Actors[i];
-                                                    <a href="/Admin/AdminActor/ActorDetail/@winner.ActorId">@winner.ActorName @winner.ActorSurname</a>
-                                                    @(i < award.Actors.Count - 1 ? ", " : "")
+                                                    var winner = award.Winners[i];
+                                                    <a href="@winner.Url">@winner.Name</a>
+                                                    @(i < award.Winners.Count - 1 ? ", " : "")
                                                 }
                                             </span>
                                         }

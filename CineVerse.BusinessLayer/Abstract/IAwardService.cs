@@ -9,5 +9,7 @@ namespace CineVerse.BusinessLayer.Abstract
 {
     public interface IAwardService : IGenericService<Award>
     {
+        Award TGetAwardsWithMovieAndActorAndDirectorById(int id);
+        bool TAwardNameExists(string name);
     }
 }
