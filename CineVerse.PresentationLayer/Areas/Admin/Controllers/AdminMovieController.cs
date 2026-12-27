@@ -70,7 +70,7 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
 
             _movieService.TUpdate(movie);
 
-            return RedirectToAction("MovieList");
+            return RedirectToAction("MovieListWithGenres");
         }
 
         [HttpGet]

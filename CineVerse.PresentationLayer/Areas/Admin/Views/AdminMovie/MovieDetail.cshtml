@@ -5,6 +5,10 @@
 
     var tr = new CultureInfo("tr-TR");
     var movie = Model?.FirstOrDefault();
+    var hasOriginal = !string.IsNullOrWhiteSpace(movie?.MovieOriginalTitle) && movie.MovieOriginalTitle != movie.MovieTitle;
+
+    // İzle butonu yalnızca Bunny embed adresi olan filmlerde görünür
+    var hasVideo = movie?.MovieVideoUrl?.Contains("mediadelivery.net/embed/") == true;
 
     string Text(string value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
     string Initial(string value) => string.IsNullOrWhiteSpace(value) ? "?" : value.Substring(0, 1).ToUpper(tr);
@@ -332,6 +336,101 @@
         padding: 1.5rem;
     }
 
+    /* Filmi izle butonu ve penceresi */
+    .watch-btn {
+        height: 46px;
+        margin-top: 1.1rem;
+        padding: 0 1.5rem 0 1.2rem;
+        border-radius: 999px;
+        font-size: .95rem;
+        font-weight: 700;
+        box-shadow: 0 12px 28px -10px var(--ad-accent);
+        transition: transform .15s, box-shadow .15s;
+    }
+
+        .watch-btn i {
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+
+        .watch-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 32px -10px var(--ad-accent);
+        }
+
+    .video-modal {
+        background: rgba(5, 7, 12, .8);
+        backdrop-filter: blur(8px);
+    }
+
+        /* Pencere ekrana sığacak en geniş boyutta açılır */
+        .video-modal .modal-dialog {
+            width: calc(100% - 2rem);
+            max-width: min(1280px, calc((100vh - 8rem) * 16 / 9));
+            margin-inline: auto;
+        }
+
+        .video-modal .modal-content {
+            overflow: hidden;
+            background: #0b0f17;
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 16px;
+            box-shadow: 0 40px 90px -20px rgba(0, 0, 0, .9);
+        }
+
+    .video-modal__head {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: .85rem 1rem .85rem 1.25rem;
+    }
+
+    .video-modal__titles {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .video-modal__title {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 700;
+        line-height: 1.3;
+        color: #fff;
+    }
+
+    .video-modal__subtitle {
+        margin: .1rem 0 0;
+        font-size: .82rem;
+        color: rgba(255, 255, 255, .65);
+    }
+
+    .video-modal__close {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        font-size: 1rem;
+        color: #fff;
+        background: rgba(255, 255, 255, .1);
+        transition: background .15s;
+    }
+
+        .video-modal__close:hover {
+            background: var(--ad-accent);
+        }
+
+    .video-modal__frame {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border: 0;
+        background: #000;
+    }
+
     /* Aldığı ödüller */
     .awards-card {
         margin-bottom: 1.5rem;
@@ -525,7 +624,6 @@
     {
         var cast = movie.MovieActors.OrderByDescending(x => x.IsLeadingRole).ThenBy(x => x.CastOrder).ToList();
         var leadCount = cast.Count(x => x.IsLeadingRole);
-        var hasOriginal = !string.IsNullOrWhiteSpace(movie.MovieOriginalTitle) && movie.MovieOriginalTitle != movie.MovieTitle;
 
         var directors = movie.MovieDirectors.Where(x => x.Director != null).Select(x => x.Director).ToList();
 
@@ -648,6 +746,10 @@
                             <span class="flag-chip flag-chip--featured"><i class="bi bi-trophy-fill"></i>@awards.Count Ödül</span>
                         }
                     </div>
+                    @if (hasVideo)
+                    {
+                        <button class="ad-btn ad-btn--primary watch-btn" type="button" data-bs-toggle="modal" data-bs-target="#videoModal"><i class="bi bi-play-fill"></i>Filmi İzle</button>
+                    }
                 </div>
                 @if (directors.Any())
                 {
@@ -870,6 +972,29 @@
     }
 </main>
 
+<!-- Film izleme penceresi -->
+@if (hasVideo)
+{
+    <div class="modal fade video-modal" id="videoModal" tabindex="-1" aria-labelledby="videoModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="video-modal__head">
+                    <div class="video-modal__titles">
+                        <h2 class="video-modal__title" id="videoModalTitle">@(hasOriginal ? movie.MovieOriginalTitle : movie.MovieTitle)</h2>
+                        @if (hasOriginal)
+                        {
+                            <p class="video-modal__subtitle">@movie.MovieTitle</p>
+                        }
+                    </div>
+                    <button class="video-modal__close" type="button" data-bs-dismiss="modal" aria-label="Kapat"><i class="bi bi-x-lg"></i></button>
+                </div>
+                <iframe class="video-modal__frame" data-src="@movie.MovieVideoUrl" title="@movie.MovieTitle"
+                        allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+}
+
 <!-- Oyuncu penceresi -->
 <div class="modal fade ad-modal" id="actorModal" tabindex="-1" aria-labelledby="actorModalName" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
@@ -943,6 +1068,22 @@
                 photo.appendChild(img);
             }
         });
+
+        // ----- Film penceresi: açılınca oynat, kapanınca durdur -----
+        const videoModal = document.getElementById('videoModal');
+        if (videoModal) {
+            const frame = videoModal.querySelector('iframe');
+
+            videoModal.addEventListener('show.bs.modal', function () {
+                const url = new URL(frame.dataset.src);
+                url.searchParams.set('autoplay', 'true');
+                url.searchParams.set('muted', 'false');
+                frame.src = url.href;
+            });
+            videoModal.addEventListener('hidden.bs.modal', function () {
+                frame.removeAttribute('src');
+            });
+        }
 
         // ----- Satır: oyuncu sayfasına git -----
         document.addEventListener('click', function (e) {
