@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-namespace CineVerse.PresentationLayer.ViewComponents.DefaultViewComponents
+namespace CineVerse.PresentationLayer.ViewComponents.HomeViewComponents
 {
-    public class DefaultRecentlyAddedViewComponent : ViewComponent
+    public class HomeTopTenThisWeekMoviesViewComponent : ViewComponent
     {
         public IViewComponentResult Invoke()
         {

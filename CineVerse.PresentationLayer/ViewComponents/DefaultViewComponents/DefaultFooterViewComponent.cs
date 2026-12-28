@@ -2,7 +2,7 @@
 
 namespace CineVerse.PresentationLayer.ViewComponents.DefaultViewComponents
 {
-    public class DefaultHeroSlider : ViewComponent
+    public class DefaultFooterViewComponent : ViewComponent
     {
         public IViewComponentResult Invoke()
         {
