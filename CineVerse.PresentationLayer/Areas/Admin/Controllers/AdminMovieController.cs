@@ -88,5 +88,15 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
 
             return View(values);
         }
+
+
+        [HttpGet]
+        public IActionResult FeatureMovieList()
+        {
+            var values = _movieService.TGetFeatuerMoviesWithGenres();
+
+            return View(values);
+        }
+        
     }
 }

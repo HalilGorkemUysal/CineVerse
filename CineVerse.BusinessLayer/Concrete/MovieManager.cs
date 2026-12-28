@@ -60,5 +60,9 @@ namespace CineVerse.BusinessLayer.Concrete
             _movieDal.Update(entity);
         }
 
+        public List<Movie> TGetFeatuerMoviesWithGenres()
+        {
+            return _movieDal.GetFeatuerMoviesWithGenres();
+        }
     }
 }
