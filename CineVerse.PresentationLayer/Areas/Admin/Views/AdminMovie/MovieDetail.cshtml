@@ -7,8 +7,9 @@
     var movie = Model?.FirstOrDefault();
     var hasOriginal = !string.IsNullOrWhiteSpace(movie?.MovieOriginalTitle) && movie.MovieOriginalTitle != movie.MovieTitle;
 
-    // İzle butonu yalnızca Bunny embed adresi olan filmlerde görünür
+    // İzle butonu ve fragman yalnızca Bunny embed adresi olan filmlerde görünür
     var hasVideo = movie?.MovieVideoUrl?.Contains("mediadelivery.net/embed/") == true;
+    var hasTrailer = movie?.MovieTrailerUrl?.Contains("mediadelivery.net/embed/") == true;
 
     string Text(string value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
     string Initial(string value) => string.IsNullOrWhiteSpace(value) ? "?" : value.Substring(0, 1).ToUpper(tr);
@@ -210,6 +211,89 @@
             position: absolute;
             inset: 0;
             background: linear-gradient(0deg, var(--ad-card) 0%, rgba(23, 28, 40, .55) 45%, rgba(23, 28, 40, .15) 100%);
+        }
+
+    /* Kapaktaki fragman: üstüne gelince arkada oynar, tıklayınca pencerede açılır */
+    .film-card__cover {
+        overflow: hidden;
+    }
+
+    .trailer-preview {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, 534px);
+        aspect-ratio: 16 / 9;
+        transform: translate(-50%, -50%);
+        border: 0;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .5s;
+    }
+
+        .trailer-preview.is-visible {
+            opacity: 1;
+        }
+
+    .trailer-trigger {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+    }
+
+    .trailer-trigger__label {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        height: 36px;
+        padding: 0 1rem 0 .75rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, .25);
+        background: rgba(5, 7, 12, .6);
+        backdrop-filter: blur(6px);
+        font-size: .82rem;
+        font-weight: 600;
+        color: #fff;
+        transition: background .15s, border-color .15s;
+    }
+
+        .trailer-trigger__label i {
+            font-size: 1.15rem;
+            line-height: 1;
+        }
+
+    .trailer-trigger:hover .trailer-trigger__label,
+    .trailer-trigger:focus-visible .trailer-trigger__label {
+        background: var(--ad-accent);
+        border-color: var(--ad-accent);
+    }
+
+    /* Afiş ve yazıların arasındaki boşluk da kapak gibi davranır */
+    .film-card__head,
+    .film-card__info,
+    .film-directors {
+        pointer-events: none;
+    }
+
+        .film-card__poster,
+        .film-card__info > *,
+        .film-directors > * {
+            pointer-events: auto;
+        }
+
+        .film-card__title,
+        .film-card__subtitle,
+        .film-card__info .detail-badges {
+            width: fit-content;
+            max-width: 100%;
         }
 
     .film-card__head {
@@ -711,6 +795,12 @@
                 {
                     <img src="@movie.MovieCoverImageUrl" alt="" onerror="this.remove()">
                 }
+                @if (hasTrailer)
+                {
+                    <button class="trailer-trigger" type="button" data-bs-toggle="modal" data-bs-target="#videoModal" data-video="@movie.MovieTrailerUrl" data-kind="Fragman">
+                        <span class="trailer-trigger__label"><i class="bi bi-play-fill"></i>Fragmanı İzle</span>
+                    </button>
+                }
             </div>
 
             <div class="film-card__head">
@@ -748,7 +838,7 @@
                     </div>
                     @if (hasVideo)
                     {
-                        <button class="ad-btn ad-btn--primary watch-btn" type="button" data-bs-toggle="modal" data-bs-target="#videoModal"><i class="bi bi-play-fill"></i>Filmi İzle</button>
+                        <button class="ad-btn ad-btn--primary watch-btn" type="button" data-bs-toggle="modal" data-bs-target="#videoModal" data-video="@movie.MovieVideoUrl"><i class="bi bi-play-fill"></i>Filmi İzle</button>
                     }
                 </div>
                 @if (directors.Any())
@@ -972,8 +1062,8 @@
     }
 </main>
 
-<!-- Film izleme penceresi -->
-@if (hasVideo)
+<!-- Film ve fragman izleme penceresi -->
+@if (hasVideo || hasTrailer)
 {
     <div class="modal fade video-modal" id="videoModal" tabindex="-1" aria-labelledby="videoModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -986,9 +1076,10 @@
                             <p class="video-modal__subtitle">@movie.MovieTitle</p>
                         }
                     </div>
+                    <span class="mini-badge mini-badge--quality" id="videoKind" hidden></span>
                     <button class="video-modal__close" type="button" data-bs-dismiss="modal" aria-label="Kapat"><i class="bi bi-x-lg"></i></button>
                 </div>
-                <iframe class="video-modal__frame" data-src="@movie.MovieVideoUrl" title="@movie.MovieTitle"
+                <iframe class="video-modal__frame" title="@movie.MovieTitle"
                         allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
             </div>
         </div>
@@ -1069,16 +1160,69 @@
             }
         });
 
-        // ----- Film penceresi: açılınca oynat, kapanınca durdur -----
+        // Bunny adresine oynatma ayarlarını ekler
+        function videoUrl(address, options) {
+            const url = new URL(address);
+            Object.keys(options).forEach(function (key) { url.searchParams.set(key, options[key]); });
+            return url.href;
+        }
+
+        // ----- Kapak: üstüne gelince fragmanı arkada sessiz oynat -----
+        const trigger = document.querySelector('.trailer-trigger');
+        let previewTimer = null;
+        let preview = null;
+
+        function startPreview() {
+            if (preview || previewTimer) return;
+            // Fare kapaktan sadece geçip gidiyorsa video yüklenmez
+            previewTimer = setTimeout(function () {
+                previewTimer = null;
+                const frame = document.createElement('iframe');
+                preview = frame;
+                frame.className = 'trailer-preview';
+                frame.allow = 'autoplay; encrypted-media';
+                frame.tabIndex = -1;
+                frame.setAttribute('aria-hidden', 'true');
+                frame.addEventListener('load', function () {
+                    setTimeout(function () { frame.classList.add('is-visible'); }, 600);
+                });
+                frame.src = videoUrl(trigger.dataset.video, { autoplay: 'true', muted: 'true', loop: 'true', preload: 'true' });
+                trigger.before(frame);
+            }, 350);
+        }
+
+        function stopPreview() {
+            clearTimeout(previewTimer);
+            previewTimer = null;
+            if (preview) preview.remove();
+            preview = null;
+        }
+
+        // Dokunmatik ekranda ve hareketi azaltan ayarda önizleme oynamaz, tıklama çalışır
+        if (trigger && window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+            const head = document.querySelector('.film-card__head');
+
+            trigger.addEventListener('mouseenter', startPreview);
+            // Afişin veya film adının üstüne geçince oynamaya devam eder
+            [trigger, head].forEach(function (area) {
+                area.addEventListener('mouseleave', function (e) {
+                    if (trigger.contains(e.relatedTarget) || head.contains(e.relatedTarget)) return;
+                    stopPreview();
+                });
+            });
+        }
+
+        // ----- Film ve fragman penceresi: açılınca oynat, kapanınca durdur -----
         const videoModal = document.getElementById('videoModal');
         if (videoModal) {
             const frame = videoModal.querySelector('iframe');
+            const kind = document.getElementById('videoKind');
 
-            videoModal.addEventListener('show.bs.modal', function () {
-                const url = new URL(frame.dataset.src);
-                url.searchParams.set('autoplay', 'true');
-                url.searchParams.set('muted', 'false');
-                frame.src = url.href;
+            videoModal.addEventListener('show.bs.modal', function (e) {
+                stopPreview();
+                kind.textContent = e.relatedTarget.dataset.kind || '';
+                kind.hidden = !kind.textContent;
+                frame.src = videoUrl(e.relatedTarget.dataset.video, { autoplay: 'true', muted: 'false' });
             });
             videoModal.addEventListener('hidden.bs.modal', function () {
                 frame.removeAttribute('src');

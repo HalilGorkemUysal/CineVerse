@@ -1,0 +1,92 @@
+﻿<header>
+    <nav class="cv-navbar navbar navbar-expand-lg" id="site-navbar" aria-label="Main navigation">
+        <div class="cv-container">
+            <a class="cv-logo" href="index.html" aria-label="CineVerse home">
+                <span class="cv-logo__mark" aria-hidden="true">
+                    <svg viewBox="0 0 14 16" fill="#fff"><path d="M1 1.6v12.8c0 .9 1 1.5 1.8 1L13 9c.7-.5.7-1.5 0-2L2.8.6C2 .1 1 .7 1 1.6Z" /></svg>
+                </span>
+                <span class="cv-logo__text">Cine<span>Verse</span></span>
+            </a>
+
+            <div class="collapse navbar-collapse" id="primaryNav">
+                <ul class="navbar-nav cv-nav-links">
+                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="#hero">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="movies.html">Movies</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#popular-series">TV Series</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#genres">Genres</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#trending">New &amp; Popular</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#my-list" data-bs-toggle="offcanvas" data-bs-target="#myListPanel" aria-controls="myListPanel">
+                            My List<span class="nav-count" data-watchlist-count></span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="cv-nav-actions">
+                <!-- Expandable search -->
+                <div class="cv-search" id="navSearch" role="search">
+                    <div class="cv-search__field">
+                        <button class="nav-icon-btn cv-search__toggle" type="button" id="searchToggle" aria-label="Open search" aria-expanded="false" aria-controls="searchInput">
+                            <i class="bi bi-search"></i>
+                        </button>
+                        <input class="cv-search__input" id="searchInput" type="search" placeholder="Titles, people, genres" autocomplete="off" aria-label="Search titles" tabindex="-1">
+                    </div>
+                    <div class="cv-search__results" id="searchResults" role="listbox" aria-label="Search results"></div>
+                </div>
+
+                <!-- Notifications -->
+                <div class="dropdown nav-notif">
+                    <button class="nav-icon-btn" type="button" id="notifToggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifications, 3 unread">
+                        <i class="bi bi-bell"></i>
+                        <span class="unread-dot" id="notifDot"></span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end cv-dropdown notif-menu" aria-labelledby="notifToggle">
+                        <div class="notif-head">
+                            <h6>Notifications</h6>
+                            <button type="button" id="markAllRead">Mark all as read</button>
+                        </div>
+                        <a class="dropdown-item notif-item" href="movie-detail.html?id=dune-part-two">
+                            <img src="https://image.tmdb.org/t/p/w300/xOMo8BRK7PfcJv9JCnx7s5hj0PX.jpg" alt="" loading="lazy">
+                            <span><p>Now streaming in 4K Dolby Vision: <strong>Dune: Part Two</strong></p><small>2 hours ago</small></span>
+                        </a>
+                        <a class="dropdown-item notif-item" href="movie-detail.html?id=the-last-of-us&amp;type=series">
+                            <img src="https://image.tmdb.org/t/p/w300/uDgy6hyPd82kOHh6I95FLtLnj6p.jpg" alt="" loading="lazy">
+                            <span><p>New episode of <strong>The Last of Us</strong> is available</p><small>Yesterday</small></span>
+                        </a>
+                        <a class="dropdown-item notif-item" href="movie-detail.html?id=gladiator-ii">
+                            <img src="https://image.tmdb.org/t/p/w300/2cxhvwyEwRlysAmRH4iodkvo0z5.jpg" alt="" loading="lazy">
+                            <span><p>Because you watched <em>Interstellar</em>: <strong>Gladiator II</strong></p><small>3 days ago</small></span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Profile -->
+                <div class="dropdown nav-profile">
+                    <button class="cv-avatar-btn" type="button" id="profileToggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open profile menu">
+                        <span class="cv-avatar" aria-hidden="true">A</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end cv-dropdown" aria-labelledby="profileToggle">
+                        <li class="cv-dropdown__profile">
+                            <span class="cv-avatar">A</span>
+                            <span><strong>Alex Morgan</strong><small>alex@cineverse.com</small> <span class="plan-pill">PREMIUM</span></span>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="profile.html"><i class="bi bi-person"></i>My Profile</a></li>
+                        <li><a class="dropdown-item" href="#my-list" data-bs-toggle="offcanvas" data-bs-target="#myListPanel"><i class="bi bi-bookmark"></i>My List</a></li>
+                        <li><a class="dropdown-item" href="#continue-watching"><i class="bi bi-clock-history"></i>Watch History</a></li>
+                        <li><a class="dropdown-item" href="account.html"><i class="bi bi-gear"></i>Account Settings</a></li>
+                        <li><a class="dropdown-item" href="help.html"><i class="bi bi-question-circle"></i>Help Center</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><button class="dropdown-item" type="button" data-action="sign-out"><i class="bi bi-box-arrow-right"></i>Sign Out</button></li>
+                    </ul>
+                </div>
+
+                <button class="cv-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav" aria-controls="primaryNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <i class="bi bi-list"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+</header>
