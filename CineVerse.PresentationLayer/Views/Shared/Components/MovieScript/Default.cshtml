@@ -1,0 +1,1317 @@
+﻿<script>
+    'use strict';
+
+    /* =========================================================
+       01. SAMPLE DATA – replace with a DTO list from the API/DB.
+       Each record follows the MovieDto shape documented below.
+       ========================================================= */
+    const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
+
+    /**
+     * MovieDto factory. Raw records use short image/trailer keys; this
+     * function returns the full DTO shape the UI consumes:
+     * { id, title, originalTitle, slug, posterUrl, backdropUrl, description,
+     *   releaseYear, releaseDate, imdbRating, duration, genres, director,
+     *   country, language, ageRating, quality, popularity, isTrending,
+     *   isAwardWinning, isFeatured, trailerUrl, tags }
+     * backdropUrl / trailerUrl may be null (UI degrades gracefully).
+     */
+    function createMovie(raw) {
+        return {
+            id: raw.id,
+            title: raw.title,
+            originalTitle: raw.originalTitle || raw.title,
+            slug: raw.id,
+            posterUrl: `${TMDB_IMAGE_BASE}/w500/${raw.poster}.jpg`,
+            backdropUrl: raw.backdrop ? `${TMDB_IMAGE_BASE}/w1280/${raw.backdrop}.jpg` : null,
+            description: raw.description,
+            releaseYear: Number(raw.releaseDate.slice(0, 4)),
+            releaseDate: raw.releaseDate,
+            imdbRating: raw.imdbRating,
+            duration: raw.duration,
+            genres: raw.genres,
+            director: raw.director,
+            country: raw.country,
+            language: raw.language,
+            ageRating: raw.ageRating,
+            quality: raw.quality,
+            popularity: raw.popularity,
+            isTrending: Boolean(raw.isTrending),
+            isAwardWinning: Boolean(raw.isAwardWinning),
+            isFeatured: Boolean(raw.isFeatured),
+            trailerUrl: raw.trailer ? `https://www.youtube-nocookie.com/embed/${raw.trailer}` : null,
+            tags: raw.tags || []
+        };
+    }
+
+    const MOVIES = [
+        { id: 'interstellar', title: 'Interstellar', releaseDate: '2014-11-07', imdbRating: 8.7, duration: 169, genres: ['Science Fiction', 'Adventure', 'Drama'], director: 'Christopher Nolan', country: 'United States', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 96, isTrending: true, isAwardWinning: true, isFeatured: true, poster: 'gEU2QniE6E77NI6lCU6MxlNBvIx', backdrop: 'xJHokMbljvjADYdit5fK5VQsXEG', trailer: 'zSWdZVtXT7E', tags: ['mind-bending', 'blockbuster', 'emotional'], description: 'As Earth slowly becomes uninhabitable, a former NASA pilot leads a crew through a wormhole in search of a new home for humanity.' },
+        { id: 'inception', title: 'Inception', releaseDate: '2010-07-16', imdbRating: 8.8, duration: 148, genres: ['Science Fiction', 'Action', 'Thriller'], director: 'Christopher Nolan', country: 'United States', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 95, isTrending: true, isAwardWinning: true, isFeatured: true, poster: 'ljsZTbVsrQSqZgWeep2B1QiDKuh', backdrop: 's3TBrRGB1iav7gFOCNx3H31MoES', trailer: 'YoHD9XEInc0', tags: ['mind-bending', 'twist', 'blockbuster'], description: 'A thief who steals secrets from inside people\'s dreams gets one last job: planting an idea deep in a target\'s subconscious.' },
+        { id: 'the-dark-knight', title: 'The Dark Knight', releaseDate: '2008-07-18', imdbRating: 9.0, duration: 152, genres: ['Action', 'Crime', 'Drama'], director: 'Christopher Nolan', country: 'United States', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 94, isTrending: false, isAwardWinning: true, isFeatured: true, poster: 'qJ2tW6WMUDux911r6m7haRef0WH', backdrop: 'nMKdUUepR0i5zn0y1T4CsSB5chy', trailer: 'EXeTwQWrcwY', tags: ['blockbuster', 'psychological'], description: 'Batman, Lieutenant Gordon and DA Harvey Dent take on Gotham\'s mob, until the Joker arrives with a plan to plunge the city into chaos.' },
+        { id: 'oppenheimer', title: 'Oppenheimer', releaseDate: '2023-07-21', imdbRating: 8.3, duration: 180, genres: ['Drama'], director: 'Christopher Nolan', country: 'United States', language: 'English', ageRating: 'R', quality: '4K UHD', popularity: 92, isTrending: true, isAwardWinning: true, isFeatured: true, poster: '8Gxv8gSFCU0XGDykEGv7zR1n2ua', backdrop: 'fm6KqXpk3M2HVveHwCrBSSBaO0V', trailer: 'uYPbbksJxIg', tags: ['history', 'epic'], description: 'The story of physicist J. Robert Oppenheimer, the Manhattan Project and the moral weight of creating the atomic bomb.' },
+        { id: 'dune', title: 'Dune', releaseDate: '2021-10-22', imdbRating: 8.0, duration: 155, genres: ['Science Fiction', 'Adventure'], director: 'Denis Villeneuve', country: 'United States', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 86, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'd5NXSklXo0qyIYkgV94XAgMIckC', backdrop: 'jYEW5xZkZk2WTrdbMGAPFuBqbDc', trailer: '8g18jFHCLXk', tags: ['blockbuster', 'epic'], description: 'Young Paul Atreides travels to Arrakis, the most dangerous planet in the universe, as forces battle for its priceless spice.' },
+        { id: 'dune-part-two', title: 'Dune: Part Two', releaseDate: '2024-03-01', imdbRating: 8.5, duration: 166, genres: ['Science Fiction', 'Adventure'], director: 'Denis Villeneuve', country: 'United States', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 97, isTrending: true, isAwardWinning: true, isFeatured: true, poster: '1pdfLvkbY9ohJlCjQH2CZjjYVvJ', backdrop: 'xOMo8BRK7PfcJv9JCnx7s5hj0PX', trailer: 'Way9Dexny3w', tags: ['blockbuster', 'epic'], description: 'Paul Atreides unites with Chani and the Fremen on a path of revenge, facing a choice between love and the fate of the universe.' },
+        { id: 'the-batman', title: 'The Batman', releaseDate: '2022-03-04', imdbRating: 7.8, duration: 176, genres: ['Crime', 'Mystery', 'Thriller'], director: 'Matt Reeves', country: 'United States', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 88, isTrending: false, isAwardWinning: false, isFeatured: false, poster: '74xTEgt7R36Fpooo50r9T25onhq', backdrop: 'b0PlSFdDwbyK0cf5RxwDpaOJQvQ', trailer: 'mqqft2x_Aa4', tags: ['blockbuster', 'dark'], description: 'In his second year as a vigilante, Batman follows a serial killer\'s cryptic clues into the corrupt heart of Gotham City.' },
+        { id: 'joker', title: 'Joker', releaseDate: '2019-10-04', imdbRating: 8.4, duration: 122, genres: ['Crime', 'Thriller', 'Drama'], director: 'Todd Phillips', country: 'United States', language: 'English', ageRating: 'R', quality: '4K UHD', popularity: 89, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'udDclJoHjfjb8Ekgsd4FDteOkCU', backdrop: 'n6bUvigpRFqSwmPp1m2YADdbRBc', trailer: 'zAGVQLHvwOY', tags: ['psychological', 'dark'], description: 'Ignored and mistreated by society, struggling comedian Arthur Fleck slowly descends into madness on the streets of Gotham.' },
+        { id: 'the-shawshank-redemption', title: 'The Shawshank Redemption', releaseDate: '1994-09-23', imdbRating: 9.3, duration: 142, genres: ['Drama', 'Crime'], director: 'Frank Darabont', country: 'United States', language: 'English', ageRating: 'R', quality: 'Full HD', popularity: 90, isTrending: false, isAwardWinning: false, isFeatured: true, poster: '9cqNxx0GxF0bflZmeSMuL5tnGzr', backdrop: 'kXfqcdQKsToO0OUXHcrrNCHDBzO', trailer: null, tags: ['emotional'], description: 'Sentenced to life for a crime he didn\'t commit, banker Andy Dufresne finds friendship and quiet hope inside Shawshank prison.' },
+        { id: 'the-godfather', title: 'The Godfather', releaseDate: '1972-03-24', imdbRating: 9.2, duration: 175, genres: ['Crime', 'Drama'], director: 'Francis Ford Coppola', country: 'United States', language: 'English', ageRating: 'R', quality: '4K UHD', popularity: 87, isTrending: false, isAwardWinning: true, isFeatured: true, poster: '3bhkrj58Vtu7enYsRolD1fZdja1', backdrop: 'tmU7GeKVybMWFButWEGl2M4GeiP', trailer: null, tags: ['epic'], description: 'The aging patriarch of a crime dynasty hands control of his empire to his reluctant youngest son, Michael Corleone.' },
+        { id: 'fight-club', title: 'Fight Club', releaseDate: '1999-10-15', imdbRating: 8.8, duration: 139, genres: ['Drama', 'Thriller'], director: 'David Fincher', country: 'United States', language: 'English', ageRating: 'R', quality: 'Full HD', popularity: 88, isTrending: false, isAwardWinning: false, isFeatured: false, poster: 'pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK', backdrop: 'hZkgoQYus5vegHoetLkCJzb17zJ', trailer: null, tags: ['mind-bending', 'twist', 'psychological'], description: 'An insomniac office worker and a reckless soap salesman start an underground fight club that grows into something far more dangerous.' },
+        { id: 'the-prestige', title: 'The Prestige', releaseDate: '2006-10-20', imdbRating: 8.5, duration: 130, genres: ['Drama', 'Mystery', 'Science Fiction'], director: 'Christopher Nolan', country: 'United Kingdom', language: 'English', ageRating: 'PG-13', quality: 'Full HD', popularity: 82, isTrending: false, isAwardWinning: false, isFeatured: false, poster: 'tRNlZbgNCNOpLpbPEz5L8G8A0JN', backdrop: null, trailer: null, tags: ['mind-bending', 'twist'], description: 'Two rival magicians in Victorian London wage an obsessive war to create the ultimate illusion, whatever the cost.' },
+        { id: 'shutter-island', title: 'Shutter Island', releaseDate: '2010-02-19', imdbRating: 8.2, duration: 138, genres: ['Mystery', 'Thriller', 'Drama'], director: 'Martin Scorsese', country: 'United States', language: 'English', ageRating: 'R', quality: 'Full HD', popularity: 84, isTrending: false, isAwardWinning: false, isFeatured: false, poster: '4GDy0PHYX3VRXUtwK5ysFbg3kEx', backdrop: null, trailer: null, tags: ['mind-bending', 'twist', 'psychological'], description: 'A U.S. Marshal investigates the disappearance of a patient from a remote hospital for the criminally insane.' },
+        { id: 'gladiator', title: 'Gladiator', releaseDate: '2000-05-05', imdbRating: 8.5, duration: 155, genres: ['Action', 'Adventure', 'Drama'], director: 'Ridley Scott', country: 'United States', language: 'English', ageRating: 'R', quality: '4K UHD', popularity: 85, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'ty8TGRuvJLPUmAR1H1nRIsgwvim', backdrop: null, trailer: null, tags: ['epic', 'blockbuster'], description: 'Betrayed and enslaved, Roman general Maximus rises through the arena to seek vengeance against a corrupt emperor.' },
+        { id: 'gladiator-ii', title: 'Gladiator II', releaseDate: '2024-11-22', imdbRating: 6.6, duration: 148, genres: ['Action', 'Adventure', 'Drama'], director: 'Ridley Scott', country: 'United States', language: 'English', ageRating: 'R', quality: '4K UHD', popularity: 83, isTrending: true, isAwardWinning: false, isFeatured: false, poster: '2cxhvwyEwRlysAmRH4iodkvo0z5', backdrop: 'euYIwmwkmz95mnXvufEmbL6ovhZ', trailer: '4rgYUipGJNo', tags: ['epic', 'blockbuster'], description: 'Years after Maximus, Lucius is forced into the Colosseum and must find the strength to restore Rome\'s lost glory.' },
+        { id: 'the-matrix', title: 'The Matrix', releaseDate: '1999-03-31', imdbRating: 8.7, duration: 136, genres: ['Action', 'Science Fiction'], director: 'Lana Wachowski, Lilly Wachowski', country: 'United States', language: 'English', ageRating: 'R', quality: '4K UHD', popularity: 89, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'f89U3ADr1oiB1s9GkdPOEpXUk5H', backdrop: 'fNG7i7RqMErkcqhohV2a6cV1Ehy', trailer: 'vKQi3bBA1y8', tags: ['mind-bending', 'blockbuster'], description: 'A hacker discovers that reality is a simulation and joins a rebellion against the machines that control it.' },
+        { id: 'forrest-gump', title: 'Forrest Gump', releaseDate: '1994-07-06', imdbRating: 8.8, duration: 142, genres: ['Comedy', 'Drama', 'Romance'], director: 'Robert Zemeckis', country: 'United States', language: 'English', ageRating: 'PG-13', quality: 'Full HD', popularity: 86, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'arw2vcBveWOVZr6pxd9XTd1TdQa', backdrop: null, trailer: null, tags: ['feel-good', 'emotional'], description: 'A kind-hearted man with a simple outlook drifts through decades of American history while never forgetting his first love.' },
+        { id: 'parasite', title: 'Parasite', originalTitle: '기생충 (Gisaengchung)', releaseDate: '2019-05-30', imdbRating: 8.5, duration: 132, genres: ['Thriller', 'Comedy', 'Drama'], director: 'Bong Joon Ho', country: 'South Korea', language: 'Korean', ageRating: 'R', quality: '4K UHD', popularity: 87, isTrending: false, isAwardWinning: true, isFeatured: true, poster: '7IiTTgloJzvGI1TAYymCfbfl3vT', backdrop: 'TU9NIjwzjoKPwQHoHshkFcQUCG', trailer: null, tags: ['twist', 'psychological', 'hidden-gem'], description: 'A poor family schemes its way into the household of a wealthy one, until an unexpected discovery changes everything.' },
+        { id: 'whiplash', title: 'Whiplash', releaseDate: '2014-10-10', imdbRating: 8.5, duration: 107, genres: ['Drama'], director: 'Damien Chazelle', country: 'United States', language: 'English', ageRating: 'R', quality: 'Full HD', popularity: 80, isTrending: false, isAwardWinning: true, isFeatured: false, poster: '7fn624j5lj3xTme2SgiLCeuedmO', backdrop: null, trailer: '7d_jQycdQGo', tags: ['psychological', 'hidden-gem'], description: 'An ambitious young drummer is pushed to his limits by a ruthless instructor who will stop at nothing to find greatness.' },
+        { id: 'pulp-fiction', title: 'Pulp Fiction', releaseDate: '1994-10-14', imdbRating: 8.9, duration: 154, genres: ['Crime', 'Thriller'], director: 'Quentin Tarantino', country: 'United States', language: 'English', ageRating: 'R', quality: '4K UHD', popularity: 88, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'd5iIlFn5s0ImszYzBPb8JPIfbXD', backdrop: 'suaEOtk1N1sgg2MTM7oZd2cfVp3', trailer: null, tags: ['classic'], description: 'Hitmen, a boxer, a gangster\'s wife and a pair of diner robbers collide in interlocking tales of Los Angeles crime.' },
+        { id: 'the-green-mile', title: 'The Green Mile', releaseDate: '1999-12-10', imdbRating: 8.6, duration: 189, genres: ['Fantasy', 'Drama', 'Crime'], director: 'Frank Darabont', country: 'United States', language: 'English', ageRating: 'R', quality: 'Full HD', popularity: 81, isTrending: false, isAwardWinning: false, isFeatured: false, poster: '8VG8fDNiy50H4FedGwdSVUPoaJe', backdrop: null, trailer: null, tags: ['emotional'], description: 'A death-row guard in 1930s Louisiana discovers that a gentle inmate possesses a mysterious and miraculous gift.' },
+        { id: 'lotr-fellowship-of-the-ring', title: 'The Lord of the Rings: The Fellowship of the Ring', releaseDate: '2001-12-19', imdbRating: 8.9, duration: 178, genres: ['Adventure', 'Fantasy', 'Action'], director: 'Peter Jackson', country: 'New Zealand', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 90, isTrending: false, isAwardWinning: true, isFeatured: false, poster: '6oom5QYQ2yQTMJIbnvbkBL9cHo6', backdrop: null, trailer: null, tags: ['epic', 'blockbuster'], description: 'A humble hobbit and eight companions set out on a perilous quest to destroy the One Ring before it falls into the hands of Sauron.' },
+        { id: 'lotr-the-two-towers', title: 'The Lord of the Rings: The Two Towers', releaseDate: '2002-12-18', imdbRating: 8.8, duration: 179, genres: ['Adventure', 'Fantasy', 'Action'], director: 'Peter Jackson', country: 'New Zealand', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 87, isTrending: false, isAwardWinning: true, isFeatured: false, poster: '5VTN0pR8gcqV3EPUHHfMGmJYN9L', backdrop: null, trailer: null, tags: ['epic', 'blockbuster'], description: 'As the Fellowship breaks apart, Frodo and Sam head for Mordor while their friends defend Rohan against Saruman\'s army.' },
+        { id: 'lotr-the-return-of-the-king', title: 'The Lord of the Rings: The Return of the King', releaseDate: '2003-12-17', imdbRating: 9.0, duration: 201, genres: ['Adventure', 'Fantasy', 'Action'], director: 'Peter Jackson', country: 'New Zealand', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 91, isTrending: false, isAwardWinning: true, isFeatured: true, poster: 'rCzpDGLbOoPwLjy3OAm5NUPOTrC', backdrop: 'lXhgCODAbBXL5buk9yEmTpOoOgR', trailer: null, tags: ['epic', 'blockbuster'], description: 'Gondor faces Sauron\'s final assault as Frodo and Sam make their last desperate climb toward Mount Doom.' },
+        { id: 'the-silence-of-the-lambs', title: 'The Silence of the Lambs', releaseDate: '1991-02-14', imdbRating: 8.6, duration: 118, genres: ['Crime', 'Thriller', 'Horror'], director: 'Jonathan Demme', country: 'United States', language: 'English', ageRating: 'R', quality: 'Full HD', popularity: 82, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'uS9m8OBk1A8eM9I042bx8XXpqAq', backdrop: null, trailer: null, tags: ['psychological'], description: 'An FBI trainee seeks the help of imprisoned cannibal Dr. Hannibal Lecter to catch another serial killer.' },
+        { id: 'se7en', title: 'Se7en', releaseDate: '1995-09-22', imdbRating: 8.6, duration: 127, genres: ['Crime', 'Mystery', 'Thriller'], director: 'David Fincher', country: 'United States', language: 'English', ageRating: 'R', quality: '4K UHD', popularity: 84, isTrending: false, isAwardWinning: false, isFeatured: false, poster: '6yoghtyTpznpBik8EngEmJskVUO', backdrop: null, trailer: null, tags: ['twist', 'psychological', 'dark'], description: 'Two detectives hunt a methodical killer who builds each murder around one of the seven deadly sins.' },
+        { id: 'prisoners', title: 'Prisoners', releaseDate: '2013-09-20', imdbRating: 8.1, duration: 153, genres: ['Crime', 'Mystery', 'Thriller'], director: 'Denis Villeneuve', country: 'United States', language: 'English', ageRating: 'R', quality: 'Full HD', popularity: 78, isTrending: false, isAwardWinning: false, isFeatured: false, poster: 'uhviyknTT5cEQXbn6vWIqfM4vGm', backdrop: null, trailer: 'bpXfcTF6iVk', tags: ['twist', 'psychological', 'hidden-gem'], description: 'When his daughter goes missing, a desperate father takes the law into his own hands as a detective races to find the truth.' },
+        { id: 'arrival', title: 'Arrival', releaseDate: '2016-11-11', imdbRating: 7.9, duration: 116, genres: ['Science Fiction', 'Drama', 'Mystery'], director: 'Denis Villeneuve', country: 'United States', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 80, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'x2FJsf1ElAgr63Y3PNPtJrcmpoe', backdrop: null, trailer: 'tFMo3UJ4B4g', tags: ['mind-bending', 'twist', 'emotional'], description: 'A linguist races to understand the language of mysterious alien visitors before global tensions boil over into war.' },
+        { id: 'blade-runner-2049', title: 'Blade Runner 2049', releaseDate: '2017-10-06', imdbRating: 8.0, duration: 164, genres: ['Science Fiction', 'Drama', 'Mystery'], director: 'Denis Villeneuve', country: 'United States', language: 'English', ageRating: 'R', quality: '4K UHD', popularity: 81, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'gajva2L0rPYkEWjzgFlBXCAVBE5', backdrop: 'ilRyazdMJwN05exqhwK4tMKBYZs', trailer: 'gCcx85zbxz4', tags: ['mind-bending'], description: 'A new blade runner unearths a long-buried secret that could plunge what remains of society into chaos.' },
+        { id: 'mad-max-fury-road', title: 'Mad Max: Fury Road', releaseDate: '2015-05-15', imdbRating: 8.1, duration: 120, genres: ['Action', 'Adventure', 'Science Fiction'], director: 'George Miller', country: 'Australia', language: 'English', ageRating: 'R', quality: '4K UHD', popularity: 85, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'hA2ple9q4qnwxp3hKVNhroipsir', backdrop: null, trailer: 'hEJnMQG9ev8', tags: ['blockbuster'], description: 'In a post-apocalyptic wasteland, Max teams up with the rebel Furiosa to flee a tyrant across the desert in a war rig.' },
+        { id: 'the-wolf-of-wall-street', title: 'The Wolf of Wall Street', releaseDate: '2013-12-25', imdbRating: 8.2, duration: 180, genres: ['Crime', 'Comedy', 'Drama'], director: 'Martin Scorsese', country: 'United States', language: 'English', ageRating: 'R', quality: 'Full HD', popularity: 84, isTrending: false, isAwardWinning: false, isFeatured: false, poster: '34m2tygAYBGqA9MXKhRDtzYd4MR', backdrop: null, trailer: null, tags: [], description: 'The wild rise and fall of stockbroker Jordan Belfort, whose excess and fraud made him a Wall Street legend.' },
+        { id: 'titanic', title: 'Titanic', releaseDate: '1997-12-19', imdbRating: 7.9, duration: 194, genres: ['Drama', 'Romance'], director: 'James Cameron', country: 'United States', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 86, isTrending: false, isAwardWinning: true, isFeatured: false, poster: '9xjZS2rlVxm8SFx8kPC3aIGCOYQ', backdrop: null, trailer: null, tags: ['emotional', 'epic', 'blockbuster'], description: 'A young aristocrat and a penniless artist fall in love aboard the doomed maiden voyage of the RMS Titanic.' },
+        { id: 'avatar', title: 'Avatar', releaseDate: '2009-12-18', imdbRating: 7.9, duration: 162, genres: ['Science Fiction', 'Adventure', 'Action', 'Fantasy'], director: 'James Cameron', country: 'United States', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 87, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'kyeqWdyUXW608qlYkRqosgbbJyK', backdrop: 'vL5LR6WdxWPjLPFRLe133jXWsh5', trailer: null, tags: ['blockbuster', 'epic'], description: 'A paraplegic Marine on the moon Pandora is torn between following orders and protecting the world he has come to love.' },
+        { id: 'avatar-the-way-of-water', title: 'Avatar: The Way of Water', releaseDate: '2022-12-16', imdbRating: 7.5, duration: 192, genres: ['Science Fiction', 'Adventure', 'Action'], director: 'James Cameron', country: 'United States', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 88, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 't6HIqrRAclMCA60NsSmeqe9RmNV', backdrop: 's16H6tpK2utvwDtzZ8Qy4qm5Emw', trailer: 'd9MyW72ELq0', tags: ['blockbuster', 'epic'], description: 'Jake Sully and Neytiri\'s family seek refuge with the ocean clans of Pandora when an old threat returns.' },
+        { id: 'coco', title: 'Coco', releaseDate: '2017-11-22', imdbRating: 8.4, duration: 105, genres: ['Animation', 'Fantasy', 'Comedy'], director: 'Lee Unkrich', country: 'United States', language: 'English', ageRating: 'PG', quality: '4K UHD', popularity: 83, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'gGEsBPAijhVUFoiNpgZXqRVWJt2', backdrop: null, trailer: null, tags: ['feel-good', 'emotional', 'family'], description: 'An aspiring young musician journeys into the colorful Land of the Dead to uncover his family\'s hidden history.' },
+        { id: 'soul', title: 'Soul', releaseDate: '2020-12-25', imdbRating: 8.0, duration: 100, genres: ['Animation', 'Comedy', 'Fantasy'], director: 'Pete Docter', country: 'United States', language: 'English', ageRating: 'PG', quality: '4K UHD', popularity: 76, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'hm58Jw4Lw8OIeECIq5qyPYhAeRJ', backdrop: null, trailer: null, tags: ['feel-good', 'emotional', 'family'], description: 'A jazz-loving music teacher finds himself in the realm of souls and must help a reluctant soul discover her spark.' },
+        { id: 'inside-out', title: 'Inside Out', releaseDate: '2015-06-19', imdbRating: 8.1, duration: 95, genres: ['Animation', 'Comedy', 'Drama'], director: 'Pete Docter', country: 'United States', language: 'English', ageRating: 'PG', quality: '4K UHD', popularity: 79, isTrending: false, isAwardWinning: true, isFeatured: false, poster: '2H1TmgdfNtsKlU9jKdeNyYL5y8T', backdrop: null, trailer: null, tags: ['feel-good', 'family'], description: 'Joy, Sadness, Anger, Fear and Disgust steer an 11-year-old girl through a difficult move to a new city.' },
+        { id: 'top-gun-maverick', title: 'Top Gun: Maverick', releaseDate: '2022-05-27', imdbRating: 8.2, duration: 131, genres: ['Action', 'Drama'], director: 'Joseph Kosinski', country: 'United States', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 91, isTrending: true, isAwardWinning: true, isFeatured: true, poster: '62HCnUTziyWcpDaBO2i1DX17ljH', backdrop: 'AaV1YIdWKnjAIAOe8UUKBFm327v', trailer: 'giXco2jaZ_4', tags: ['blockbuster', 'feel-good'], description: 'After thirty years of service, Pete "Maverick" Mitchell trains a new generation of elite pilots for a near-impossible mission.' },
+        { id: '1917', title: '1917', releaseDate: '2019-12-25', imdbRating: 8.2, duration: 119, genres: ['Drama', 'Action'], director: 'Sam Mendes', country: 'United Kingdom', language: 'English', ageRating: 'R', quality: '4K UHD', popularity: 79, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'iZf0KyrE25z1sage4SYFLCCrMi9', backdrop: null, trailer: 'YqNYrYUiMfg', tags: ['epic', 'history'], description: 'Two young British soldiers race across enemy territory to deliver a message that could save 1,600 lives.' },
+        { id: 'the-departed', title: 'The Departed', releaseDate: '2006-10-06', imdbRating: 8.5, duration: 151, genres: ['Crime', 'Thriller', 'Drama'], director: 'Martin Scorsese', country: 'United States', language: 'English', ageRating: 'R', quality: 'Full HD', popularity: 82, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'nT97ifVT2J1yMQmeq20Qblg61T', backdrop: null, trailer: null, tags: ['twist'], description: 'An undercover cop and a mole inside the Boston police race to uncover each other\'s identity.' },
+        { id: 'django-unchained', title: 'Django Unchained', releaseDate: '2012-12-25', imdbRating: 8.5, duration: 165, genres: ['Drama', 'Action'], director: 'Quentin Tarantino', country: 'United States', language: 'English', ageRating: 'R', quality: 'Full HD', popularity: 83, isTrending: false, isAwardWinning: true, isFeatured: false, poster: '7oWY8VDWW7thTzWh3OKYRkWUlD5', backdrop: null, trailer: null, tags: [], description: 'A freed slave teams up with a German bounty hunter to rescue his wife from a brutal Mississippi plantation owner.' },
+        { id: 'the-truman-show', title: 'The Truman Show', releaseDate: '1998-06-05', imdbRating: 8.2, duration: 103, genres: ['Comedy', 'Drama', 'Science Fiction'], director: 'Peter Weir', country: 'United States', language: 'English', ageRating: 'PG', quality: 'Full HD', popularity: 78, isTrending: false, isAwardWinning: false, isFeatured: false, poster: 'vuza0WqY239yBXOadKlGwJsZJFE', backdrop: null, trailer: null, tags: ['mind-bending', 'hidden-gem'], description: 'An insurance salesman slowly realizes that his entire life is a reality TV show broadcast to the world.' },
+        { id: 'deadpool-wolverine', title: 'Deadpool & Wolverine', releaseDate: '2024-07-26', imdbRating: 7.6, duration: 128, genres: ['Action', 'Comedy', 'Science Fiction'], director: 'Shawn Levy', country: 'United States', language: 'English', ageRating: 'R', quality: '4K UHD', popularity: 90, isTrending: true, isAwardWinning: false, isFeatured: false, poster: '8cdWjvZQUExUUTzyp4t6EDMubfO', backdrop: null, trailer: null, tags: ['blockbuster', 'feel-good'], description: 'A listless Wade Wilson is pulled back into action and teams up with a very reluctant Wolverine to save his universe.' },
+        { id: 'inside-out-2', title: 'Inside Out 2', releaseDate: '2024-06-14', imdbRating: 7.6, duration: 96, genres: ['Animation', 'Comedy', 'Adventure'], director: 'Kelsey Mann', country: 'United States', language: 'English', ageRating: 'PG', quality: '4K UHD', popularity: 87, isTrending: true, isAwardWinning: false, isFeatured: false, poster: 'vpnVM9B6NMmQpWeZvzLvDESb2QY', backdrop: null, trailer: null, tags: ['feel-good', 'family'], description: 'Newly a teenager, Riley gets a surprise when Anxiety and a crew of new Emotions move into Headquarters.' },
+        { id: 'spider-verse', title: 'Spider-Man: Across the Spider-Verse', releaseDate: '2023-06-02', imdbRating: 8.5, duration: 140, genres: ['Animation', 'Action', 'Adventure', 'Science Fiction'], director: 'Joaquim Dos Santos, Kemp Powers, Justin K. Thompson', country: 'United States', language: 'English', ageRating: 'PG', quality: '4K UHD', popularity: 86, isTrending: true, isAwardWinning: false, isFeatured: false, poster: '8Vt6mWEReuy4Of61Lnj5Xj704m8', backdrop: '4HodYYKEIsGOdinkGi2Ucz6X9i0', trailer: null, tags: ['blockbuster', 'family'], description: 'Miles Morales is catapulted across the Multiverse, where he meets a team of Spider-People with very different ideas about heroism.' },
+        { id: 'furiosa', title: 'Furiosa: A Mad Max Saga', releaseDate: '2024-05-24', imdbRating: 7.5, duration: 148, genres: ['Action', 'Adventure', 'Science Fiction'], director: 'George Miller', country: 'Australia', language: 'English', ageRating: 'R', quality: '4K UHD', popularity: 80, isTrending: false, isAwardWinning: false, isFeatured: false, poster: 'iADOJ8Zymht2JPMoy3R7xceZprc', backdrop: null, trailer: null, tags: ['blockbuster'], description: 'Taken from her home as a child, young Furiosa fights to survive the Wasteland and find her way back.' },
+        { id: 'barbie', title: 'Barbie', releaseDate: '2023-07-21', imdbRating: 6.8, duration: 114, genres: ['Comedy', 'Adventure', 'Fantasy'], director: 'Greta Gerwig', country: 'United States', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 84, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'iuFNMS8U5cb6xfzi51Dbkovj7vM', backdrop: null, trailer: null, tags: ['feel-good'], description: 'Barbie and Ken leave the perfect world of Barbie Land for the real world, where they learn a few surprising truths.' },
+        { id: 'toy-story', title: 'Toy Story', releaseDate: '1995-11-22', imdbRating: 8.3, duration: 81, genres: ['Animation', 'Comedy', 'Adventure'], director: 'John Lasseter', country: 'United States', language: 'English', ageRating: 'G', quality: 'Full HD', popularity: 80, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'uXDfjJbdP4ijW5hWSBrPrlKpxab', backdrop: null, trailer: null, tags: ['feel-good', 'family'], description: 'A cowboy doll feels threatened when a flashy new space ranger becomes his owner\'s favorite toy.' },
+        { id: 'la-la-land', title: 'La La Land', releaseDate: '2016-12-09', imdbRating: 8.0, duration: 128, genres: ['Romance', 'Comedy', 'Drama'], director: 'Damien Chazelle', country: 'United States', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 82, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'uDO8zWDhfWwoFdKS4fzkUJt0Rf0', backdrop: null, trailer: null, tags: ['emotional', 'feel-good'], description: 'A jazz pianist and an aspiring actress fall in love while chasing their dreams in Los Angeles.' },
+        { id: 'amelie', title: 'Amélie', originalTitle: 'Le Fabuleux Destin d\'Amélie Poulain', releaseDate: '2001-04-25', imdbRating: 8.3, duration: 122, genres: ['Comedy', 'Romance'], director: 'Jean-Pierre Jeunet', country: 'France', language: 'French', ageRating: 'R', quality: 'Full HD', popularity: 74, isTrending: false, isAwardWinning: false, isFeatured: false, poster: 'nSxDa3M9aMvGVLoItzWTepQ5h5d', backdrop: null, trailer: null, tags: ['feel-good', 'hidden-gem'], description: 'A shy Parisian waitress secretly orchestrates small acts of kindness, until she must find the courage to pursue her own happiness.' },
+        { id: 'past-lives', title: 'Past Lives', releaseDate: '2023-06-02', imdbRating: 7.8, duration: 106, genres: ['Romance', 'Drama'], director: 'Celine Song', country: 'United States', language: 'Korean', ageRating: 'PG-13', quality: '4K UHD', popularity: 72, isTrending: false, isAwardWinning: false, isFeatured: false, poster: 'k3waqVXSnvCZWfJYNtdamTgTtTA', backdrop: null, trailer: null, tags: ['emotional', 'hidden-gem'], description: 'Two childhood friends separated by emigration reunite in New York two decades later for one fateful week.' },
+        { id: 'spirited-away', title: 'Spirited Away', originalTitle: '千と千尋の神隠し (Sen to Chihiro no Kamikakushi)', releaseDate: '2001-07-20', imdbRating: 8.6, duration: 125, genres: ['Animation', 'Fantasy', 'Adventure'], director: 'Hayao Miyazaki', country: 'Japan', language: 'Japanese', ageRating: 'PG', quality: 'Full HD', popularity: 85, isTrending: false, isAwardWinning: true, isFeatured: false, poster: '39wmItIWsg5sZMyRUHLkWBcuVCM', backdrop: null, trailer: null, tags: ['family', 'mind-bending'], description: 'A young girl wanders into a world of spirits and must work in a magical bathhouse to free herself and her parents.' },
+        { id: 'all-quiet-on-the-western-front', title: 'All Quiet on the Western Front', originalTitle: 'Im Westen nichts Neues', releaseDate: '2022-10-28', imdbRating: 7.8, duration: 148, genres: ['Drama', 'Action'], director: 'Edward Berger', country: 'Germany', language: 'German', ageRating: 'R', quality: '4K UHD', popularity: 74, isTrending: false, isAwardWinning: true, isFeatured: false, poster: '2IRjbi9cADuDMKmHdLK7LaqQDKA', backdrop: null, trailer: null, tags: ['history', 'epic'], description: 'A young German soldier\'s patriotic enthusiasm turns to despair in the trenches of the First World War.' },
+        { id: 'life-is-beautiful', title: 'Life Is Beautiful', originalTitle: 'La vita è bella', releaseDate: '1997-12-20', imdbRating: 8.6, duration: 116, genres: ['Comedy', 'Drama', 'Romance'], director: 'Roberto Benigni', country: 'Italy', language: 'Italian', ageRating: 'PG-13', quality: 'Full HD', popularity: 76, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'mfnkSeeVOBVheuyn2lo4tfmOPQb', backdrop: null, trailer: null, tags: ['emotional', 'feel-good'], description: 'A Jewish-Italian bookshop owner uses humor and imagination to shield his young son from the horrors of a concentration camp.' },
+        { id: 'it-2017', title: 'It', releaseDate: '2017-09-08', imdbRating: 7.3, duration: 135, genres: ['Horror', 'Fantasy'], director: 'Andy Muschietti', country: 'United States', language: 'English', ageRating: 'R', quality: '4K UHD', popularity: 78, isTrending: false, isAwardWinning: false, isFeatured: false, poster: '9E2y5Q7WlCVNEhP5GiVTjhEhx1o', backdrop: null, trailer: null, tags: ['dark'], description: 'A group of bullied kids in Derry, Maine band together to face a shape-shifting monster that feeds on fear.' },
+        { id: 'get-out', title: 'Get Out', releaseDate: '2017-02-24', imdbRating: 7.8, duration: 104, genres: ['Horror', 'Mystery', 'Thriller'], director: 'Jordan Peele', country: 'United States', language: 'English', ageRating: 'R', quality: '4K UHD', popularity: 79, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'tFXcEccSQMf3lfhfXKSU9iRBpa3', backdrop: null, trailer: null, tags: ['twist', 'psychological', 'hidden-gem'], description: 'A young man\'s weekend visit to his girlfriend\'s family estate uncovers a disturbing secret.' },
+        { id: 'the-conjuring', title: 'The Conjuring', releaseDate: '2013-07-19', imdbRating: 7.5, duration: 112, genres: ['Horror', 'Thriller'], director: 'James Wan', country: 'United States', language: 'English', ageRating: 'R', quality: 'Full HD', popularity: 76, isTrending: false, isAwardWinning: false, isFeatured: false, poster: 'wVYREutTvI2tmxr6ujrHT704wGF', backdrop: null, trailer: null, tags: ['dark'], description: 'Paranormal investigators Ed and Lorraine Warren help a family terrorized by a dark presence in their farmhouse.' },
+        { id: 'alien', title: 'Alien', releaseDate: '1979-05-25', imdbRating: 8.5, duration: 117, genres: ['Horror', 'Science Fiction'], director: 'Ridley Scott', country: 'United Kingdom', language: 'English', ageRating: 'R', quality: '4K UHD', popularity: 77, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'vfrQk5IPloGg1v9Rzbh2Eg3VGyM', backdrop: null, trailer: null, tags: ['dark'], description: 'The crew of the commercial spaceship Nostromo encounters a deadly lifeform after answering a mysterious distress call.' },
+        { id: 'knives-out', title: 'Knives Out', releaseDate: '2019-11-27', imdbRating: 7.9, duration: 130, genres: ['Comedy', 'Crime', 'Mystery'], director: 'Rian Johnson', country: 'United States', language: 'English', ageRating: 'PG-13', quality: '4K UHD', popularity: 80, isTrending: false, isAwardWinning: false, isFeatured: false, poster: 'pThyQovXQrw2m0s9x82twj48Jq4', backdrop: null, trailer: null, tags: ['twist', 'feel-good'], description: 'A celebrated detective investigates the death of a wealthy crime novelist and his gloriously dysfunctional family.' },
+        { id: 'the-grand-budapest-hotel', title: 'The Grand Budapest Hotel', releaseDate: '2014-03-28', imdbRating: 8.1, duration: 100, genres: ['Comedy', 'Drama', 'Adventure'], director: 'Wes Anderson', country: 'United States', language: 'English', ageRating: 'R', quality: 'Full HD', popularity: 75, isTrending: false, isAwardWinning: true, isFeatured: false, poster: 'eWdyYQreja6JGCzqHWXpWHDrrPo', backdrop: null, trailer: null, tags: ['feel-good', 'hidden-gem'], description: 'A legendary concierge and his lobby boy are swept into a caper involving a priceless painting and a family fortune.' }
+    ].map(createMovie);
+
+    /** Non-movie titles saved from index.html (TV series) – used only by the My List panel. */
+    const LIBRARY_EXTRAS = {
+        'breaking-bad': { title: 'Breaking Bad', releaseYear: 2008, label: 'Series · 5 Seasons', imdbRating: 9.5, poster: 'ggFHVNu6YYI5L9pCfOacjizRGt', type: 'series' },
+        'game-of-thrones': { title: 'Game of Thrones', releaseYear: 2011, label: 'Series · 8 Seasons', imdbRating: 9.2, poster: '1XS1oqL89opfnbLl8WnZY1O1uJx', type: 'series' },
+        'the-last-of-us': { title: 'The Last of Us', releaseYear: 2023, label: 'Series · 2 Seasons', imdbRating: 8.7, poster: 'uKvVjHNqB5VmOrdxqAt2F7J78ED', type: 'series' },
+        'stranger-things': { title: 'Stranger Things', releaseYear: 2016, label: 'Series · 5 Seasons', imdbRating: 8.7, poster: '49WJfeN0moxb9IPfGn8AIqMGskD', type: 'series' },
+        'dark': { title: 'Dark', releaseYear: 2017, label: 'Series · 3 Seasons', imdbRating: 8.7, poster: 'apbrbWs8M9lyOpJYU5WXrpFbk1Z', type: 'series' },
+        'peaky-blinders': { title: 'Peaky Blinders', releaseYear: 2013, label: 'Series · 6 Seasons', imdbRating: 8.8, poster: 'vUUqzWa2LnHIVqkaKVlVGkVcZIW', type: 'series' },
+        'the-walking-dead': { title: 'The Walking Dead', releaseYear: 2010, label: 'Series · 11 Seasons', imdbRating: 8.1, poster: 'xf9wuDcqlUPWABZNeDKPbZUjWx0', type: 'series' },
+        'shogun': { title: 'Shōgun', releaseYear: 2024, label: 'Series · 1 Season', imdbRating: 8.6, poster: '7O4iVfOMQmdCSxhOg1WnzG1AgYT', type: 'series' },
+        'arcane': { title: 'Arcane', releaseYear: 2021, label: 'Series · 2 Seasons', imdbRating: 9.0, poster: 'fqldf2t8ztc9aiwn3k6mlX3tvRT', type: 'series' },
+        'the-boys': { title: 'The Boys', releaseYear: 2019, label: 'Series · 4 Seasons', imdbRating: 8.7, poster: '2zmTngn1tYC1AvfnrFLhxeD82hz', type: 'series' },
+        'wednesday': { title: 'Wednesday', releaseYear: 2022, label: 'Series · 2 Seasons', imdbRating: 8.1, poster: '9PFonBhy4cQy7Jz20NpMygczOkv', type: 'series' }
+    };
+
+    /* =========================================================
+       02. CONFIGURATION (filter definitions & lookups)
+       ========================================================= */
+    const STORAGE_KEYS = { favorites: 'cineverse.favorites', watchlist: 'cineverse.watchlist', view: 'cineverse.moviesView' };
+    const PAGE_SIZE = 12;
+    const YEAR_LIMITS = { min: 1980, max: 2026 };
+
+    const DURATION_RANGES = {
+        'under-90': { label: 'Under 90 min', min: 0, max: 89 },
+        '90-120': { label: '90–120 min', min: 90, max: 120 },
+        '120-150': { label: '120–150 min', min: 121, max: 150 },
+        'over-150': { label: 'Over 150 min', min: 151, max: Infinity }
+    };
+
+    const YEAR_PRESETS = {
+        '2026': { minYear: 2026, maxYear: 2026 },
+        '2020-2025': { minYear: 2020, maxYear: 2025 },
+        '2010-2019': { minYear: 2010, maxYear: 2019 },
+        '2000-2009': { minYear: 2000, maxYear: 2009 },
+        'before-2000': { minYear: null, maxYear: 1999 }
+    };
+
+    const COLLECTIONS = {
+        'award-winning': { title: 'Award-Winning Movies', matches: (m) => m.isAwardWinning },
+        'mind-bending': { title: 'Mind-Bending Stories', matches: (m) => m.tags.includes('mind-bending') },
+        'weekend-blockbusters': { title: 'Weekend Blockbusters', matches: (m) => m.tags.includes('blockbuster') },
+        'timeless-classics': { title: 'Timeless Classics', matches: (m) => m.releaseYear < 2000 && m.imdbRating >= 8.0 }
+    };
+
+    const SORTERS = {
+        relevance: null, // AI order (preserved from recommendation score)
+        popular: (a, b) => b.popularity - a.popularity,
+        rating: (a, b) => b.imdbRating - a.imdbRating || b.popularity - a.popularity,
+        newest: (a, b) => b.releaseDate.localeCompare(a.releaseDate),
+        oldest: (a, b) => a.releaseDate.localeCompare(b.releaseDate),
+        'title-asc': (a, b) => a.title.localeCompare(b.title),
+        'title-desc': (a, b) => b.title.localeCompare(a.title),
+        'duration-asc': (a, b) => a.duration - b.duration,
+        'duration-desc': (a, b) => b.duration - a.duration
+    };
+
+    /* Group key → state property + query-string name (mirrors future MVC action parameters) */
+    const MULTI_FILTERS = {
+        genres: { stateKey: 'genres', query: 'genres', label: 'Genre' },
+        duration: { stateKey: 'durations', query: 'duration', label: 'Duration' },
+        country: { stateKey: 'countries', query: 'country', label: 'Country' },
+        language: { stateKey: 'languages', query: 'language', label: 'Language' },
+        ageRating: { stateKey: 'ageRatings', query: 'ageRating', label: 'Age' },
+        quality: { stateKey: 'qualities', query: 'quality', label: 'Quality' }
+    };
+
+    /* =========================================================
+       03. STATE (single source of truth – maps to a FilterDto)
+       ========================================================= */
+    function createDefaultState() {
+        return {
+            search: '',
+            genres: [],
+            minYear: null,
+            maxYear: null,
+            minRating: 0,
+            durations: [],
+            countries: [],
+            languages: [],
+            ageRatings: [],
+            qualities: [],
+            collection: null,
+            ai: null,          // { query, ids: [], summary: [] }
+            sortBy: 'popular',
+            page: 1,
+            pageSize: PAGE_SIZE,
+            view: 'grid'
+        };
+    }
+    const catalogState = createDefaultState();
+    const movieIndex = new Map(MOVIES.map((m) => [m.id, m]));
+
+    /* =========================================================
+       04. UTILITIES
+       ========================================================= */
+    const $ = (sel, ctx = document) => ctx.querySelector(sel);
+    const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+    const toSlug = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const escapeHtml = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function debounce(fn, wait = 200) {
+        let t;
+        return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), wait); };
+    }
+
+    function formatDuration(minutes) {
+        const h = Math.floor(minutes / 60), m = minutes % 60;
+        return h ? `${h}h ${m}m` : `${m}m`;
+    }
+
+    function formatDate(iso) {
+        return new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function getDetailUrl(id) { return `movie-detail.html?id=${encodeURIComponent(id)}`; }
+    function getTrailerSearchUrl(movie) { return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${movie.title} ${movie.releaseYear} official trailer`)}`; }
+
+    /* =========================================================
+       05. STORAGE – same keys & shape as index.html (string id arrays)
+       ========================================================= */
+    const Store = {
+        read(key) {
+            try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; }
+            catch (e) { return []; }
+        },
+        write(key, list) {
+            try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) { /* storage unavailable */ }
+        },
+        has(key, id) { return this.read(key).includes(id); },
+        toggle(key, id) {
+            const list = this.read(key);
+            const idx = list.indexOf(id);
+            if (idx > -1) list.splice(idx, 1); else list.unshift(id);
+            this.write(key, list);
+            return idx === -1;
+        },
+        getRaw(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; } },
+        setRaw(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* ignore */ } }
+    };
+
+    /* =========================================================
+       06. TOASTS (Bootstrap Toast, CineVerse styling)
+       ========================================================= */
+    function showToast(message, { title = '', variant = 'accent', icon = 'bi-check2' } = {}) {
+        const stack = $('#toastStack');
+        const el = document.createElement('div');
+        el.className = `toast cv-toast cv-toast--${variant}`;
+        el.setAttribute('role', 'status');
+        el.setAttribute('aria-live', 'polite');
+        el.setAttribute('aria-atomic', 'true');
+        el.innerHTML = `
+                        <span class="cv-toast__icon"><i class="bi ${icon}"></i></span>
+                        <div class="cv-toast__msg">${title ? `<strong>${escapeHtml(title)}</strong>` : ''}<span>${escapeHtml(message)}</span></div>
+                        <button class="cv-toast__close" type="button" data-bs-dismiss="toast" aria-label="Dismiss"><i class="bi bi-x-lg"></i></button>`;
+        stack.appendChild(el);
+        document.body.classList.add('has-toast');
+        el.addEventListener('hidden.bs.toast', () => {
+            el.remove();
+            if (!stack.children.length) document.body.classList.remove('has-toast');
+        });
+        bootstrap.Toast.getOrCreateInstance(el, { delay: 3600 }).show();
+        while (stack.children.length > 3) stack.firstElementChild.remove();
+    }
+
+    /* =========================================================
+       07. FILTERING & SORTING (pure functions)
+       ========================================================= */
+    function matchesSearch(movie, term) {
+        const q = term.trim().toLowerCase();
+        if (!q) return true;
+        const haystack = [movie.title, movie.originalTitle, movie.director, movie.genres.join(' '), String(movie.releaseYear), movie.description]
+            .join(' ').toLowerCase();
+        return q.split(/\s+/).every((word) => haystack.includes(word));
+    }
+
+    function matchesDuration(movie, keys) {
+        return keys.some((k) => DURATION_RANGES[k] && movie.duration >= DURATION_RANGES[k].min && movie.duration <= DURATION_RANGES[k].max);
+    }
+
+    /**
+     * Returns true when a movie satisfies the state. Groups are combined with AND,
+     * values inside a group with OR. `excludeGroup` skips one group (used for facet counts).
+     */
+    function movieMatchesState(movie, state, excludeGroup = null) {
+        if (state.ai && !state.ai.ids.includes(movie.id)) return false;
+        if (state.search && !matchesSearch(movie, state.search)) return false;
+        if (state.collection && COLLECTIONS[state.collection] && !COLLECTIONS[state.collection].matches(movie)) return false;
+        if (excludeGroup !== 'genres' && state.genres.length && !state.genres.some((g) => movie.genres.includes(g))) return false;
+        if (excludeGroup !== 'year') {
+            if (state.minYear && movie.releaseYear < state.minYear) return false;
+            if (state.maxYear && movie.releaseYear > state.maxYear) return false;
+        }
+        if (excludeGroup !== 'rating' && movie.imdbRating < state.minRating) return false;
+        if (excludeGroup !== 'duration' && state.durations.length && !matchesDuration(movie, state.durations)) return false;
+        if (excludeGroup !== 'country' && state.countries.length && !state.countries.includes(movie.country)) return false;
+        if (excludeGroup !== 'language' && state.languages.length && !state.languages.includes(movie.language)) return false;
+        if (excludeGroup !== 'ageRating' && state.ageRatings.length && !state.ageRatings.includes(movie.ageRating)) return false;
+        if (excludeGroup !== 'quality' && state.qualities.length && !state.qualities.includes(movie.quality)) return false;
+        return true;
+    }
+
+    function applyFilters(movies = MOVIES, state = catalogState) {
+        return movies.filter((movie) => movieMatchesState(movie, state));
+    }
+
+    function sortMovies(movies, sortBy = catalogState.sortBy) {
+        const list = movies.slice();
+        if (sortBy === 'relevance' && catalogState.ai) {
+            const order = catalogState.ai.ids;
+            return list.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+        }
+        return list.sort(SORTERS[sortBy] || SORTERS.popular);
+    }
+
+    function countActiveFilters(state = catalogState) {
+        let n = state.genres.length + state.durations.length + state.countries.length + state.languages.length + state.ageRatings.length + state.qualities.length;
+        if (state.minYear || state.maxYear) n++;
+        if (state.minRating > 0) n++;
+        if (state.collection) n++;
+        return n;
+    }
+
+    /* =========================================================
+       08. VIEW MODELS & TEMPLATE BINDING
+       ========================================================= */
+    function toCardModel(movie) {
+        return {
+            ...movie,
+            posterAlt: `${movie.title} (${movie.releaseYear}) movie poster`,
+            detailUrl: getDetailUrl(movie.id),
+            detailLabel: `View details for ${movie.title}`,
+            moreInfoLabel: `More info about ${movie.title}`,
+            playLabel: `Play ${movie.title} trailer`,
+            favoriteLabel: `Add ${movie.title} to favorites`,
+            listLabel: `Add ${movie.title} to My List`,
+            primaryGenre: movie.genres[0],
+            ratingLabel: movie.imdbRating.toFixed(1),
+            ratingAria: `IMDb rating ${movie.imdbRating.toFixed(1)} out of 10`,
+            durationLabel: formatDuration(movie.duration),
+            qualityShort: movie.quality === '4K UHD' ? '4K' : movie.quality,
+            hideTrending: !movie.isTrending,
+            backdropOrPoster: movie.backdropUrl || movie.posterUrl,
+            originalTitleLabel: movie.originalTitle,
+            hideOriginalTitle: movie.originalTitle === movie.title
+        };
+    }
+
+    /** Applies `data-bind="attr:field;attr:field"` declarations to a cloned template. */
+    function bindTemplate(root, model) {
+        const nodes = root.matches('[data-bind]') ? [root, ...$$('[data-bind]', root)] : $$('[data-bind]', root);
+        nodes.forEach((node) => {
+            node.getAttribute('data-bind').split(';').forEach((pair) => {
+                const [attr, field] = pair.split(':').map((s) => s.trim());
+                const value = model[field];
+                switch (attr) {
+                    case 'text': node.textContent = value ?? ''; break;
+                    case 'hidden': node.hidden = Boolean(value); break;
+                    case 'movieId': node.dataset.movieId = value; break;
+                    case 'genre': node.dataset.genre = toSlug(value); break;
+                    case 'fallbackTitle': node.dataset.fallbackTitle = value; break;
+                    default: if (value != null) node.setAttribute(attr, value);
+                }
+            });
+            node.removeAttribute('data-bind');
+        });
+        return root;
+    }
+
+    function cloneTemplate(id) {
+        return document.getElementById(id).content.firstElementChild.cloneNode(true);
+    }
+
+    /* =========================================================
+       09. RENDERING – grid, list, pagination, counts, chips
+       ========================================================= */
+    function createMovieCard(movie, index) {
+        const card = bindTemplate(cloneTemplate('movieCardTemplate'), toCardModel(movie));
+        card.style.setProperty('--i', index);
+        return card;
+    }
+
+    function createMovieListCard(movie, index) {
+        const card = bindTemplate(cloneTemplate('movieListCardTemplate'), toCardModel(movie));
+        const tags = $('[data-slot="genres"]', card);
+        movie.genres.forEach((g) => {
+            const tag = document.createElement('span');
+            tag.className = 'genre-tag';
+            tag.textContent = g;
+            tags.appendChild(tag);
+        });
+        card.style.setProperty('--i', index);
+        return card;
+    }
+
+    function renderMovieGrid(movies, container = $('#movieResults')) {
+        container.dataset.view = 'grid';
+        container.replaceChildren(...movies.map(createMovieCard));
+    }
+
+    function renderMovieList(movies, container = $('#movieResults')) {
+        container.dataset.view = 'list';
+        container.replaceChildren(...movies.map(createMovieListCard));
+    }
+
+    function updateResultCount(total) {
+        $$('[data-result-count]').forEach((el) => (el.textContent = total));
+        $('#resultNoun').textContent = total === 1 ? 'movie' : 'movies';
+        const active = countActiveFilters();
+        $$('[data-active-filter-count]').forEach((el) => (el.textContent = active || ''));
+        $$('[data-action="clear-filters"].btn-clear').forEach((b) => (b.disabled = !active && !catalogState.search && !catalogState.ai));
+    }
+
+    function renderPagination(total, state = catalogState) {
+        const nav = $('#catalogPagination');
+        const list = $('#paginationList');
+        const info = $('#paginationInfo');
+        const pages = Math.max(1, Math.ceil(total / state.pageSize));
+        nav.hidden = total === 0;
+        if (!total) return;
+
+        const from = (state.page - 1) * state.pageSize + 1;
+        const to = Math.min(total, state.page * state.pageSize);
+        info.innerHTML = `Showing <strong>${from}–${to}</strong> of <strong>${total}</strong> ${total === 1 ? 'movie' : 'movies'}`;
+
+        const items = [];
+        const btn = (page, content, opts = {}) =>
+            `<li><button class="page-btn" type="button" data-page="${page}" ${opts.disabled ? 'disabled' : ''} ${opts.current ? 'aria-current="page"' : ''} aria-label="${opts.label || `Page ${page}`}">${content}</button></li>`;
+
+        items.push(btn(state.page - 1, '<i class="bi bi-chevron-left"></i><span class="label">Previous</span>', { disabled: state.page === 1, label: 'Previous page' }));
+        getPageWindow(state.page, pages).forEach((p) => {
+            items.push(p === '…' ? '<li class="page-ellipsis" aria-hidden="true">…</li>' : btn(p, p, { current: p === state.page }));
+        });
+        items.push(btn(state.page + 1, '<span class="label">Next</span><i class="bi bi-chevron-right"></i>', { disabled: state.page === pages, label: 'Next page' }));
+        list.innerHTML = pages > 1 ? items.join('') : '';
+    }
+
+    function getPageWindow(current, total) {
+        if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+        const pages = new Set([1, total, current, current - 1, current + 1]);
+        if (current <= 3) [2, 3, 4].forEach((p) => pages.add(p));
+        if (current >= total - 2) [total - 1, total - 2, total - 3].forEach((p) => pages.add(p));
+        const sorted = [...pages].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b);
+        return sorted.reduce((acc, p, i) => {
+            if (i && p - sorted[i - 1] > 1) acc.push('…');
+            acc.push(p);
+            return acc;
+        }, []);
+    }
+
+    function renderActiveFilters(state = catalogState) {
+        const chips = [];
+        const chip = (label, value, remove, extra = '') =>
+            `<span class="filter-chip ${extra}"><span class="filter-chip__label">${escapeHtml(label)}:</span>${escapeHtml(value)}<button class="filter-chip__remove" type="button" data-remove="${escapeHtml(remove)}" aria-label="Remove ${escapeHtml(label)} ${escapeHtml(value)}"><i class="bi bi-x-lg"></i></button></span>`;
+
+        if (state.ai) chips.push(`<span class="filter-chip filter-chip--ai"><i class="bi bi-stars"></i>AI: “${escapeHtml(state.ai.query)}”<button class="filter-chip__remove" type="button" data-remove="ai" aria-label="Remove AI recommendations"><i class="bi bi-x-lg"></i></button></span>`);
+        if (state.search) chips.push(chip('Search', `“${state.search}”`, 'search'));
+        if (state.collection) chips.push(chip('Collection', COLLECTIONS[state.collection].title, 'collection'));
+        Object.entries(MULTI_FILTERS).forEach(([group, cfg]) => {
+            state[cfg.stateKey].forEach((v) => chips.push(chip(cfg.label, group === 'duration' ? DURATION_RANGES[v].label : v, `${group}|${v}`)));
+        });
+        if (state.minYear || state.maxYear) {
+            const label = state.minYear && state.maxYear ? (state.minYear === state.maxYear ? `${state.minYear}` : `${state.minYear}–${state.maxYear}`) : state.minYear ? `${state.minYear} or later` : `Before ${state.maxYear + 1}`;
+            chips.push(chip('Year', label, 'year'));
+        }
+        if (state.minRating > 0) chips.push(chip('IMDb', `${state.minRating.toFixed(1)}+`, 'rating'));
+        if (chips.length > 1) chips.push('<button class="filter-chip-clear" type="button" data-action="explore-all">Clear all</button>');
+        $('#activeFilters').innerHTML = chips.join('');
+    }
+
+    /** Facet counts: how many results each option would give, keeping the other groups' selections. */
+    function updateFacetCounts(state = catalogState) {
+        const groups = { genres: 'genres', duration: 'duration', country: 'country', language: 'language' };
+        Object.keys(groups).forEach((group) => {
+            const base = MOVIES.filter((m) => movieMatchesState(m, state, group));
+            $$(`[data-count-for^="${group}:"]`).forEach((el) => {
+                const value = el.dataset.countFor.slice(group.length + 1);
+                let count;
+                if (group === 'genres') count = base.filter((m) => m.genres.includes(value)).length;
+                else if (group === 'duration') count = base.filter((m) => matchesDuration(m, [value])).length;
+                else if (group === 'country') count = base.filter((m) => m.country === value).length;
+                else count = base.filter((m) => m.language === value).length;
+                el.textContent = count;
+                el.closest('.cv-check').classList.toggle('is-empty', count === 0 && !el.closest('.cv-check').querySelector('input').checked);
+            });
+        });
+    }
+
+    function updateCollectionCounts() {
+        $$('[data-collection-count]').forEach((el) => {
+            el.textContent = MOVIES.filter(COLLECTIONS[el.dataset.collectionCount].matches).length;
+        });
+    }
+
+    /** Main render pipeline – call after any state change. */
+    function renderCatalog({ scroll = false } = {}) {
+        const results = sortMovies(applyFilters());
+        const total = results.length;
+        const pages = Math.max(1, Math.ceil(total / catalogState.pageSize));
+        catalogState.page = Math.min(Math.max(1, catalogState.page), pages);
+        const start = (catalogState.page - 1) * catalogState.pageSize;
+        const pageItems = results.slice(start, start + catalogState.pageSize);
+
+        const container = $('#movieResults');
+        container.setAttribute('aria-busy', 'true');
+        if (catalogState.view === 'list') renderMovieList(pageItems, container);
+        else renderMovieGrid(pageItems, container);
+        container.setAttribute('aria-busy', 'false');
+
+        $('#emptyState').hidden = total > 0;
+        container.hidden = total === 0;
+
+        updateResultCount(total);
+        renderPagination(total);
+        renderActiveFilters();
+        updateFacetCounts();
+        syncControlsFromState();
+        syncLibraryButtons();
+        writeStateToQuery();
+        if (scroll) scrollToCatalog();
+    }
+
+    function scrollToCatalog() {
+        const heading = $('#catalogTitle');
+        const top = heading.getBoundingClientRect().top + window.scrollY - (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cv-nav-h'), 10) || 76) - 24;
+        window.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        heading.focus({ preventScroll: true });
+    }
+
+    /* =========================================================
+       10. STATE ⇄ CONTROLS SYNC
+       ========================================================= */
+    function syncControlsFromState(state = catalogState) {
+        // Checkbox groups
+        Object.entries(MULTI_FILTERS).forEach(([group, cfg]) => {
+            $$(`#filterForm input[name="${group}"]`).forEach((input) => (input.checked = state[cfg.stateKey].includes(input.value)));
+            $(`[data-filter-group="${group}"]`)?.classList.toggle('has-value', state[cfg.stateKey].length > 0);
+        });
+        // Years
+        $('#minYear').value = state.minYear || '';
+        $('#maxYear').value = state.maxYear || '';
+        $$('[data-year-preset]').forEach((b) => {
+            const p = YEAR_PRESETS[b.dataset.yearPreset];
+            const on = (p.minYear || null) === (state.minYear || null) && p.maxYear === state.maxYear;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', String(on));
+        });
+        $('[data-filter-group="year"]').classList.toggle('has-value', Boolean(state.minYear || state.maxYear));
+        // Rating
+        const range = $('#minRating');
+        range.value = state.minRating;
+        updateRatingDisplay(state.minRating);
+        $$('[data-rating-preset]').forEach((b) => {
+            const on = Number(b.dataset.ratingPreset) === state.minRating;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', String(on));
+        });
+        $('[data-filter-group="rating"]').classList.toggle('has-value', state.minRating > 0);
+        // Sort & view
+        const sortSelect = $('#sortBy');
+        sortSelect.querySelector('option[value="relevance"]').hidden = !state.ai;
+        sortSelect.value = state.sortBy;
+        $$('.view-toggle__btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
+        // Search
+        if ($('#catalogSearch').value !== state.search) $('#catalogSearch').value = state.search;
+        $('#catalogSearchClear').hidden = !state.search;
+        // Genre pills (active when exactly one genre or none selected)
+        $$('.genre-pill').forEach((pill) => {
+            const g = pill.dataset.genre;
+            const on = g === 'all' ? state.genres.length === 0 : state.genres.length === 1 && state.genres[0] === g;
+            pill.classList.toggle('is-active', on);
+            pill.setAttribute('aria-pressed', String(on));
+        });
+        // Collections
+        $$('[data-collection]').forEach((card) => {
+            const on = card.dataset.collection === state.collection;
+            card.classList.toggle('is-active', on);
+            card.setAttribute('aria-pressed', String(on));
+        });
+        // AI notice
+        const notice = $('#aiNotice');
+        notice.hidden = !state.ai;
+        if (state.ai) {
+            $('#aiNoticeText').innerHTML = `<strong>CineVerse AI picks</strong> for “${escapeHtml(state.ai.query)}” · matched on ${escapeHtml(state.ai.summary.join(', ') || 'overall popularity')}. <span class="d-none d-md-inline">Frontend demo, simulated from the sample catalog.</span>`;
+        }
+    }
+
+    function updateRatingDisplay(value) {
+        const range = $('#minRating');
+        range.style.setProperty('--fill', `${(value / Number(range.max)) * 100}%`);
+        $('#minRatingOutput span').textContent = value > 0 ? `${Number(value).toFixed(1)}+` : 'Any';
+        range.setAttribute('aria-valuetext', value > 0 ? `${Number(value).toFixed(1)} and above` : 'Any rating');
+    }
+
+    /** Updates state, resets to page one and re-renders. */
+    function updateState(patch, { resetPage = true, scroll = false } = {}) {
+        Object.assign(catalogState, patch);
+        if (resetPage) catalogState.page = 1;
+        renderCatalog({ scroll });
+    }
+
+    function resetFilters({ keepSearch = false } = {}) {
+        const keep = { sortBy: catalogState.sortBy === 'relevance' ? 'popular' : catalogState.sortBy, view: catalogState.view, search: keepSearch ? catalogState.search : '' };
+        Object.assign(catalogState, createDefaultState(), keep);
+        renderCatalog();
+    }
+
+    /* =========================================================
+       11. URL QUERY SYNC (mirrors future MVC query parameters)
+       ========================================================= */
+    function writeStateToQuery(state = catalogState) {
+        const params = new URLSearchParams();
+        if (state.search) params.set('q', state.search);
+        Object.values(MULTI_FILTERS).forEach((cfg) => {
+            if (state[cfg.stateKey].length) params.set(cfg.query, state[cfg.stateKey].join(','));
+        });
+        if (state.minYear) params.set('minYear', state.minYear);
+        if (state.maxYear) params.set('maxYear', state.maxYear);
+        if (state.minRating > 0) params.set('minRating', state.minRating);
+        if (state.collection) params.set('collection', state.collection);
+        if (state.sortBy !== 'popular' && state.sortBy !== 'relevance') params.set('sortBy', state.sortBy);
+        if (state.page > 1) params.set('page', state.page);
+        const qs = params.toString();
+        try { history.replaceState(null, '', qs ? `?${qs}` : window.location.pathname); } catch (e) { /* file:// in some browsers */ }
+    }
+
+    function readStateFromQuery() {
+        const params = new URLSearchParams(window.location.search);
+        const list = (key) => (params.get(key) || '').split(',').map((s) => s.trim()).filter(Boolean);
+        const genreNames = $$('#filterForm input[name="genres"]').map((i) => i.value);
+        const resolveGenre = (v) => genreNames.find((g) => g === v || toSlug(g) === toSlug(v));
+
+        catalogState.search = params.get('q') || '';
+        catalogState.genres = [...list('genres'), ...list('genre')].map(resolveGenre).filter(Boolean);
+        Object.entries(MULTI_FILTERS).forEach(([group, cfg]) => {
+            if (group === 'genres') return;
+            const allowed = $$(`#filterForm input[name="${group}"]`).map((i) => i.value);
+            catalogState[cfg.stateKey] = list(cfg.query).filter((v) => allowed.includes(v));
+        });
+        const minY = parseInt(params.get('minYear'), 10), maxY = parseInt(params.get('maxYear'), 10);
+        catalogState.minYear = Number.isFinite(minY) ? minY : null;
+        catalogState.maxYear = Number.isFinite(maxY) ? maxY : null;
+        const rating = parseFloat(params.get('minRating'));
+        catalogState.minRating = Number.isFinite(rating) ? Math.min(9.5, Math.max(0, rating)) : 0;
+        const collection = params.get('collection');
+        catalogState.collection = COLLECTIONS[collection] ? collection : null;
+        // Accept homepage links (?sort=trending | ?sort=recent) and native ?sortBy=
+        const legacySort = { trending: 'popular', recent: 'newest' }[params.get('sort')];
+        const sortBy = params.get('sortBy') || legacySort;
+        catalogState.sortBy = SORTERS[sortBy] && sortBy !== 'relevance' ? sortBy : 'popular';
+        catalogState.page = Math.max(1, parseInt(params.get('page'), 10) || 1);
+    }
+
+    /* =========================================================
+       12. CATALOG CONTROLS (events)
+       ========================================================= */
+    function populateYearSelects() {
+        $$('[data-year-select]').forEach((select) => {
+            const anyLabel = select.id === 'minYear' ? 'Any' : 'Any';
+            const options = [`<option value="">${anyLabel}</option>`];
+            for (let y = YEAR_LIMITS.max; y >= YEAR_LIMITS.min; y--) options.push(`<option value="${y}">${y}</option>`);
+            select.innerHTML = options.join('');
+        });
+    }
+
+    function initFilterControls() {
+        const form = $('#filterForm');
+
+        // Checkbox groups (OR within group)
+        form.addEventListener('change', (e) => {
+            const input = e.target;
+            const cfg = MULTI_FILTERS[input.name];
+            if (cfg) {
+                const values = $$(`input[name="${input.name}"]:checked`, form).map((i) => i.value);
+                updateState({ [cfg.stateKey]: values, ai: null, sortBy: catalogState.sortBy === 'relevance' ? 'popular' : catalogState.sortBy });
+            }
+            if (input.name === 'minYear' || input.name === 'maxYear') {
+                let minYear = parseInt($('#minYear').value, 10) || null;
+                let maxYear = parseInt($('#maxYear').value, 10) || null;
+                if (minYear && maxYear && minYear > maxYear) [minYear, maxYear] = [maxYear, minYear];
+                updateState({ minYear, maxYear });
+            }
+        });
+        form.addEventListener('submit', (e) => e.preventDefault());
+
+        // Year presets (toggle)
+        $$('[data-year-preset]').forEach((btn) => btn.addEventListener('click', () => {
+            const preset = YEAR_PRESETS[btn.dataset.yearPreset];
+            const isActive = btn.classList.contains('is-active');
+            updateState(isActive ? { minYear: null, maxYear: null } : { minYear: preset.minYear, maxYear: preset.maxYear });
+        }));
+
+        // Rating slider (live display, debounced filtering)
+        const range = $('#minRating');
+        const commitRating = debounce(() => updateState({ minRating: Number(range.value) }), 160);
+        range.addEventListener('input', () => { updateRatingDisplay(Number(range.value)); commitRating(); });
+        $$('[data-rating-preset]').forEach((btn) => btn.addEventListener('click', () => {
+            const value = Number(btn.dataset.ratingPreset);
+            updateState({ minRating: catalogState.minRating === value ? 0 : value });
+        }));
+
+        // Sort & view
+        $('#sortBy').addEventListener('change', (e) => updateState({ sortBy: e.target.value }));
+        $$('.view-toggle__btn').forEach((btn) => btn.addEventListener('click', () => {
+            if (catalogState.view === btn.dataset.view) return;
+            Store.setRaw(STORAGE_KEYS.view, btn.dataset.view);
+            updateState({ view: btn.dataset.view }, { resetPage: false });
+        }));
+
+        // Chip removal
+        $('#activeFilters').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-remove]');
+            if (!btn) return;
+            const key = btn.dataset.remove;
+            if (key === 'ai') return clearAiRecommendations();
+            if (key === 'search') return updateState({ search: '' });
+            if (key === 'collection') return updateState({ collection: null });
+            if (key === 'year') return updateState({ minYear: null, maxYear: null });
+            if (key === 'rating') return updateState({ minRating: 0 });
+            const [group, value] = key.split('|');
+            const cfg = MULTI_FILTERS[group];
+            if (cfg) updateState({ [cfg.stateKey]: catalogState[cfg.stateKey].filter((v) => v !== value) });
+        });
+
+        // Pagination
+        $('#paginationList').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-page]');
+            if (!btn || btn.disabled) return;
+            catalogState.page = Number(btn.dataset.page);
+            renderCatalog({ scroll: true });
+        });
+
+        // Global actions
+        document.addEventListener('click', (e) => {
+            const action = e.target.closest('[data-action]');
+            if (!action) return;
+            if (action.dataset.action === 'clear-filters') {
+                resetFilters({ keepSearch: !action.closest('.empty-state') });
+                if (action.closest('.empty-state')) showToast('Filters cleared. Showing every movie.', { variant: 'info', icon: 'bi-arrow-counterclockwise' });
+            }
+            if (action.dataset.action === 'explore-all') {
+                resetFilters();
+                catalogState.sortBy = 'popular';
+                renderCatalog({ scroll: true });
+            }
+            if (action.dataset.action === 'clear-ai') clearAiRecommendations();
+        });
+    }
+
+    function initCatalogSearch() {
+        const input = $('#catalogSearch');
+        const clearBtn = $('#catalogSearchClear');
+        const commit = debounce(() => updateState({ search: input.value.trim() }), 220);
+
+        input.addEventListener('input', () => { clearBtn.hidden = !input.value; commit(); });
+        input.addEventListener('keydown', (e) => { if (e.key === 'Escape' && input.value) { input.value = ''; updateState({ search: '' }); } });
+        clearBtn.addEventListener('click', () => { input.value = ''; updateState({ search: '' }); input.focus(); });
+        $('#heroSearchForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            updateState({ search: input.value.trim() }, { scroll: true });
+        });
+    }
+
+    function initGenreNavigation() {
+        $('#genreNavTrack').addEventListener('click', (e) => {
+            const pill = e.target.closest('.genre-pill');
+            if (!pill) return;
+            const genre = pill.dataset.genre;
+            updateState({ genres: genre === 'all' ? [] : [genre] });
+            pill.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+        });
+    }
+
+    function initCollections() {
+        updateCollectionCounts();
+        $$('[data-collection]').forEach((card) => card.addEventListener('click', () => {
+            const key = card.dataset.collection;
+            const turningOn = catalogState.collection !== key;
+            updateState({ collection: turningOn ? key : null }, { scroll: turningOn });
+            if (turningOn) showToast(`Showing ${COLLECTIONS[key].title.toLowerCase()}.`, { title: 'Collection applied', variant: 'info', icon: 'bi-collection-play' });
+        }));
+    }
+
+    function initializeMovieCatalog() {
+        populateYearSelects();
+        readStateFromQuery();
+        catalogState.view = Store.getRaw(STORAGE_KEYS.view, 'grid') === 'list' ? 'list' : 'grid';
+        initFilterControls();
+        initCatalogSearch();
+        initGenreNavigation();
+        initCollections();
+        renderCatalog();
+    }
+
+    /* =========================================================
+       13. FAVORITES & WATCHLIST (shared with index.html)
+       ========================================================= */
+    function getLibraryItem(id) {
+        const movie = movieIndex.get(id);
+        if (movie) return { title: movie.title, posterUrl: movie.posterUrl, meta: `${movie.releaseYear} · Movie · ${formatDuration(movie.duration)} · ★ ${movie.imdbRating}`, url: getDetailUrl(id) };
+        const extra = LIBRARY_EXTRAS[id];
+        if (extra) return { title: extra.title, posterUrl: `${TMDB_IMAGE_BASE}/w185/${extra.poster}.jpg`, meta: `${extra.releaseYear} · ${extra.label} · ★ ${extra.imdbRating}`, url: `${getDetailUrl(id)}&type=series` };
+        return { title: id.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()), posterUrl: '', meta: 'Saved title', url: getDetailUrl(id) };
+    }
+
+    function syncLibraryButtons() {
+        const favorites = Store.read(STORAGE_KEYS.favorites);
+        const watchlist = Store.read(STORAGE_KEYS.watchlist);
+
+        $$('.js-favorite').forEach((btn) => {
+            const on = favorites.includes(btn.dataset.movieId);
+            const title = getLibraryItem(btn.dataset.movieId).title;
+            btn.classList.toggle('is-active', on);
+            btn.setAttribute('aria-pressed', String(on));
+            btn.setAttribute('aria-label', on ? `Remove ${title} from favorites` : `Add ${title} to favorites`);
+            const icon = btn.querySelector('i');
+            if (icon) icon.className = `bi ${on ? 'bi-heart-fill' : 'bi-heart'}`;
+        });
+
+        $$('.js-watchlist').forEach((btn) => {
+            const on = watchlist.includes(btn.dataset.movieId);
+            btn.classList.toggle('is-active', on);
+            btn.setAttribute('aria-pressed', String(on));
+            const icon = btn.querySelector('i');
+            if (icon) icon.className = `bi ${on ? 'bi-check-lg' : 'bi-plus-lg'}`;
+            btn.title = on ? 'Remove from My List' : 'Add to My List';
+        });
+
+        const countEl = $('[data-watchlist-count]');
+        if (countEl) countEl.textContent = watchlist.length ? watchlist.length : '';
+    }
+
+    function toggleFavorite(id, button) {
+        const added = Store.toggle(STORAGE_KEYS.favorites, id);
+        const { title } = getLibraryItem(id);
+        syncLibraryButtons();
+        renderMyList();
+        if (button) { button.classList.remove('pop'); void button.offsetWidth; button.classList.add('pop'); }
+        showToast(added ? `${title} added to favorites.` : `${title} removed from favorites.`, { variant: added ? 'accent' : 'info', icon: added ? 'bi-heart-fill' : 'bi-heart' });
+    }
+
+    function toggleWatchlist(id) {
+        const added = Store.toggle(STORAGE_KEYS.watchlist, id);
+        const { title } = getLibraryItem(id);
+        syncLibraryButtons();
+        renderMyList();
+        showToast(added ? `${title} added to My List.` : `${title} removed from My List.`, { title: 'Your watchlist has been updated', variant: added ? 'success' : 'info', icon: added ? 'bi-bookmark-check-fill' : 'bi-bookmark-dash' });
+    }
+
+    function initLibraryActions() {
+        document.addEventListener('click', (e) => {
+            const fav = e.target.closest('.js-favorite');
+            if (fav && fav.dataset.movieId) { e.preventDefault(); toggleFavorite(fav.dataset.movieId, fav); return; }
+            const list = e.target.closest('.js-watchlist');
+            if (list && list.dataset.movieId) { e.preventDefault(); toggleWatchlist(list.dataset.movieId); return; }
+            const remove = e.target.closest('[data-remove-id]');
+            if (remove) {
+                Store.toggle(remove.dataset.removeFrom === 'favorites' ? STORAGE_KEYS.favorites : STORAGE_KEYS.watchlist, remove.dataset.removeId);
+                syncLibraryButtons();
+                renderMyList();
+                showToast('Your watchlist has been updated.', { variant: 'info', icon: 'bi-bookmark-dash' });
+            }
+        });
+        // Keep state in sync if index.html is open in another tab
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEYS.favorites || e.key === STORAGE_KEYS.watchlist) { syncLibraryButtons(); renderMyList(); }
+        });
+        syncLibraryButtons();
+    }
+
+    /* My List offcanvas (identical behavior to index.html) */
+    let activeListTab = 'watchlist';
+
+    function renderMyList() {
+        const container = $('#myListItems');
+        if (!container) return;
+        const ids = Store.read(activeListTab === 'favorites' ? STORAGE_KEYS.favorites : STORAGE_KEYS.watchlist);
+        if (!ids.length) {
+            container.innerHTML = `
+                          <div class="list-empty">
+                            <i class="bi ${activeListTab === 'favorites' ? 'bi-heart' : 'bi-bookmark-plus'}"></i>
+                            <p class="mb-1 text-white fw-semibold">${activeListTab === 'favorites' ? 'No favorites yet' : 'Your list is empty'}</p>
+                            <small>Tap the ${activeListTab === 'favorites' ? 'heart' : '+'} icon on any title to save it here.</small>
+                          </div>`;
+            return;
+        }
+        container.innerHTML = ids.map((id) => {
+            const item = getLibraryItem(id);
+            return `
+                          <div class="list-item">
+                            ${item.posterUrl ? `<img src="${item.posterUrl.replace('/w500/', '/w185/')}" alt="" loading="lazy">` : '<span class="list-item__ph"></span>'}
+                            <div class="list-item__info">
+                              <a href="${item.url}">${escapeHtml(item.title)}</a>
+                              <small>${escapeHtml(item.meta)}</small>
+                            </div>
+                            <button class="list-item__remove" type="button" data-remove-id="${escapeHtml(id)}" data-remove-from="${activeListTab}" aria-label="Remove ${escapeHtml(item.title)}"><i class="bi bi-x-circle"></i></button>
+                          </div>`;
+        }).join('');
+    }
+
+    function initMyListPanel() {
+        $$('[data-list-tab]').forEach((tab) => tab.addEventListener('click', () => {
+            activeListTab = tab.dataset.listTab;
+            $$('[data-list-tab]').forEach((t) => {
+                const on = t === tab;
+                t.classList.toggle('is-active', on);
+                t.setAttribute('aria-selected', String(on));
+            });
+            renderMyList();
+        }));
+        renderMyList();
+    }
+
+    /* =========================================================
+       14. MOVIE PREVIEW MODAL (trailer + graceful fallback)
+       ========================================================= */
+    let previewModal = null;
+    let previewMovie = null;
+
+    function showMoviePreview(id, { autoplay = false } = {}) {
+        const movie = movieIndex.get(id);
+        if (!movie) return;
+        previewMovie = movie;
+        stopTrailer();
+
+        const stage = $('#previewStage');
+        stage.classList.toggle('is-poster', !movie.backdropUrl);
+        $('#previewBackdrop').src = movie.backdropUrl || movie.posterUrl;
+        $('#previewBackdrop').alt = '';
+        $('#previewPoster').src = movie.posterUrl;
+        $('#previewPoster').alt = `${movie.title} poster`;
+        $('#previewTitle').textContent = movie.title;
+        $('#previewBadge').innerHTML = movie.isTrending ? '<i class="bi bi-fire"></i>Trending' : movie.isAwardWinning ? '<i class="bi bi-award-fill"></i>Award Winner' : 'Movie';
+        $('#previewQuality').textContent = movie.quality;
+        $('#previewMeta').innerHTML = `
+                        <span class="imdb"><span class="imdb__logo">IMDb</span>${movie.imdbRating.toFixed(1)}</span>
+                        <span class="meta-dot">${movie.releaseYear}</span>
+                        <span class="meta-dot">${escapeHtml(movie.genres.slice(0, 2).join(' · '))}</span>
+                        <span class="meta-dot">${formatDuration(movie.duration)}</span>
+                        <span class="age-rating">${escapeHtml(movie.ageRating)}</span>`;
+        $('#previewDesc').textContent = movie.description;
+        $('#previewDirector').textContent = movie.director;
+        $('#previewGenres').textContent = movie.genres.join(', ');
+        $('#previewOrigin').textContent = `${movie.country} · ${movie.language}`;
+        $('#previewReleased').textContent = formatDate(movie.releaseDate);
+        $('#previewWatch').href = `${getDetailUrl(movie.id)}&play=true`;
+        $('#previewDetails').href = getDetailUrl(movie.id);
+        $('#previewList').dataset.movieId = movie.id;
+        $('#previewFav').dataset.movieId = movie.id;
+        $('#previewExternalTrailer').href = getTrailerSearchUrl(movie);
+        $('#previewFallbackLink').href = getTrailerSearchUrl(movie);
+        $('#previewPlay').setAttribute('aria-label', `Play ${movie.title} trailer`);
+        syncLibraryButtons();
+
+        previewModal.show();
+        if (autoplay) setTimeout(playTrailer, 320);
+    }
+
+    function playTrailer() {
+        if (!previewMovie) return;
+        const stage = $('#previewStage');
+        stage.classList.add('is-playing');
+        if (previewMovie.trailerUrl) {
+            const holder = $('#previewTrailer');
+            const iframe = document.createElement('iframe');
+            iframe.src = `${previewMovie.trailerUrl}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+            iframe.title = `${previewMovie.title} – official trailer`;
+            iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+            iframe.allowFullscreen = true;
+            iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+            holder.replaceChildren(iframe);
+            holder.hidden = false;
+        } else {
+            $('#previewFallback').hidden = false;
+        }
+    }
+
+    function stopTrailer() {
+        const holder = $('#previewTrailer');
+        holder.replaceChildren();          // removing the iframe stops playback
+        holder.hidden = true;
+        $('#previewFallback').hidden = true;
+        $('#previewStage').classList.remove('is-playing');
+    }
+
+    function initPreviewModal() {
+        previewModal = new bootstrap.Modal('#moviePreviewModal');
+        $('#previewPlay').addEventListener('click', playTrailer);
+        $('#moviePreviewModal').addEventListener('hidden.bs.modal', stopTrailer);
+        document.addEventListener('click', (e) => {
+            const play = e.target.closest('.js-play');
+            if (play && play.dataset.movieId) { e.preventDefault(); showMoviePreview(play.dataset.movieId, { autoplay: true }); return; }
+            const preview = e.target.closest('.js-preview');
+            if (preview && preview.dataset.movieId) { e.preventDefault(); showMoviePreview(preview.dataset.movieId); }
+        });
+    }
+
+    /* =========================================================
+       15. AI RECOMMENDATION SIMULATION (keyword matching)
+       ========================================================= */
+    const AI_GENRE_KEYWORDS = [
+        { genre: 'Science Fiction', words: ['science fiction', 'sci-fi', 'scifi', 'space', 'future', 'alien', 'robot', 'dystopia'] },
+        { genre: 'Thriller', words: ['thriller', 'suspense', 'tense', 'psychological', 'edge of my seat'] },
+        { genre: 'Romance', words: ['romance', 'romantic', 'love story', 'date night', 'love'] },
+        { genre: 'Comedy', words: ['comedy', 'comedies', 'funny', 'laugh', 'hilarious', 'light-hearted', 'lighthearted'] },
+        { genre: 'Horror', words: ['horror', 'scary', 'terrifying', 'creepy', 'haunted'] },
+        { genre: 'Action', words: ['action', 'explosive', 'adrenaline', 'fight', 'war'] },
+        { genre: 'Adventure', words: ['adventure', 'journey', 'quest', 'epic journey'] },
+        { genre: 'Crime', words: ['crime', 'gangster', 'mafia', 'heist', 'detective'] },
+        { genre: 'Drama', words: ['drama', 'moving', 'cry', 'tearjerker'] },
+        { genre: 'Fantasy', words: ['fantasy', 'magic', 'magical', 'myth', 'dragons'] },
+        { genre: 'Mystery', words: ['mystery', 'whodunit', 'puzzle', 'investigation'] },
+        { genre: 'Animation', words: ['animation', 'animated', 'cartoon', 'pixar', 'anime', 'kids', 'family'] },
+        { genre: 'Documentary', words: ['documentary', 'true story', 'real events'] }
+    ];
+    const AI_TAG_KEYWORDS = [
+        { tag: 'twist', words: ['twist', 'plot twist', 'unexpected ending', 'shocking ending'], label: 'plot twists' },
+        { tag: 'mind-bending', words: ['mind-bending', 'mind bending', 'mind-blowing', 'make me think', 'complex', 'trippy'], label: 'mind-bending stories' },
+        { tag: 'feel-good', words: ['feel-good', 'feel good', 'uplifting', 'happy', 'cozy', 'wholesome'], label: 'feel-good vibes' },
+        { tag: 'emotional', words: ['emotional', 'cry', 'heartfelt', 'touching'], label: 'emotional depth' },
+        { tag: 'hidden-gem', words: ['hidden gem', 'underrated', 'lesser known'], label: 'hidden gems' },
+        { tag: 'blockbuster', words: ['blockbuster', 'big screen', 'spectacle', 'popcorn'], label: 'blockbuster scale' },
+        { tag: 'psychological', words: ['psychological', 'dark', 'disturbing'], label: 'psychological intensity' }
+    ];
+    const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const hasKeyword = (text, word) => new RegExp(`(^|[^a-z])${escapeRegExp(word)}([^a-z]|$)`).test(text);
+    const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+
+    function parseAiPrompt(prompt) {
+        const q = ` ${prompt.toLowerCase().replace(/[“”"]/g, '')} `;
+        const criteria = { genres: [], tags: [], minRating: 0, maxDuration: null, minDuration: null, minYear: null, maxYear: null, awardOnly: false, summary: [] };
+
+        AI_GENRE_KEYWORDS.forEach(({ genre, words }) => { if (words.some((w) => hasKeyword(q, w))) criteria.genres.push(genre); });
+        AI_TAG_KEYWORDS.forEach(({ tag, words, label }) => { if (words.some((w) => hasKeyword(q, w))) { criteria.tags.push(tag); criteria.summary.push(label); } });
+
+        // Rating: "rated above 8", "rating over 7.5", "at least 8", "8+"
+        const rating = q.match(/(?:rated|rating|imdb)?\s*(above|over|at least|more than|higher than|>=?)\s*(\d(?:\.\d)?)(?!\s*(?:h|hours?|min|minutes?))\b/) || q.match(/\b()(\d(?:\.\d)?)\s*\+/);
+        if (rating) {
+            const strict = /above|over|more than|higher than/.test(rating[1]);
+            criteria.minRating = Math.min(9.5, parseFloat(rating[2]) + (strict ? 0.01 : 0));
+            criteria.ratingLabel = `IMDb ${strict ? 'above' : 'at least'} ${parseFloat(rating[2])}`;
+        }
+
+        // Duration: "under two hours", "under 90 minutes", "less than 2 hours", "short", "over 3 hours", "long"
+        const durWord = '(\\d+(?:\\.\\d+)?|one|two|three|four)';
+        const under = q.match(new RegExp(`(?:under|less than|shorter than|below|within)\\s+${durWord}\\s*(hours?|hrs?|h|minutes?|mins?|m)\\b`));
+        const over = q.match(new RegExp(`(?:over|more than|longer than)\\s+${durWord}\\s*(hours?|hrs?|h|minutes?|mins?|m)\\b`));
+        const toMinutes = (num, unit) => {
+            const n = NUMBER_WORDS[num] || parseFloat(num);
+            return /^h/.test(unit) ? n * 60 : n;
+        };
+        if (under) criteria.maxDuration = toMinutes(under[1], under[2]);
+        else if (/\b(short|quick)\b/.test(q)) criteria.maxDuration = 110;
+        if (over) criteria.minDuration = toMinutes(over[1], over[2]) + 1;
+        else if (/\b(long|epic length)\b/.test(q)) criteria.minDuration = 150;
+
+        // Years: "1990s", "90s", "from 2015", "after 2010", "before 2000", "recent"
+        const decade = q.match(/\b((?:19|20)\d)0s\b/) || q.match(/\b'?([5-9]0)s\b/);
+        if (decade) {
+            const start = decade[1].length === 3 ? Number(`${decade[1]}0`) : 1900 + Number(decade[1]);
+            criteria.minYear = start; criteria.maxYear = start + 9;
+        }
+        const after = q.match(/\b(?:after|since|from)\s+((?:19|20)\d{2})\b/);
+        if (after && !decade) criteria.minYear = Number(after[1]);
+        const before = q.match(/\bbefore\s+((?:19|20)\d{2})\b/);
+        if (before) criteria.maxYear = Number(before[1]) - 1;
+        if (/\b(new|recent|latest)\b/.test(q) && !criteria.minYear) criteria.minYear = 2020;
+        if (/\bclassic/.test(q) && !criteria.maxYear) criteria.maxYear = 1999;
+
+        criteria.awardOnly = /\b(award|oscar|academy award|acclaimed)/.test(q);
+
+        if (criteria.genres.length) criteria.summary.unshift(criteria.genres.join(' / '));
+        if (criteria.minRating) criteria.summary.push(criteria.ratingLabel);
+        if (criteria.maxDuration) criteria.summary.push(`under ${formatDuration(criteria.maxDuration)}`);
+        if (criteria.minDuration) criteria.summary.push(`over ${formatDuration(criteria.minDuration - 1)}`);
+        if (criteria.minYear && criteria.maxYear) criteria.summary.push(`${criteria.minYear}–${criteria.maxYear}`);
+        else if (criteria.minYear) criteria.summary.push(`${criteria.minYear} or later`);
+        else if (criteria.maxYear) criteria.summary.push(`before ${criteria.maxYear + 1}`);
+        if (criteria.awardOnly) criteria.summary.push('award winners');
+        return criteria;
+    }
+
+    function getAiRecommendations(prompt) {
+        const c = parseAiPrompt(prompt);
+        const passesHard = (m) =>
+            m.imdbRating >= c.minRating &&
+            (!c.maxDuration || m.duration <= c.maxDuration) &&
+            (!c.minDuration || m.duration >= c.minDuration) &&
+            (!c.minYear || m.releaseYear >= c.minYear) &&
+            (!c.maxYear || m.releaseYear <= c.maxYear) &&
+            (!c.awardOnly || m.isAwardWinning);
+
+        const score = (m) => {
+            let s = m.popularity * 0.35 + m.imdbRating * 4;
+            s += m.genres.filter((g) => c.genres.includes(g)).length * 14;
+            s += m.tags.filter((t) => c.tags.includes(t)).length * 12;
+            return s;
+        };
+
+        let pool = MOVIES.filter(passesHard);
+        const withGenre = c.genres.length ? pool.filter((m) => m.genres.some((g) => c.genres.includes(g))) : pool;
+        let relaxed = false;
+        if (withGenre.length) pool = withGenre; else if (c.genres.length) relaxed = true;
+        if (c.tags.length) {
+            const tagged = pool.filter((m) => m.tags.some((t) => c.tags.includes(t)));
+            if (tagged.length >= 3) pool = tagged;
+        }
+        const ranked = pool.map((m) => ({ m, s: score(m) })).sort((a, b) => b.s - a.s).slice(0, 12);
+        return { ids: ranked.map((r) => r.m.id), summary: c.summary, relaxed };
+    }
+
+    function applyAiRecommendations(prompt) {
+        const status = $('#aiStatus');
+        const submit = $('#aiSubmit');
+        const query = prompt.trim();
+        if (!query) {
+            $('#aiPrompt').focus();
+            showToast('Describe a mood, genre or occasion to get recommendations.', { title: 'Tell us what you feel like', variant: 'info', icon: 'bi-magic' });
+            return;
+        }
+        submit.disabled = true;
+        status.innerHTML = '<span class="ai-thinking"><span class="ai-thinking__dots"><span></span><span></span><span></span></span>CineVerse AI is analyzing the catalog…</span>';
+
+        setTimeout(() => {
+            const result = getAiRecommendations(query);
+            submit.disabled = false;
+            if (!result.ids.length) {
+                status.innerHTML = 'No titles in the sample catalog match every part of that request. Try loosening the rating, length or year.';
+                return;
+            }
+            Object.assign(catalogState, createDefaultState(), {
+                view: catalogState.view,
+                sortBy: 'relevance',
+                ai: { query, ids: result.ids, summary: result.summary }
+            });
+            renderCatalog({ scroll: true });
+            status.innerHTML = `<i class="bi bi-check2-circle text-success me-1"></i>Found <strong>${result.ids.length}</strong> ${result.ids.length === 1 ? 'match' : 'matches'}${result.relaxed ? ' (closest matches – genre relaxed)' : ''}, now shown in the catalog.<button class="link-arrow" type="button" data-action="view-ai">View results<i class="bi bi-arrow-up"></i></button>`;
+        }, 900);
+    }
+
+    function clearAiRecommendations() {
+        catalogState.ai = null;
+        if (catalogState.sortBy === 'relevance') catalogState.sortBy = 'popular';
+        catalogState.page = 1;
+        $('#aiStatus').innerHTML = '';
+        $$('.ai-chip').forEach((c) => c.classList.remove('is-active'));
+        renderCatalog();
+    }
+
+    /* =========================================================
+       16. NAVBAR, NAV SEARCH & SHARED PAGE BEHAVIOR (from index.html)
+       ========================================================= */
+    function initNavbar() {
+        const navbar = $('#site-navbar');
+        const collapseEl = $('#primaryNav');
+        const update = () => navbar.classList.toggle('is-scrolled', window.scrollY > 40);
+        update();
+        window.addEventListener('scroll', update, { passive: true });
+        collapseEl.addEventListener('show.bs.collapse', () => navbar.classList.add('menu-open'));
+        collapseEl.addEventListener('hidden.bs.collapse', () => navbar.classList.remove('menu-open'));
+        $$('.cv-nav-links .nav-link').forEach((link) => link.addEventListener('click', () => {
+            if (collapseEl.classList.contains('show')) bootstrap.Collapse.getOrCreateInstance(collapseEl).hide();
+        }));
+
+        // Highlight active nav link based on visible section
+        const map = { 'discovery-hero': 'Movies', collections: 'Movies', catalog: 'Movies' };
+        const links = $$('.cv-nav-links .nav-link');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const label = map[entry.target.id];
+                links.forEach((l) => {
+                    const active = l.textContent.trim().startsWith(label);
+                    l.classList.toggle('active', active);
+                    if (active) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
+                });
+            });
+        }, { rootMargin: '-45% 0px -50% 0px' });
+        Object.keys(map).forEach((id) => { const el = document.getElementById(id); if (el) observer.observe(el); });
+
+        $('#notifToggle').addEventListener('shown.bs.dropdown', () => {
+            $('#notifDot').classList.add('is-hidden');
+            $('#notifToggle').setAttribute('aria-label', 'Notifications');
+        });
+        $('#markAllRead').addEventListener('click', () => {
+            $('#notifDot').classList.add('is-hidden');
+            showToast('Notifications marked as read.', { title: 'All caught up', variant: 'info', icon: 'bi-bell' });
+        });
+        $('[data-action="sign-out"]').addEventListener('click', () => showToast('See you at the movies, Alex!', { title: 'Signed out', variant: 'info', icon: 'bi-box-arrow-right' }));
+    }
+
+    function initNavSearch() {
+        const wrap = $('#navSearch');
+        const toggle = $('#searchToggle');
+        const input = $('#searchInput');
+        const results = $('#searchResults');
+
+        const open = () => { wrap.classList.add('is-open'); toggle.setAttribute('aria-expanded', 'true'); input.tabIndex = 0; setTimeout(() => input.focus(), 120); };
+        const close = () => { wrap.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); input.tabIndex = -1; input.value = ''; results.classList.remove('is-visible'); };
+
+        toggle.addEventListener('click', () => (wrap.classList.contains('is-open') ? (input.value ? input.focus() : close()) : open()));
+        input.addEventListener('input', () => {
+            const q = input.value.trim();
+            if (q.length < 2) { results.classList.remove('is-visible'); return; }
+            const matches = MOVIES.filter((m) => matchesSearch(m, q)).sort(SORTERS.popular).slice(0, 6);
+            results.innerHTML = matches.length
+                ? matches.map((m) => `
+                              <a class="search-result" href="${getDetailUrl(m.id)}" role="option">
+                                <img src="${m.posterUrl.replace('/w500/', '/w185/')}" alt="" loading="lazy">
+                                <span><span class="search-result__title d-block">${escapeHtml(m.title)}</span>
+                                <span class="search-result__meta">${m.releaseYear} · ${escapeHtml(m.genres[0])} · ★ ${m.imdbRating}</span></span>
+                              </a>`).join('') + `<button class="search-result w-100 border-0 bg-transparent text-start" type="button" data-nav-search-all><i class="bi bi-grid ms-2 me-2"></i><span class="search-result__title">See all results in catalog</span></button>`
+                : `<div class="search-empty"><i class="bi bi-search d-block fs-4 mb-2"></i>No results for “${escapeHtml(input.value)}”</div>`;
+            results.classList.add('is-visible');
+        });
+        const searchCatalog = () => { const q = input.value.trim(); close(); updateState({ search: q, ai: null }, { scroll: true }); };
+        results.addEventListener('click', (e) => { if (e.target.closest('[data-nav-search-all]')) searchCatalog(); });
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { close(); toggle.focus(); }
+            if (e.key === 'Enter') { e.preventDefault(); searchCatalog(); }
+        });
+        document.addEventListener('click', (e) => { if (!wrap.contains(e.target) && wrap.classList.contains('is-open')) close(); });
+    }
+
+    function initBackToTop() {
+        const btn = $('#backToTop');
+        const update = () => btn.classList.toggle('is-visible', window.scrollY > window.innerHeight * 0.9);
+        window.addEventListener('scroll', update, { passive: true });
+        btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }));
+        update();
+    }
+
+    function initSmoothScroll() {
+        $$('a[href^="#"]').forEach((link) => link.addEventListener('click', (e) => {
+            if (link.hasAttribute('data-bs-toggle')) return;
+            const id = link.getAttribute('href');
+            const target = id.length > 1 && document.querySelector(id);
+            if (!target) return;
+            e.preventDefault();
+            target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+        }));
+    }
+
+    function initRevealOnScroll() {
+        const items = $$('.reveal');
+        if (!('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('is-visible')); return; }
+        const io = new IntersectionObserver((entries) => entries.forEach((entry) => {
+            if (entry.isIntersecting) { entry.target.classList.add('is-visible'); io.unobserve(entry.target); }
+        }), { threshold: 0.08 });
+        items.forEach((el) => io.observe(el));
+    }
+
+    function initHeroStats() {
+        const stats = $$('[data-count-to]');
+        if (prefersReducedMotion()) return;
+        stats.forEach((el) => {
+            const target = Number(el.dataset.countTo);
+            const suffix = el.dataset.suffix || '';
+            const start = performance.now();
+            const step = (now) => {
+                const p = Math.min(1, (now - start) / 1400);
+                const eased = 1 - Math.pow(1 - p, 3);
+                el.textContent = `${Math.round(target * eased).toLocaleString('en-US')}${suffix}`;
+                if (p < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        });
+    }
+
+    function initImageFallbacks() {
+        const handle = (img) => {
+            const holder = img.closest('.poster-card__media, .movie-list-card__poster, .collection-card, .discovery-hero__media, .preview-stage');
+            if (img.classList.contains('movie-list-card__backdrop')) { img.hidden = true; return; }
+            if (!holder) { img.style.visibility = 'hidden'; return; }
+            holder.classList.add('img-fallback');
+        };
+        document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && e.target.getAttribute('src')) handle(e.target); }, true);
+    }
+
+    function initFooter() {
+        $('#copyrightYear').textContent = new Date().getFullYear();
+        $('#languageSelect').addEventListener('change', (e) => {
+            showToast(`Display language set to ${e.target.options[e.target.selectedIndex].text}.`, { title: 'Language updated', variant: 'info', icon: 'bi-globe2' });
+        });
+        $$('.app-badge').forEach((badge) => badge.addEventListener('click', (e) => {
+            e.preventDefault();
+            showToast('The CineVerse app launches in 2027.', { title: 'Coming soon', variant: 'info', icon: 'bi-phone' });
+        }));
+    }
+
+    /* =========================================================
+       17. INIT
+       ========================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+        initImageFallbacks();
+        initNavbar();
+        initNavSearch();
+        initializeMovieCatalog();
+        initLibraryActions();
+        initMyListPanel();
+        initPreviewModal();
+        initSmoothScroll();
+        initBackToTop();
+        initRevealOnScroll();
+        initHeroStats();
+        initFooter();
+    });
+</script>

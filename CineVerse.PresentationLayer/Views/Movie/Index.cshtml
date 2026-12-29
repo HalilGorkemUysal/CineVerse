@@ -1,0 +1,509 @@
+﻿@{
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+}
+
+
+@await Component.InvokeAsync("MovieStyle")
+
+<!-- MovieDiscoveryHeroViewComponent START -->
+<section class="discovery-hero" id="discovery-hero" aria-labelledby="discovery-hero-title">
+    <div class="discovery-hero__media">
+        <img src="https://image.tmdb.org/t/p/original/xOMo8BRK7PfcJv9JCnx7s5hj0PX.jpg" alt="" fetchpriority="high">
+    </div>
+    <div class="cv-container">
+        <div class="discovery-hero__inner">
+            <div>
+                <span class="discovery-hero__eyebrow">The World of Cinema</span>
+                <h1 class="discovery-hero__title" id="discovery-hero-title">Discover Your Next <span>Favorite Movie</span></h1>
+                <p class="discovery-hero__desc">From timeless classics to the latest blockbusters, explore a world of extraordinary stories.</p>
+                <form class="hero-search" id="heroSearchForm" role="search" autocomplete="off">
+                    <i class="bi bi-search hero-search__icon" aria-hidden="true"></i>
+                    <label class="visually-hidden" for="catalogSearch">Search movies by title, director, genre or year</label>
+                    <input class="hero-search__input" id="catalogSearch" name="search" type="search" placeholder="Search by title, director, genre or year…" maxlength="80">
+                    <button class="hero-search__clear" type="button" id="catalogSearchClear" aria-label="Clear search" hidden><i class="bi bi-x-lg"></i></button>
+                    <button class="btn-cv btn-cv--primary" type="submit"><i class="bi bi-search"></i><span>Search Movies</span></button>
+                </form>
+            </div>
+
+            <dl class="hero-stats m-0" aria-label="Catalog statistics (demonstration values)">
+                <div class="hero-stat">
+                    <dt class="visually-hidden">Movies</dt>
+                    <dd class="m-0"><span class="hero-stat__value" data-count-to="1250" data-suffix="+">1,250+</span><span class="hero-stat__label"><i class="bi bi-film"></i>Movies</span></dd>
+                </div>
+                <div class="hero-stat">
+                    <dt class="visually-hidden">Genres</dt>
+                    <dd class="m-0"><span class="hero-stat__value" data-count-to="24">24</span><span class="hero-stat__label"><i class="bi bi-grid-1x2"></i>Genres</span></dd>
+                </div>
+                <div class="hero-stat">
+                    <dt class="visually-hidden">Countries</dt>
+                    <dd class="m-0"><span class="hero-stat__value" data-count-to="85" data-suffix="+">85+</span><span class="hero-stat__label"><i class="bi bi-globe2"></i>Countries</span></dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+</section>
+<!-- MovieDiscoveryHeroViewComponent END -->
+
+<!-- MovieGenreNavigationViewComponent START -->
+<nav class="genre-nav" id="genre-nav" aria-label="Quick genre navigation">
+    <div class="cv-container position-relative">
+        <ul class="genre-nav__track" id="genreNavTrack">
+            <!-- Genre pill: repeatable item -->
+            <li><button class="genre-pill is-active" type="button" data-genre="all" aria-pressed="true"><i class="bi bi-collection-play"></i>All Movies</button></li>
+            <li><button class="genre-pill" type="button" data-genre="Action" aria-pressed="false"><i class="bi bi-lightning-charge"></i>Action</button></li>
+            <li><button class="genre-pill" type="button" data-genre="Adventure" aria-pressed="false"><i class="bi bi-compass"></i>Adventure</button></li>
+            <li><button class="genre-pill" type="button" data-genre="Comedy" aria-pressed="false"><i class="bi bi-emoji-laughing"></i>Comedy</button></li>
+            <li><button class="genre-pill" type="button" data-genre="Drama" aria-pressed="false"><i class="bi bi-mask"></i>Drama</button></li>
+            <li><button class="genre-pill" type="button" data-genre="Science Fiction" aria-pressed="false"><i class="bi bi-rocket-takeoff"></i>Science Fiction</button></li>
+            <li><button class="genre-pill" type="button" data-genre="Thriller" aria-pressed="false"><i class="bi bi-eye"></i>Thriller</button></li>
+            <li><button class="genre-pill" type="button" data-genre="Horror" aria-pressed="false"><i class="bi bi-moon-stars"></i>Horror</button></li>
+            <li><button class="genre-pill" type="button" data-genre="Crime" aria-pressed="false"><i class="bi bi-fingerprint"></i>Crime</button></li>
+            <li><button class="genre-pill" type="button" data-genre="Romance" aria-pressed="false"><i class="bi bi-heart"></i>Romance</button></li>
+            <li><button class="genre-pill" type="button" data-genre="Animation" aria-pressed="false"><i class="bi bi-palette"></i>Animation</button></li>
+            <li><button class="genre-pill" type="button" data-genre="Documentary" aria-pressed="false"><i class="bi bi-camera-video"></i>Documentary</button></li>
+            <li><button class="genre-pill" type="button" data-genre="Fantasy" aria-pressed="false"><i class="bi bi-magic"></i>Fantasy</button></li>
+            <li><button class="genre-pill" type="button" data-genre="Mystery" aria-pressed="false"><i class="bi bi-question-diamond"></i>Mystery</button></li>
+        </ul>
+    </div>
+</nav>
+<!-- MovieGenreNavigationViewComponent END -->
+
+<!-- MovieCollectionsViewComponent START -->
+<section class="content-section reveal" id="collections" aria-labelledby="collections-title">
+    <div class="cv-container">
+        <div class="section-head">
+            <div>
+                <h2 class="section-title" id="collections-title"><span class="section-title__icon"><i class="bi bi-collection"></i></span>Explore Collections</h2>
+                <p class="section-subtitle">Hand-picked journeys through cinema. Select one to filter the catalog.</p>
+            </div>
+        </div>
+        <div class="collections-grid">
+            <!-- Collection card: repeatable item -->
+            <button class="collection-card collection-card--award" type="button" data-collection="award-winning" aria-pressed="false">
+                <img src="https://image.tmdb.org/t/p/w780/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg" alt="" loading="lazy">
+                <span class="collection-card__icon"><i class="bi bi-trophy-fill"></i></span>
+                <span class="collection-card__count"><span data-collection-count="award-winning">0</span> movies</span>
+                <span class="collection-card__title">Award-Winning Movies</span>
+                <span class="collection-card__foot">
+                    <span class="collection-card__subtitle">Oscar winners and festival legends</span>
+                    <span class="collection-card__arrow"><i class="bi bi-arrow-right"></i></span>
+                </span>
+            </button>
+            <button class="collection-card collection-card--mind" type="button" data-collection="mind-bending" aria-pressed="false">
+                <img src="https://image.tmdb.org/t/p/w780/s3TBrRGB1iav7gFOCNx3H31MoES.jpg" alt="" loading="lazy">
+                <span class="collection-card__icon"><i class="bi bi-infinity"></i></span>
+                <span class="collection-card__count"><span data-collection-count="mind-bending">0</span> movies</span>
+                <span class="collection-card__title">Mind-Bending Stories</span>
+                <span class="collection-card__foot">
+                    <span class="collection-card__subtitle">Twists, paradoxes and puzzles</span>
+                    <span class="collection-card__arrow"><i class="bi bi-arrow-right"></i></span>
+                </span>
+            </button>
+            <button class="collection-card collection-card--blockbuster" type="button" data-collection="weekend-blockbusters" aria-pressed="false">
+                <img src="https://image.tmdb.org/t/p/w780/AaV1YIdWKnjAIAOe8UUKBFm327v.jpg" alt="" loading="lazy">
+                <span class="collection-card__icon"><i class="bi bi-fire"></i></span>
+                <span class="collection-card__count"><span data-collection-count="weekend-blockbusters">0</span> movies</span>
+                <span class="collection-card__title">Weekend Blockbusters</span>
+                <span class="collection-card__foot">
+                    <span class="collection-card__subtitle">Big-screen spectacle, made for 4K</span>
+                    <span class="collection-card__arrow"><i class="bi bi-arrow-right"></i></span>
+                </span>
+            </button>
+            <button class="collection-card collection-card--classic" type="button" data-collection="timeless-classics" aria-pressed="false">
+                <img src="https://image.tmdb.org/t/p/w780/tmU7GeKVybMWFButWEGl2M4GeiP.jpg" alt="" loading="lazy">
+                <span class="collection-card__icon"><i class="bi bi-film"></i></span>
+                <span class="collection-card__count"><span data-collection-count="timeless-classics">0</span> movies</span>
+                <span class="collection-card__title">Timeless Classics</span>
+                <span class="collection-card__foot">
+                    <span class="collection-card__subtitle">Essential films from before 2000</span>
+                    <span class="collection-card__arrow"><i class="bi bi-arrow-right"></i></span>
+                </span>
+            </button>
+        </div>
+    </div>
+</section>
+<!-- MovieCollectionsViewComponent END -->
+
+<section class="catalog-section" id="catalog" aria-labelledby="catalogTitle">
+    <div class="cv-container">
+        <div class="catalog-layout">
+
+            <!-- MovieFilterSidebarViewComponent START -->
+            <aside class="catalog-sidebar" aria-label="Movie filters">
+                <div class="offcanvas-lg offcanvas-start filter-panel" tabindex="-1" id="filterSidebar" aria-labelledby="filterSidebarLabel">
+                    <div class="offcanvas-header">
+                        <h2 class="filter-panel__title" id="filterSidebarLabel"><i class="bi bi-sliders2"></i>Filters <span class="filter-count-badge" data-active-filter-count></span></h2>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#filterSidebar" aria-label="Close filters"></button>
+                    </div>
+
+                    <div class="offcanvas-body">
+                        <form id="filterForm" novalidate>
+                            <div class="filter-panel__head">
+                                <h2 class="filter-panel__title d-none d-lg-flex"><i class="bi bi-sliders2"></i>Filters <span class="filter-count-badge" data-active-filter-count></span></h2>
+                                <button class="btn-clear" type="button" data-action="clear-filters"><i class="bi bi-arrow-counterclockwise"></i>Clear All</button>
+                            </div>
+                            <p class="filter-panel__summary"><strong data-result-count>0</strong> movies match your filters</p>
+
+                            <!-- Filter group: Genres -->
+                            <div class="filter-group" data-filter-group="genres">
+                                <button class="filter-group__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#fg-genres" aria-expanded="true" aria-controls="fg-genres">
+                                    <span class="group-meta">Genres <span class="group-dot"></span></span><i class="bi bi-chevron-down"></i>
+                                </button>
+                                <fieldset class="collapse show filter-group__body" id="fg-genres">
+                                    <legend class="visually-hidden">Genres</legend>
+                                    <label class="cv-check"><input type="checkbox" name="genres" value="Action"><span class="cv-check__box"></span><span class="cv-check__label">Action</span><span class="cv-check__count" data-count-for="genres:Action"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="genres" value="Adventure"><span class="cv-check__box"></span><span class="cv-check__label">Adventure</span><span class="cv-check__count" data-count-for="genres:Adventure"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="genres" value="Comedy"><span class="cv-check__box"></span><span class="cv-check__label">Comedy</span><span class="cv-check__count" data-count-for="genres:Comedy"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="genres" value="Crime"><span class="cv-check__box"></span><span class="cv-check__label">Crime</span><span class="cv-check__count" data-count-for="genres:Crime"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="genres" value="Drama"><span class="cv-check__box"></span><span class="cv-check__label">Drama</span><span class="cv-check__count" data-count-for="genres:Drama"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="genres" value="Fantasy"><span class="cv-check__box"></span><span class="cv-check__label">Fantasy</span><span class="cv-check__count" data-count-for="genres:Fantasy"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="genres" value="Horror"><span class="cv-check__box"></span><span class="cv-check__label">Horror</span><span class="cv-check__count" data-count-for="genres:Horror"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="genres" value="Mystery"><span class="cv-check__box"></span><span class="cv-check__label">Mystery</span><span class="cv-check__count" data-count-for="genres:Mystery"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="genres" value="Romance"><span class="cv-check__box"></span><span class="cv-check__label">Romance</span><span class="cv-check__count" data-count-for="genres:Romance"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="genres" value="Science Fiction"><span class="cv-check__box"></span><span class="cv-check__label">Science Fiction</span><span class="cv-check__count" data-count-for="genres:Science Fiction"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="genres" value="Thriller"><span class="cv-check__box"></span><span class="cv-check__label">Thriller</span><span class="cv-check__count" data-count-for="genres:Thriller"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="genres" value="Animation"><span class="cv-check__box"></span><span class="cv-check__label">Animation</span><span class="cv-check__count" data-count-for="genres:Animation"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="genres" value="Documentary"><span class="cv-check__box"></span><span class="cv-check__label">Documentary</span><span class="cv-check__count" data-count-for="genres:Documentary"></span></label>
+                                </fieldset>
+                            </div>
+
+                            <!-- Filter group: Release Year -->
+                            <div class="filter-group" data-filter-group="year">
+                                <button class="filter-group__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#fg-year" aria-expanded="true" aria-controls="fg-year">
+                                    <span class="group-meta">Release Year <span class="group-dot"></span></span><i class="bi bi-chevron-down"></i>
+                                </button>
+                                <fieldset class="collapse show filter-group__body" id="fg-year">
+                                    <legend class="visually-hidden">Release year</legend>
+                                    <div class="year-range">
+                                        <div class="cv-select-wrap">
+                                            <small><label for="minYear">From</label></small>
+                                            <select class="cv-select" id="minYear" name="minYear" data-year-select></select>
+                                        </div>
+                                        <span class="year-range__sep pt-3">–</span>
+                                        <div class="cv-select-wrap">
+                                            <small><label for="maxYear">To</label></small>
+                                            <select class="cv-select" id="maxYear" name="maxYear" data-year-select></select>
+                                        </div>
+                                    </div>
+                                    <div class="chip-group" role="group" aria-label="Quick year ranges">
+                                        <button class="preset-chip" type="button" data-year-preset="2026">2026</button>
+                                        <button class="preset-chip" type="button" data-year-preset="2020-2025">2020–2025</button>
+                                        <button class="preset-chip" type="button" data-year-preset="2010-2019">2010–2019</button>
+                                        <button class="preset-chip" type="button" data-year-preset="2000-2009">2000–2009</button>
+                                        <button class="preset-chip" type="button" data-year-preset="before-2000">Before 2000</button>
+                                    </div>
+                                </fieldset>
+                            </div>
+
+                            <!-- Filter group: IMDb Rating -->
+                            <div class="filter-group" data-filter-group="rating">
+                                <button class="filter-group__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#fg-rating" aria-expanded="true" aria-controls="fg-rating">
+                                    <span class="group-meta">IMDb Rating <span class="group-dot"></span></span><i class="bi bi-chevron-down"></i>
+                                </button>
+                                <fieldset class="collapse show filter-group__body" id="fg-rating">
+                                    <legend class="visually-hidden">Minimum IMDb rating</legend>
+                                    <div class="rating-display">
+                                        <output class="rating-display__value" id="minRatingOutput" for="minRating"><i class="bi bi-star-fill"></i><span>Any</span></output>
+                                        <small>minimum rating</small>
+                                    </div>
+                                    <label class="visually-hidden" for="minRating">Minimum IMDb rating</label>
+                                    <input class="cv-range" type="range" id="minRating" name="minRating" min="0" max="9.5" step="0.1" value="0">
+                                    <div class="range-scale" aria-hidden="true"><span>Any</span><span>5</span><span>7</span><span>9.5</span></div>
+                                    <div class="chip-group" role="group" aria-label="Quick rating options">
+                                        <button class="preset-chip" type="button" data-rating-preset="9"><i class="bi bi-star-fill"></i>9.0+</button>
+                                        <button class="preset-chip" type="button" data-rating-preset="8"><i class="bi bi-star-fill"></i>8.0+</button>
+                                        <button class="preset-chip" type="button" data-rating-preset="7"><i class="bi bi-star-fill"></i>7.0+</button>
+                                        <button class="preset-chip" type="button" data-rating-preset="6"><i class="bi bi-star-fill"></i>6.0+</button>
+                                    </div>
+                                </fieldset>
+                            </div>
+
+                            <!-- Filter group: Duration -->
+                            <div class="filter-group" data-filter-group="duration">
+                                <button class="filter-group__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#fg-duration" aria-expanded="true" aria-controls="fg-duration">
+                                    <span class="group-meta">Duration <span class="group-dot"></span></span><i class="bi bi-chevron-down"></i>
+                                </button>
+                                <fieldset class="collapse show filter-group__body" id="fg-duration">
+                                    <legend class="visually-hidden">Duration</legend>
+                                    <label class="cv-check"><input type="checkbox" name="duration" value="under-90"><span class="cv-check__box"></span><span class="cv-check__label">Under 90 minutes</span><span class="cv-check__count" data-count-for="duration:under-90"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="duration" value="90-120"><span class="cv-check__box"></span><span class="cv-check__label">90–120 minutes</span><span class="cv-check__count" data-count-for="duration:90-120"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="duration" value="120-150"><span class="cv-check__box"></span><span class="cv-check__label">120–150 minutes</span><span class="cv-check__count" data-count-for="duration:120-150"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="duration" value="over-150"><span class="cv-check__box"></span><span class="cv-check__label">Over 150 minutes</span><span class="cv-check__count" data-count-for="duration:over-150"></span></label>
+                                </fieldset>
+                            </div>
+
+                            <!-- Filter group: Country -->
+                            <div class="filter-group" data-filter-group="country">
+                                <button class="filter-group__toggle collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#fg-country" aria-expanded="false" aria-controls="fg-country">
+                                    <span class="group-meta">Country <span class="group-dot"></span></span><i class="bi bi-chevron-down"></i>
+                                </button>
+                                <fieldset class="collapse filter-group__body" id="fg-country">
+                                    <legend class="visually-hidden">Country</legend>
+                                    <label class="cv-check"><input type="checkbox" name="country" value="United States"><span class="cv-check__box"></span><span class="cv-check__label">United States</span><span class="cv-check__count" data-count-for="country:United States"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="country" value="United Kingdom"><span class="cv-check__box"></span><span class="cv-check__label">United Kingdom</span><span class="cv-check__count" data-count-for="country:United Kingdom"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="country" value="France"><span class="cv-check__box"></span><span class="cv-check__label">France</span><span class="cv-check__count" data-count-for="country:France"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="country" value="Germany"><span class="cv-check__box"></span><span class="cv-check__label">Germany</span><span class="cv-check__count" data-count-for="country:Germany"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="country" value="South Korea"><span class="cv-check__box"></span><span class="cv-check__label">South Korea</span><span class="cv-check__count" data-count-for="country:South Korea"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="country" value="Japan"><span class="cv-check__box"></span><span class="cv-check__label">Japan</span><span class="cv-check__count" data-count-for="country:Japan"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="country" value="Spain"><span class="cv-check__box"></span><span class="cv-check__label">Spain</span><span class="cv-check__count" data-count-for="country:Spain"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="country" value="Italy"><span class="cv-check__box"></span><span class="cv-check__label">Italy</span><span class="cv-check__count" data-count-for="country:Italy"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="country" value="Turkey"><span class="cv-check__box"></span><span class="cv-check__label">Turkey</span><span class="cv-check__count" data-count-for="country:Turkey"></span></label>
+                                </fieldset>
+                            </div>
+
+                            <!-- Filter group: Language -->
+                            <div class="filter-group" data-filter-group="language">
+                                <button class="filter-group__toggle collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#fg-language" aria-expanded="false" aria-controls="fg-language">
+                                    <span class="group-meta">Language <span class="group-dot"></span></span><i class="bi bi-chevron-down"></i>
+                                </button>
+                                <fieldset class="collapse filter-group__body" id="fg-language">
+                                    <legend class="visually-hidden">Language</legend>
+                                    <label class="cv-check"><input type="checkbox" name="language" value="English"><span class="cv-check__box"></span><span class="cv-check__label">English</span><span class="cv-check__count" data-count-for="language:English"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="language" value="French"><span class="cv-check__box"></span><span class="cv-check__label">French</span><span class="cv-check__count" data-count-for="language:French"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="language" value="German"><span class="cv-check__box"></span><span class="cv-check__label">German</span><span class="cv-check__count" data-count-for="language:German"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="language" value="Korean"><span class="cv-check__box"></span><span class="cv-check__label">Korean</span><span class="cv-check__count" data-count-for="language:Korean"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="language" value="Japanese"><span class="cv-check__box"></span><span class="cv-check__label">Japanese</span><span class="cv-check__count" data-count-for="language:Japanese"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="language" value="Spanish"><span class="cv-check__box"></span><span class="cv-check__label">Spanish</span><span class="cv-check__count" data-count-for="language:Spanish"></span></label>
+                                    <label class="cv-check"><input type="checkbox" name="language" value="Turkish"><span class="cv-check__box"></span><span class="cv-check__label">Turkish</span><span class="cv-check__count" data-count-for="language:Turkish"></span></label>
+                                </fieldset>
+                            </div>
+
+                            <!-- Filter group: Age Rating -->
+                            <div class="filter-group" data-filter-group="ageRating">
+                                <button class="filter-group__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#fg-age" aria-expanded="true" aria-controls="fg-age">
+                                    <span class="group-meta">Age Rating <span class="group-dot"></span></span><i class="bi bi-chevron-down"></i>
+                                </button>
+                                <fieldset class="collapse show filter-group__body" id="fg-age">
+                                    <legend class="visually-hidden">Age rating</legend>
+                                    <div class="chip-group">
+                                        <label class="toggle-chip"><input type="checkbox" name="ageRating" value="G"><span>G</span></label>
+                                        <label class="toggle-chip"><input type="checkbox" name="ageRating" value="PG"><span>PG</span></label>
+                                        <label class="toggle-chip"><input type="checkbox" name="ageRating" value="PG-13"><span>PG-13</span></label>
+                                        <label class="toggle-chip"><input type="checkbox" name="ageRating" value="R"><span>R</span></label>
+                                        <label class="toggle-chip"><input type="checkbox" name="ageRating" value="NC-17"><span>NC-17</span></label>
+                                    </div>
+                                </fieldset>
+                            </div>
+
+                            <!-- Filter group: Video Quality -->
+                            <div class="filter-group" data-filter-group="quality">
+                                <button class="filter-group__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#fg-quality" aria-expanded="true" aria-controls="fg-quality">
+                                    <span class="group-meta">Video Quality <span class="group-dot"></span></span><i class="bi bi-chevron-down"></i>
+                                </button>
+                                <fieldset class="collapse show filter-group__body" id="fg-quality">
+                                    <legend class="visually-hidden">Video quality</legend>
+                                    <div class="chip-group">
+                                        <label class="toggle-chip"><input type="checkbox" name="quality" value="HD"><span>HD</span></label>
+                                        <label class="toggle-chip"><input type="checkbox" name="quality" value="Full HD"><span>Full HD</span></label>
+                                        <label class="toggle-chip"><input type="checkbox" name="quality" value="4K UHD"><span><i class="bi bi-badge-4k"></i>4K UHD</span></label>
+                                    </div>
+                                </fieldset>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="filter-panel__footer">
+                        <button class="btn-cv btn-cv--glass" type="button" data-action="clear-filters">Clear</button>
+                        <button class="btn-cv btn-cv--primary" type="button" data-bs-dismiss="offcanvas" data-bs-target="#filterSidebar">Show <span data-result-count>0</span> Movies</button>
+                    </div>
+                </div>
+            </aside>
+            <!-- MovieFilterSidebarViewComponent END -->
+
+            <div class="catalog-main">
+
+                <!-- MovieCatalogToolbarViewComponent START -->
+                <div class="catalog-toolbar" id="catalog-toolbar">
+                    <div class="catalog-toolbar__top">
+                        <div>
+                            <h2 class="catalog-title" id="catalogTitle" tabindex="-1">Explore Movies</h2>
+                            <p class="catalog-count" aria-live="polite"><strong data-result-count>0</strong> <span id="resultNoun">movies</span> found</p>
+                        </div>
+                        <div class="catalog-toolbar__controls">
+                            <button class="btn-filter-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterSidebar" aria-controls="filterSidebar">
+                                <i class="bi bi-sliders2"></i>Filters <span class="filter-count-badge" data-active-filter-count></span>
+                            </button>
+                            <div class="sort-control">
+                                <label for="sortBy">Sort by</label>
+                                <select class="cv-select" id="sortBy" name="sortBy">
+                                    <option value="relevance" hidden>Best Match (AI)</option>
+                                    <option value="popular">Most Popular</option>
+                                    <option value="rating">Top Rated</option>
+                                    <option value="newest">Newest Releases</option>
+                                    <option value="oldest">Oldest Releases</option>
+                                    <option value="title-asc">Title A–Z</option>
+                                    <option value="title-desc">Title Z–A</option>
+                                    <option value="duration-asc">Duration: Shortest First</option>
+                                    <option value="duration-desc">Duration: Longest First</option>
+                                </select>
+                            </div>
+                            <div class="view-toggle" role="group" aria-label="Choose layout">
+                                <button class="view-toggle__btn" type="button" data-view="grid" aria-pressed="true" aria-label="Grid view" title="Grid view"><i class="bi bi-grid-3x3-gap-fill"></i></button>
+                                <button class="view-toggle__btn" type="button" data-view="list" aria-pressed="false" aria-label="List view" title="List view"><i class="bi bi-view-list"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="active-filters" id="activeFilters" aria-label="Active filters"></div>
+                </div>
+                <!-- MovieCatalogToolbarViewComponent END -->
+
+                <div class="ai-notice" id="aiNotice" hidden>
+                    <span class="ai-notice__icon"><i class="bi bi-stars"></i></span>
+                    <p id="aiNoticeText"></p>
+                    <button class="btn-clear" type="button" data-action="clear-ai"><i class="bi bi-x-circle"></i>Exit AI picks</button>
+                </div>
+
+                <!-- MovieGridViewComponent START -->
+                <div class="movie-results" id="movieResults" data-view="grid" aria-live="polite" aria-busy="false"></div>
+
+                <div class="empty-state" id="emptyState" hidden>
+                    <div class="empty-state__visual" aria-hidden="true">
+                        <i class="bi bi-camera-reels"></i>
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <h3>No Movies Found</h3>
+                    <p>We couldn't find any titles matching this combination. Try removing a filter, widening the year range or lowering the minimum rating.</p>
+                    <div class="empty-state__actions">
+                        <button class="btn-cv btn-cv--primary btn-cv--sm" type="button" data-action="clear-filters"><i class="bi bi-arrow-counterclockwise"></i>Clear Filters</button>
+                        <button class="btn-cv btn-cv--glass btn-cv--sm" type="button" data-action="explore-all"><i class="bi bi-collection-play"></i>Explore All Movies</button>
+                    </div>
+                </div>
+                <!-- MovieGridViewComponent END -->
+                <!-- MoviePaginationViewComponent START -->
+                <nav class="catalog-pagination" id="catalogPagination" aria-label="Movie catalog pages">
+                    <p class="pagination-info" id="paginationInfo" aria-live="polite"></p>
+                    <ul class="cv-pagination" id="paginationList"></ul>
+                </nav>
+                <!-- MoviePaginationViewComponent END -->
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MoviePreviewModalPartial START -->
+<div class="modal fade cv-modal" id="moviePreviewModal" tabindex="-1" aria-labelledby="previewTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <button class="preview-close" type="button" data-bs-dismiss="modal" aria-label="Close preview"><i class="bi bi-x-lg"></i></button>
+            <div class="preview-stage" id="previewStage">
+                <img class="preview-stage__bg" id="previewBackdrop" src="" alt="">
+                <img class="preview-stage__poster" id="previewPoster" src="" alt="">
+                <button class="preview-play-overlay" type="button" id="previewPlay" aria-label="Play trailer"><i class="bi bi-play-fill"></i></button>
+                <div class="preview-trailer" id="previewTrailer" hidden></div>
+                <div class="preview-fallback" id="previewFallback" hidden>
+                    <div>
+                        <i class="bi bi-film"></i>
+                        <h3>Trailer not available to embed</h3>
+                        <p>This trailer can't be played inside CineVerse yet. You can watch it on YouTube instead.</p>
+                        <a class="btn-cv btn-cv--primary btn-cv--sm" id="previewFallbackLink" href="#" target="_blank" rel="noopener"><i class="bi bi-youtube"></i>Watch Trailer on YouTube</a>
+                    </div>
+                </div>
+                <div class="preview-hero__content">
+                    <div class="d-flex gap-2 mb-1">
+                        <span class="cv-badge cv-badge--accent" id="previewBadge">Movie</span>
+                        <span class="cv-badge cv-badge--outline" id="previewQuality">4K UHD</span>
+                    </div>
+                    <h2 class="preview-hero__title" id="previewTitle">Title</h2>
+                    <div class="meta-list preview-hero__meta" id="previewMeta"></div>
+                </div>
+            </div>
+            <div class="preview-body pt-3">
+                <div class="preview-actions">
+                    <a class="btn-cv btn-cv--primary" id="previewWatch" href="#"><i class="bi bi-play-fill"></i>Watch Now</a>
+                    <a class="btn-cv btn-cv--glass" id="previewDetails" href="#"><i class="bi bi-info-circle"></i>View Full Details</a>
+                    <button class="btn-cv btn-cv--outline btn-list-toggle js-watchlist" type="button" id="previewList" data-movie-id="">
+                        <i class="bi bi-plus-lg"></i><span class="label-off">Add to My List</span><span class="label-on">In My List</span>
+                    </button>
+                    <button class="fav-circle js-favorite" type="button" id="previewFav" data-movie-id="" aria-label="Add to favorites"><i class="bi bi-heart"></i></button>
+                </div>
+                <p class="preview-desc" id="previewDesc"></p>
+                <dl class="preview-facts">
+                    <div><dt>Director</dt><dd id="previewDirector"></dd></div>
+                    <div><dt>Genres</dt><dd id="previewGenres"></dd></div>
+                    <div><dt>Country · Language</dt><dd id="previewOrigin"></dd></div>
+                    <div><dt>Released</dt><dd id="previewReleased"></dd></div>
+                </dl>
+                <a class="preview-trailer-link" id="previewExternalTrailer" href="#" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i>Trailer won't play? Open it on YouTube</a>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- MoviePreviewModalPartial END -->
+
+
+
+<!-- ===== Reusable card templates (become Razor partials) ===== -->
+<template id="movieCardTemplate">
+    <!-- MovieCardPartial START -->
+    <article class="poster-card movie-card" data-content-type="movie" data-bind="movieId:id;genre:primaryGenre">
+        <div class="poster-card__media" data-bind="fallbackTitle:title">
+            <img loading="lazy" decoding="async" data-bind="src:posterUrl;alt:posterAlt">
+            <a class="poster-card__link" data-bind="href:detailUrl;aria-label:detailLabel"></a>
+            <div class="poster-card__badges">
+                <span class="cv-badge cv-badge--quality" data-bind="text:qualityShort"></span>
+                <span class="cv-badge cv-badge--trend" data-bind="hidden:hideTrending"><i class="bi bi-fire"></i>Trending</span>
+            </div>
+            <button class="poster-card__fav js-favorite" type="button" data-bind="movieId:id;aria-label:favoriteLabel"><i class="bi bi-heart"></i></button>
+            <div class="movie-card__overlay">
+                <button class="movie-card__play js-play" type="button" data-bind="movieId:id;aria-label:playLabel"><i class="bi bi-play-fill"></i></button>
+                <div class="movie-card__actions">
+                    <button class="btn-cv btn-cv--primary btn-cv--xs js-play" type="button" data-bind="movieId:id"><i class="bi bi-play-fill"></i>Watch Now</button>
+                    <a class="btn-cv btn-cv--glass btn-cv--xs" data-bind="href:detailUrl;aria-label:moreInfoLabel">More Info</a>
+                    <button class="icon-btn js-watchlist" type="button" data-bind="movieId:id;aria-label:listLabel"><i class="bi bi-plus-lg"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="poster-card__body movie-card__body">
+            <h3 class="poster-card__title"><a data-bind="href:detailUrl;text:title;title:title"></a></h3>
+            <div class="movie-card__meta"><span data-bind="text:releaseYear"></span><span class="meta-dot" data-bind="text:primaryGenre"></span></div>
+            <div class="movie-card__stats">
+                <span class="imdb-score" data-bind="aria-label:ratingAria"><i class="bi bi-star-fill"></i><span data-bind="text:ratingLabel"></span></span>
+                <span data-bind="text:durationLabel"></span>
+                <span class="age-rating age-rating--sm" data-bind="text:ageRating"></span>
+            </div>
+        </div>
+    </article>
+    <!-- MovieCardPartial END -->
+</template>
+
+<template id="movieListCardTemplate">
+    <!-- MovieListCardPartial START -->
+    <article class="movie-list-card" data-content-type="movie" data-bind="movieId:id;genre:primaryGenre">
+        <img class="movie-list-card__backdrop" alt="" aria-hidden="true" loading="lazy" data-bind="src:backdropOrPoster">
+        <a class="movie-list-card__poster" data-bind="href:detailUrl;aria-label:detailLabel;fallbackTitle:title">
+            <img loading="lazy" decoding="async" data-bind="src:posterUrl;alt:posterAlt">
+            <span class="poster-card__badges"><span class="cv-badge cv-badge--quality" data-bind="text:qualityShort"></span></span>
+        </a>
+        <div class="movie-list-card__body">
+            <div class="movie-list-card__head">
+                <div>
+                    <h3 class="movie-list-card__title"><a data-bind="href:detailUrl;text:title"></a></h3>
+                    <p class="movie-list-card__original" data-bind="text:originalTitleLabel;hidden:hideOriginalTitle"></p>
+                </div>
+                <button class="fav-circle js-favorite" type="button" data-bind="movieId:id;aria-label:favoriteLabel"><i class="bi bi-heart"></i></button>
+            </div>
+            <div class="meta-list">
+                <span class="imdb" data-bind="aria-label:ratingAria"><span class="imdb__logo">IMDb</span><span data-bind="text:ratingLabel"></span></span>
+                <span class="meta-dot" data-bind="text:releaseYear"></span>
+                <span class="meta-dot" data-bind="text:durationLabel"></span>
+                <span class="age-rating" data-bind="text:ageRating"></span>
+                <span class="cv-badge cv-badge--trend" data-bind="hidden:hideTrending"><i class="bi bi-fire"></i>Trending</span>
+            </div>
+            <div class="genre-tags" data-slot="genres"></div>
+            <p class="movie-list-card__synopsis" data-bind="text:description"></p>
+            <p class="movie-list-card__credits">Directed by <strong data-bind="text:director"></strong> · <span data-bind="text:country"></span> · <span data-bind="text:language"></span></p>
+            <div class="movie-list-card__actions">
+                <button class="btn-cv btn-cv--primary js-play" type="button" data-bind="movieId:id"><i class="bi bi-play-fill"></i>Watch Now</button>
+                <a class="btn-cv btn-cv--glass" data-bind="href:detailUrl;aria-label:moreInfoLabel"><i class="bi bi-info-circle"></i>More Info</a>
+                <button class="btn-cv btn-cv--outline btn-list-toggle js-watchlist" type="button" data-bind="movieId:id">
+                    <i class="bi bi-plus-lg"></i><span class="label-off">Add to My List</span><span class="label-on">In My List</span>
+                </button>
+            </div>
+        </div>
+    </article>
+    <!-- MovieListCardPartial END -->
+</template>
+
+
+@await Component.InvokeAsync("MovieScript")
