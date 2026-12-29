@@ -1,0 +1,51 @@
+﻿@using System.Globalization
+@using CineVerse.EntityLayer.Entities
+@model Movie
+
+@if (Model != null)
+{
+    var title = string.IsNullOrWhiteSpace(Model.MovieOriginalTitle) ? Model.MovieTitle : Model.MovieOriginalTitle;
+    var duration = $"{Model.MovieDuration / 60}h {Model.MovieDuration % 60}m";
+
+    // Oscar varsa Oscar sayısı, yoksa toplam ödül sayısı; hiç ödül yoksa satır görünmez
+    var awards = Model.MovieAwards.Select(x => x.Award).DistinctBy(x => x.AwardId).ToList();
+    var oscarCount = awards.Count(x => x.AwardName.StartsWith("Oscar"));
+    var awardText = oscarCount > 0 ? $"{oscarCount} Oscar Ödülü Kazandı"
+                  : awards.Count > 0 ? $"{awards.Count} Ödül Kazandı"
+                  : null;
+
+    <section class="content-section reveal" id="featured-movie" aria-labelledby="featured-movie-title">
+        <div class="cv-container">
+            <article class="featured-banner" data-movie-id="@Model.MovieId" data-content-type="movie">
+                <div class="featured-banner__media">
+                    <img src="@Model.MovieCoverImageUrl" alt="@title backdrop" loading="lazy">
+                </div>
+                <div class="featured-banner__content">
+                    <div class="featured-banner__eyebrow">
+                        <span class="cv-badge cv-badge--accent"><i class="bi bi-award-fill"></i>Editörün Favorisi</span>
+                        <span class="cv-badge cv-badge--outline">@Model.MovieQuality</span>
+                    </div>
+                    <h2 class="featured-banner__title" id="featured-movie-title">@title</h2>
+                    <div class="meta-list mb-3">
+                        <span class="imdb"><span class="imdb__logo">IMDb</span>@Model.MovieImdbRating.ToString("0.0", CultureInfo.InvariantCulture)</span>
+                        <span class="meta-dot">@Model.MovieReleaseDate.Year</span>
+                        <span class="meta-dot">@Model.Genre?.GenreTitle</span>
+                        <span class="meta-dot">@duration</span>
+                        <span class="age-rating">@Model.MovieAgeRating</span>
+                    </div>
+                    <p class="featured-banner__quote">“@Model.MovieTagline”</p>
+                    <p class="featured-banner__desc">@Model.MovieDescription</p>
+                    <div class="hero-actions">
+                        <button class="btn-cv btn-cv--light js-play" type="button" data-movie-id="@Model.MovieId"><i class="bi bi-play-fill"></i>Şimdi İzle</button>
+                        <button class="btn-cv btn-cv--glass js-preview" type="button" data-movie-id="@Model.MovieId"><i class="bi bi-info-circle"></i>Detaylı Bilgi</button>
+                        <button class="btn-icon-circle js-watchlist" type="button" data-movie-id="@Model.MovieId" aria-label="Add @title to My List"><i class="bi bi-plus-lg"></i></button>
+                    </div>
+                    @if (awardText != null)
+                    {
+                        <div class="award-line mt-4"><i class="bi bi-trophy-fill"></i>@awardText</div>
+                    }
+                </div>
+            </article>
+        </div>
+    </section>
+}

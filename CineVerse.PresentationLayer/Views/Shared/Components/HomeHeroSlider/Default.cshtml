@@ -1,101 +1,66 @@
-﻿<section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured titles">
-    <div class="hero-slides" id="heroSlides">
+﻿@using System.Globalization
+@model List<CineVerse.EntityLayer.Entities.Movie>
+@{
+    var movies = Model ?? new List<CineVerse.EntityLayer.Entities.Movie>();
 
-        <!-- Hero slide: repeatable item -->
-        <article class="hero-slide is-active" data-movie-id="interstellar" data-content-type="movie" aria-roledescription="slide" aria-label="1 of 3">
-            <div class="hero-slide__media">
-                <img src="https://image.tmdb.org/t/p/original/xJHokMbljvjADYdit5fK5VQsXEG.jpg" alt="Interstellar backdrop" fetchpriority="high">
-            </div>
-            <div class="hero-slide__overlay hero-slide__overlay--h"></div>
-            <div class="hero-slide__overlay hero-slide__overlay--v"></div>
-            <div class="hero-slide__overlay hero-slide__overlay--vignette"></div>
-            <div class="cv-container hero-slide__content">
-                <div class="hero-slide__inner">
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        <span class="cv-badge cv-badge--accent"><i class="bi bi-fire"></i>Featured Movie</span>
-                        <span class="cv-badge cv-badge--outline">4K UHD</span>
-                        <span class="cv-badge cv-badge--glass">Dolby Atmos</span>
+    string FormatDuration(int minutes) => minutes >= 60 ? $"{minutes / 60}h {minutes % 60}m" : $"{minutes}m";
+}
+
+@if (movies.Any())
+{
+    <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured titles">
+        <div class="hero-slides" id="heroSlides">
+
+            @for (var i = 0; i < movies.Count; i++)
+            {
+                var movie = movies[i];
+                var hasOriginal = !string.IsNullOrWhiteSpace(movie.MovieOriginalTitle) && movie.MovieOriginalTitle != movie.MovieTitle;
+                var title = hasOriginal ? movie.MovieOriginalTitle : movie.MovieTitle;
+
+                <article class="hero-slide @(i == 0 ? "is-active" : "")" data-movie-id="@movie.MovieId" data-content-type="movie" aria-roledescription="slide" aria-label="@(i + 1) of @movies.Count">
+                    <div class="hero-slide__media">
+                        <img src="@movie.MovieCoverImageUrl" alt="@title backdrop" fetchpriority="@(i == 0 ? "high" : null)" loading="@(i == 0 ? null : "lazy")">
                     </div>
-                    <h1 class="hero-title">Interstellar</h1>
-                    <div class="meta-list hero-meta">
-                        <span class="imdb"><span class="imdb__logo">IMDb</span>8.7</span>
-                        <span class="meta-dot">2014</span>
-                        <span class="meta-dot">Sci-Fi · Adventure</span>
-                        <span class="meta-dot">2h 49m</span>
-                        <span class="age-rating">PG-13</span>
-                    </div>
-                    <p class="hero-desc">When Earth's future turns to dust, a former pilot leads a daring crew through a wormhole near Saturn — racing against time, gravity and love itself to find humanity a new home among the stars.</p>
-                    <div class="hero-actions">
-                        <button class="btn-cv btn-cv--primary js-play" type="button" data-movie-id="interstellar"><i class="bi bi-play-fill"></i>Watch Now</button>
-                        <button class="btn-cv btn-cv--glass js-preview" type="button" data-movie-id="interstellar"><i class="bi bi-info-circle"></i>More Info</button>
-                        <button class="btn-icon-circle js-watchlist" type="button" data-movie-id="interstellar" aria-label="Add Interstellar to My List"><i class="bi bi-plus-lg"></i></button>
+                    <div class="hero-slide__overlay hero-slide__overlay--h"></div>
+                    <div class="hero-slide__overlay hero-slide__overlay--v"></div>
+                    <div class="hero-slide__overlay hero-slide__overlay--vignette"></div>
+                    <div class="cv-container hero-slide__content">
+                        <div class="hero-slide__inner">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="cv-badge cv-badge--accent"><i class="bi bi-fire"></i>Öne Çıkan</span>
+                                @if (!string.IsNullOrWhiteSpace(movie.MovieQuality))
+                                {
+                                    <span class="cv-badge cv-badge--outline">@movie.MovieQuality</span>
+                                }
+                            </div>
+                            <h1 class="hero-title" style="font-size: clamp(1.75rem, 3.6vw, 3.25rem);">
+                                @title@if (hasOriginal){
+                                <small>@movie.MovieTitle</small>
+                            }
+                        </h1>
+                        <div class="meta-list hero-meta">
+                            <span class="imdb"><span class="imdb__logo">IMDb</span>@movie.MovieImdbRating.ToString("0.0", CultureInfo.InvariantCulture)</span>
+                            <span class="meta-dot">@movie.MovieReleaseDate.Year</span>
+                            @if (movie.Genre != null)
+                            {
+                                <span class="meta-dot">@movie.Genre.GenreTitle</span>
+                            }
+                            <span class="meta-dot">@FormatDuration(movie.MovieDuration)</span>
+                            @if (!string.IsNullOrWhiteSpace(movie.MovieAgeRating))
+                            {
+                                <span class="age-rating">@movie.MovieAgeRating</span>
+                            }
+                        </div>
+                        <p class="hero-desc">@movie.MovieDescription</p>
+                        <div class="hero-actions">
+                            <button class="btn-cv btn-cv--primary js-play" type="button" data-movie-id="@movie.MovieId"><i class="bi bi-play-fill"></i>Şimdi İzle</button>
+                            <button class="btn-cv btn-cv--glass js-preview" type="button" data-movie-id="@movie.MovieId"><i class="bi bi-info-circle"></i>Detaylı Bilgi</button>
+                            <button class="btn-icon-circle js-watchlist" type="button" data-movie-id="@movie.MovieId" aria-label="Add @title to My List"><i class="bi bi-plus-lg"></i></button>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </article>
-
-        <article class="hero-slide" data-movie-id="dune-part-two" data-content-type="movie" aria-roledescription="slide" aria-label="2 of 3">
-            <div class="hero-slide__media">
-                <img src="https://image.tmdb.org/t/p/original/xOMo8BRK7PfcJv9JCnx7s5hj0PX.jpg" alt="Dune: Part Two backdrop" loading="lazy">
-            </div>
-            <div class="hero-slide__overlay hero-slide__overlay--h"></div>
-            <div class="hero-slide__overlay hero-slide__overlay--v"></div>
-            <div class="hero-slide__overlay hero-slide__overlay--vignette"></div>
-            <div class="cv-container hero-slide__content">
-                <div class="hero-slide__inner">
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        <span class="cv-badge cv-badge--accent"><i class="bi bi-stars"></i>New Release</span>
-                        <span class="cv-badge cv-badge--outline">4K UHD</span>
-                        <span class="cv-badge cv-badge--glass">IMAX Enhanced</span>
-                    </div>
-                    <h1 class="hero-title">Dune<small>Part Two</small></h1>
-                    <div class="meta-list hero-meta">
-                        <span class="imdb"><span class="imdb__logo">IMDb</span>8.5</span>
-                        <span class="meta-dot">2024</span>
-                        <span class="meta-dot">Sci-Fi · Adventure</span>
-                        <span class="meta-dot">2h 46m</span>
-                        <span class="age-rating">PG-13</span>
-                    </div>
-                    <p class="hero-desc">Paul Atreides unites with Chani and the Fremen on a path of revenge against the conspirators who destroyed his family — and must choose between the love of his life and the fate of the known universe.</p>
-                    <div class="hero-actions">
-                        <button class="btn-cv btn-cv--primary js-play" type="button" data-movie-id="dune-part-two"><i class="bi bi-play-fill"></i>Watch Now</button>
-                        <button class="btn-cv btn-cv--glass js-preview" type="button" data-movie-id="dune-part-two"><i class="bi bi-info-circle"></i>More Info</button>
-                        <button class="btn-icon-circle js-watchlist" type="button" data-movie-id="dune-part-two" aria-label="Add Dune: Part Two to My List"><i class="bi bi-plus-lg"></i></button>
-                    </div>
-                </div>
-            </div>
-        </article>
-
-        <article class="hero-slide" data-movie-id="the-last-of-us" data-content-type="series" aria-roledescription="slide" aria-label="3 of 3">
-            <div class="hero-slide__media">
-                <img src="https://image.tmdb.org/t/p/original/uDgy6hyPd82kOHh6I95FLtLnj6p.jpg" alt="The Last of Us backdrop" loading="lazy">
-            </div>
-            <div class="hero-slide__overlay hero-slide__overlay--h"></div>
-            <div class="hero-slide__overlay hero-slide__overlay--v"></div>
-            <div class="hero-slide__overlay hero-slide__overlay--vignette"></div>
-            <div class="cv-container hero-slide__content">
-                <div class="hero-slide__inner">
-                    <div class="d-flex flex-wrap align-items-center gap-3">
-                        <span class="original-badge"><span class="original-badge__mark"><i class="bi bi-play-fill"></i></span>CineVerse Original</span>
-                        <span class="cv-badge cv-badge--outline">4K UHD</span>
-                    </div>
-                    <h1 class="hero-title">The Last of Us</h1>
-                    <div class="meta-list hero-meta">
-                        <span class="imdb"><span class="imdb__logo">IMDb</span>8.7</span>
-                        <span class="meta-dot">2023</span>
-                        <span class="meta-dot">Drama · Post-Apocalyptic</span>
-                        <span class="meta-dot">2 Seasons</span>
-                        <span class="age-rating">TV-MA</span>
-                    </div>
-                    <p class="hero-desc">Twenty years after a fungal outbreak collapses civilization, hardened survivor Joel is hired to smuggle 14-year-old Ellie out of a quarantine zone — a job that becomes a brutal, heartbreaking journey across America.</p>
-                    <div class="hero-actions">
-                        <button class="btn-cv btn-cv--primary js-play" type="button" data-movie-id="the-last-of-us"><i class="bi bi-play-fill"></i>Watch S1 E1</button>
-                        <button class="btn-cv btn-cv--glass js-preview" type="button" data-movie-id="the-last-of-us"><i class="bi bi-info-circle"></i>More Info</button>
-                        <button class="btn-icon-circle js-watchlist" type="button" data-movie-id="the-last-of-us" aria-label="Add The Last of Us to My List"><i class="bi bi-plus-lg"></i></button>
-                    </div>
-                </div>
-            </div>
-        </article>
+            </article>
+        }
 
     </div>
 
@@ -103,7 +68,7 @@
         <div class="cv-container">
             <div class="d-flex align-items-center">
                 <div class="hero-indicators" id="heroIndicators" role="tablist" aria-label="Choose slide"></div>
-                <div class="hero-counter" aria-hidden="true"><strong id="heroCurrent">01</strong> / <span id="heroTotal">03</span></div>
+                <div class="hero-counter" aria-hidden="true"><strong id="heroCurrent">01</strong> / <span id="heroTotal">@movies.Count.ToString("00")</span></div>
             </div>
             <div class="hero-arrows">
                 <button class="hero-arrow" type="button" id="heroPrev" aria-label="Previous slide"><i class="bi bi-chevron-left"></i></button>
@@ -112,3 +77,4 @@
         </div>
     </div>
 </section>
+}

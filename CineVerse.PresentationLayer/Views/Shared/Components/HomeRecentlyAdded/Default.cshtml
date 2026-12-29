@@ -1,8 +1,12 @@
-﻿<section class="content-section reveal" id="recently-added" aria-labelledby="recently-added-title">
+﻿@using System.Globalization
+@using CineVerse.EntityLayer.Entities
+@model List<Movie>
+
+<section class="content-section reveal" id="recently-added" aria-labelledby="recently-added-title">
     <div class="cv-container">
         <div class="section-head">
             <div>
-                <h2 class="section-title" id="recently-added-title"><span class="section-title__icon"><i class="bi bi-stars"></i></span>Recently Added</h2>
+                <h2 class="section-title" id="recently-added-title"><span class="section-title__icon"><i class="bi bi-stars"></i></span>Taze Eklenenler</h2>
             </div>
             <div class="section-head__tools">
                 <a class="link-arrow" href="movies.html?sort=recent">View All<i class="bi bi-arrow-right"></i></a>
@@ -16,165 +20,35 @@
         <div class="content-row">
             <div class="content-row__track" id="recentTrack">
 
-                <article class="poster-card" data-movie-id="deadpool-wolverine" data-content-type="movie">
-                    <div class="poster-card__media" data-fallback-title="Deadpool &amp; Wolverine">
-                        <img src="https://image.tmdb.org/t/p/w500/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg" alt="Deadpool &amp; Wolverine poster" loading="lazy">
-                        <a class="poster-card__link" href="movie-detail.html?id=deadpool-wolverine" aria-label="View Deadpool &amp; Wolverine details"></a>
-                        <div class="poster-card__badges"><span class="cv-badge cv-badge--new">New</span><span class="cv-badge cv-badge--quality">4K</span></div>
-                        <button class="poster-card__fav js-favorite" type="button" data-movie-id="deadpool-wolverine" aria-label="Add Deadpool &amp; Wolverine to favorites"><i class="bi bi-heart"></i></button>
-                        <div class="poster-card__overlay">
-                            <div class="poster-card__actions">
-                                <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="deadpool-wolverine" aria-label="Preview Deadpool &amp; Wolverine"><i class="bi bi-play-fill"></i></button>
-                                <button class="icon-btn js-watchlist" type="button" data-movie-id="deadpool-wolverine" aria-label="Add Deadpool &amp; Wolverine to My List"><i class="bi bi-plus-lg"></i></button>
-                            </div>
-                            <p class="poster-card__extra"><strong>2h 8m · R</strong><br>Action · Comedy</p>
-                        </div>
-                    </div>
-                    <div class="poster-card__body">
-                        <h3 class="poster-card__title"><a href="movie-detail.html?id=deadpool-wolverine">Deadpool &amp; Wolverine</a></h3>
-                        <div class="poster-card__meta"><span class="type-tag">Movie</span><span>2024</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>7.6</span></div>
-                    </div>
-                </article>
+                @foreach (var item in Model)
+                {
+                    var title = string.IsNullOrWhiteSpace(item.MovieOriginalTitle) ? item.MovieTitle : item.MovieOriginalTitle;
+                    var duration = $"{item.MovieDuration / 60}h {item.MovieDuration % 60}m";
 
-                <article class="poster-card" data-movie-id="shogun" data-content-type="series">
-                    <div class="poster-card__media" data-fallback-title="Shōgun">
-                        <img src="https://image.tmdb.org/t/p/w500/7O4iVfOMQmdCSxhOg1WnzG1AgYT.jpg" alt="Shōgun poster" loading="lazy">
-                        <a class="poster-card__link" href="movie-detail.html?id=shogun&amp;type=series" aria-label="View Shōgun details"></a>
-                        <div class="poster-card__badges"><span class="cv-badge cv-badge--new">New</span><span class="cv-badge cv-badge--quality">4K</span></div>
-                        <button class="poster-card__fav js-favorite" type="button" data-movie-id="shogun" aria-label="Add Shōgun to favorites"><i class="bi bi-heart"></i></button>
-                        <div class="poster-card__overlay">
-                            <div class="poster-card__actions">
-                                <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="shogun" aria-label="Preview Shōgun"><i class="bi bi-play-fill"></i></button>
-                                <button class="icon-btn js-watchlist" type="button" data-movie-id="shogun" aria-label="Add Shōgun to My List"><i class="bi bi-plus-lg"></i></button>
+                    <article class="poster-card" data-movie-id="@item.MovieId" data-content-type="movie">
+                        <div class="poster-card__media" data-fallback-title="@title">
+                            <img src="@item.MoviePosterUrl" alt="@title poster" loading="lazy">
+                            <a class="poster-card__link" href="movie-detail.html?id=@item.MovieId" aria-label="View @title details"></a>
+                            <div class="poster-card__badges"><span class="cv-badge cv-badge--new">New</span><span class="cv-badge cv-badge--quality">@item.MovieQuality</span></div>
+                            <button class="poster-card__fav js-favorite" type="button" data-movie-id="@item.MovieId" aria-label="Add @title to favorites"><i class="bi bi-heart"></i></button>
+                            <div class="poster-card__overlay">
+                                <div class="poster-card__actions">
+                                    <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="@item.MovieId" aria-label="Preview @title"><i class="bi bi-play-fill"></i></button>
+                                    <button class="icon-btn js-watchlist" type="button" data-movie-id="@item.MovieId" aria-label="Add @title to My List"><i class="bi bi-plus-lg"></i></button>
+                                </div>
+                                <p class="poster-card__extra"><strong>@duration · @item.MovieAgeRating</strong><br>@item.Genre?.GenreTitle</p>
                             </div>
-                            <p class="poster-card__extra"><strong>1 Season · TV-MA</strong><br>Drama · History · War</p>
                         </div>
-                    </div>
-                    <div class="poster-card__body">
-                        <h3 class="poster-card__title"><a href="movie-detail.html?id=shogun&amp;type=series">Shōgun</a></h3>
-                        <div class="poster-card__meta"><span class="type-tag">Series</span><span>2024</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>8.6</span></div>
-                    </div>
-                </article>
-
-                <article class="poster-card" data-movie-id="inside-out-2" data-content-type="movie">
-                    <div class="poster-card__media" data-fallback-title="Inside Out 2">
-                        <img src="https://image.tmdb.org/t/p/w500/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg" alt="Inside Out 2 poster" loading="lazy">
-                        <a class="poster-card__link" href="movie-detail.html?id=inside-out-2" aria-label="View Inside Out 2 details"></a>
-                        <div class="poster-card__badges"><span class="cv-badge cv-badge--new">New</span><span class="cv-badge cv-badge--quality">4K</span></div>
-                        <button class="poster-card__fav js-favorite" type="button" data-movie-id="inside-out-2" aria-label="Add Inside Out 2 to favorites"><i class="bi bi-heart"></i></button>
-                        <div class="poster-card__overlay">
-                            <div class="poster-card__actions">
-                                <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="inside-out-2" aria-label="Preview Inside Out 2"><i class="bi bi-play-fill"></i></button>
-                                <button class="icon-btn js-watchlist" type="button" data-movie-id="inside-out-2" aria-label="Add Inside Out 2 to My List"><i class="bi bi-plus-lg"></i></button>
-                            </div>
-                            <p class="poster-card__extra"><strong>1h 36m · PG</strong><br>Animation · Family · Comedy</p>
+                        <div class="poster-card__body">
+                            <h3 class="poster-card__title"><a href="movie-detail.html?id=@item.MovieId">@title</a></h3>
+                            @if (title != item.MovieTitle)
+                            {
+                                <small class="d-block text-truncate" style="opacity:.7" title="@item.MovieTitle">@item.MovieTitle</small>
+                            }
+                            <div class="poster-card__meta"><span class="type-tag">@item.Genre?.GenreTitle</span><span>@item.MovieReleaseDate.Year</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>@item.MovieImdbRating.ToString("0.0", CultureInfo.InvariantCulture)</span></div>
                         </div>
-                    </div>
-                    <div class="poster-card__body">
-                        <h3 class="poster-card__title"><a href="movie-detail.html?id=inside-out-2">Inside Out 2</a></h3>
-                        <div class="poster-card__meta"><span class="type-tag">Movie</span><span>2024</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>7.6</span></div>
-                    </div>
-                </article>
-
-                <article class="poster-card" data-movie-id="the-boys" data-content-type="series">
-                    <div class="poster-card__media" data-fallback-title="The Boys">
-                        <img src="https://image.tmdb.org/t/p/w500/2zmTngn1tYC1AvfnrFLhxeD82hz.jpg" alt="The Boys poster" loading="lazy">
-                        <a class="poster-card__link" href="movie-detail.html?id=the-boys&amp;type=series" aria-label="View The Boys details"></a>
-                        <div class="poster-card__badges"><span class="cv-badge cv-badge--new">New Season</span></div>
-                        <button class="poster-card__fav js-favorite" type="button" data-movie-id="the-boys" aria-label="Add The Boys to favorites"><i class="bi bi-heart"></i></button>
-                        <div class="poster-card__overlay">
-                            <div class="poster-card__actions">
-                                <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="the-boys" aria-label="Preview The Boys"><i class="bi bi-play-fill"></i></button>
-                                <button class="icon-btn js-watchlist" type="button" data-movie-id="the-boys" aria-label="Add The Boys to My List"><i class="bi bi-plus-lg"></i></button>
-                            </div>
-                            <p class="poster-card__extra"><strong>4 Seasons · TV-MA</strong><br>Action · Satire · Sci-Fi</p>
-                        </div>
-                    </div>
-                    <div class="poster-card__body">
-                        <h3 class="poster-card__title"><a href="movie-detail.html?id=the-boys&amp;type=series">The Boys</a></h3>
-                        <div class="poster-card__meta"><span class="type-tag">Series</span><span>2019</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>8.7</span></div>
-                    </div>
-                </article>
-
-                <article class="poster-card" data-movie-id="spider-verse" data-content-type="movie">
-                    <div class="poster-card__media" data-fallback-title="Spider-Man: Across the Spider-Verse">
-                        <img src="https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg" alt="Spider-Man: Across the Spider-Verse poster" loading="lazy">
-                        <a class="poster-card__link" href="movie-detail.html?id=spider-verse" aria-label="View Spider-Man: Across the Spider-Verse details"></a>
-                        <div class="poster-card__badges"><span class="cv-badge cv-badge--quality">4K</span></div>
-                        <button class="poster-card__fav js-favorite" type="button" data-movie-id="spider-verse" aria-label="Add Spider-Man: Across the Spider-Verse to favorites"><i class="bi bi-heart"></i></button>
-                        <div class="poster-card__overlay">
-                            <div class="poster-card__actions">
-                                <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="spider-verse" aria-label="Preview Spider-Man: Across the Spider-Verse"><i class="bi bi-play-fill"></i></button>
-                                <button class="icon-btn js-watchlist" type="button" data-movie-id="spider-verse" aria-label="Add Spider-Man: Across the Spider-Verse to My List"><i class="bi bi-plus-lg"></i></button>
-                            </div>
-                            <p class="poster-card__extra"><strong>2h 20m · PG</strong><br>Animation · Action · Adventure</p>
-                        </div>
-                    </div>
-                    <div class="poster-card__body">
-                        <h3 class="poster-card__title"><a href="movie-detail.html?id=spider-verse">Across the Spider-Verse</a></h3>
-                        <div class="poster-card__meta"><span class="type-tag">Movie</span><span>2023</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>8.5</span></div>
-                    </div>
-                </article>
-
-                <article class="poster-card" data-movie-id="wednesday" data-content-type="series">
-                    <div class="poster-card__media" data-fallback-title="Wednesday">
-                        <img src="https://image.tmdb.org/t/p/w500/9PFonBhy4cQy7Jz20NpMygczOkv.jpg" alt="Wednesday poster" loading="lazy">
-                        <a class="poster-card__link" href="movie-detail.html?id=wednesday&amp;type=series" aria-label="View Wednesday details"></a>
-                        <div class="poster-card__badges"><span class="cv-badge cv-badge--new">New Season</span></div>
-                        <button class="poster-card__fav js-favorite" type="button" data-movie-id="wednesday" aria-label="Add Wednesday to favorites"><i class="bi bi-heart"></i></button>
-                        <div class="poster-card__overlay">
-                            <div class="poster-card__actions">
-                                <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="wednesday" aria-label="Preview Wednesday"><i class="bi bi-play-fill"></i></button>
-                                <button class="icon-btn js-watchlist" type="button" data-movie-id="wednesday" aria-label="Add Wednesday to My List"><i class="bi bi-plus-lg"></i></button>
-                            </div>
-                            <p class="poster-card__extra"><strong>2 Seasons · TV-14</strong><br>Comedy · Mystery · Fantasy</p>
-                        </div>
-                    </div>
-                    <div class="poster-card__body">
-                        <h3 class="poster-card__title"><a href="movie-detail.html?id=wednesday&amp;type=series">Wednesday</a></h3>
-                        <div class="poster-card__meta"><span class="type-tag">Series</span><span>2022</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>8.1</span></div>
-                    </div>
-                </article>
-
-                <article class="poster-card" data-movie-id="furiosa" data-content-type="movie">
-                    <div class="poster-card__media" data-fallback-title="Furiosa">
-                        <img src="https://image.tmdb.org/t/p/w500/iADOJ8Zymht2JPMoy3R7xceZprc.jpg" alt="Furiosa: A Mad Max Saga poster" loading="lazy">
-                        <a class="poster-card__link" href="movie-detail.html?id=furiosa" aria-label="View Furiosa details"></a>
-                        <div class="poster-card__badges"><span class="cv-badge cv-badge--new">New</span><span class="cv-badge cv-badge--quality">4K</span></div>
-                        <button class="poster-card__fav js-favorite" type="button" data-movie-id="furiosa" aria-label="Add Furiosa to favorites"><i class="bi bi-heart"></i></button>
-                        <div class="poster-card__overlay">
-                            <div class="poster-card__actions">
-                                <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="furiosa" aria-label="Preview Furiosa"><i class="bi bi-play-fill"></i></button>
-                                <button class="icon-btn js-watchlist" type="button" data-movie-id="furiosa" aria-label="Add Furiosa to My List"><i class="bi bi-plus-lg"></i></button>
-                            </div>
-                            <p class="poster-card__extra"><strong>2h 28m · R</strong><br>Action · Adventure · Sci-Fi</p>
-                        </div>
-                    </div>
-                    <div class="poster-card__body">
-                        <h3 class="poster-card__title"><a href="movie-detail.html?id=furiosa">Furiosa: A Mad Max Saga</a></h3>
-                        <div class="poster-card__meta"><span class="type-tag">Movie</span><span>2024</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>7.5</span></div>
-                    </div>
-                </article>
-
-                <article class="poster-card" data-movie-id="parasite" data-content-type="movie">
-                    <div class="poster-card__media" data-fallback-title="Parasite">
-                        <img src="https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg" alt="Parasite poster" loading="lazy">
-                        <a class="poster-card__link" href="movie-detail.html?id=parasite" aria-label="View Parasite details"></a>
-                        <div class="poster-card__badges"><span class="cv-badge cv-badge--quality">4K</span></div>
-                        <button class="poster-card__fav js-favorite" type="button" data-movie-id="parasite" aria-label="Add Parasite to favorites"><i class="bi bi-heart"></i></button>
-                        <div class="poster-card__overlay">
-                            <div class="poster-card__actions">
-                                <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="parasite" aria-label="Preview Parasite"><i class="bi bi-play-fill"></i></button>
-                                <button class="icon-btn js-watchlist" type="button" data-movie-id="parasite" aria-label="Add Parasite to My List"><i class="bi bi-plus-lg"></i></button>
-                            </div>
-                            <p class="poster-card__extra"><strong>2h 12m · R</strong><br>Thriller · Drama · Comedy</p>
-                        </div>
-                    </div>
-                    <div class="poster-card__body">
-                        <h3 class="poster-card__title"><a href="movie-detail.html?id=parasite">Parasite</a></h3>
-                        <div class="poster-card__meta"><span class="type-tag">Movie</span><span>2019</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>8.5</span></div>
-                    </div>
-                </article>
+                    </article>
+                }
 
             </div>
         </div>

@@ -46,9 +46,60 @@ namespace CineVerse.DataAccessLayer.EntityFramework
 
         public List<Movie> GetFeatuerMoviesWithGenres()
         {
-            return _context.Movies.Where(x => x.MovieIsFeatured == true)
+            return _context.Movies.Where(x => x.MovieStatus == true && x.MovieIsFeatured == true)
                 .Include(x => x.Genre).ToList();
 
+        }
+
+        public List<Movie> GetTrendingMoviesWithGenres()
+        {
+            return _context.Movies.Where(x => x.MovieStatus == true && x.MovieIsTrending == true)
+                .Include(x => x.Genre)
+                .OrderBy(x => x.MovieTrendingOrder)
+                .Take(10)
+                .ToList();
+        }
+
+        public List<Movie> GetWeeklyTopTenMoviesWithGenres()
+        {
+            return _context.Movies.Where(x => x.MovieStatus == true && x.MovieIsWeeklyTop10 == true)
+                .Include(x => x.Genre)
+                .OrderBy(x => x.MovieWeeklyTop10Order)
+                .Take(10)
+                .ToList();
+        }
+
+        public List<Movie> GetAllTimeBestMoviesWithGenresByImdb()
+        {
+            var values = _context.Movies.Where(x => x.MovieStatus == true)
+                        .Include(x => x.Genre)
+                        .OrderByDescending(x => x.MovieImdbRating)
+                        .Take(10)
+                        .ToList();
+
+            return values;
+        }
+
+        public Movie GetEditorsPickMovie()
+        {
+            var value = _context.Movies.Where(x => x.MovieStatus == true && x.MovieIsEditorsPick == true)
+                .Include(x=> x.Genre)
+                .Include(x => x.MovieAwards)
+                    .ThenInclude(y => y.Award)
+                .FirstOrDefault();
+
+            return value;
+        }
+
+        public List<Movie> GetRecentlyAddedMoviesWithGenres()
+        {
+            var value = _context.Movies.Where(x => x.MovieStatus == true)
+                .Include(x => x.Genre)
+                .OrderByDescending(x => x.MovieCreatedDate)
+                .Take(10)
+                .ToList();
+
+            return value;
         }
     }
 }

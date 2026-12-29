@@ -1,5 +1,6 @@
 ﻿using CineVerse.BusinessLayer.Abstract;
 using CineVerse.EntityLayer.Entities;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -35,9 +36,32 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
         [HttpPost]
         public IActionResult CreateMovie(Movie movie)
         {
-            _movieService.TInsert(movie);
+            try
+            {
+                _movieService.TInsert(movie);
+                return RedirectToAction("MovieListWithGenres");
+            }
+            catch (ValidationException ex)
+            {
+                foreach (var error in ex.Errors)
+                {
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
 
-            return RedirectToAction("MovieList");
+                }
+
+                var genres = _genreService.TGetAll();
+                var genreItems = genres.Select(x => new SelectListItem
+                {
+                    Value = x.GenreId.ToString(),
+                    Text = x.GenreTitle
+                }).ToList();
+
+                ViewBag.GenreItems = genreItems;
+
+                return View(movie);
+            }
+
+
         }
 
         public IActionResult DeleteMovie(int id)
@@ -67,10 +91,31 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
         [HttpPost]
         public IActionResult UpdateMovie(Movie movie)
         {
+            try
+            {
+                _movieService.TUpdate(movie);
 
-            _movieService.TUpdate(movie);
+                return RedirectToAction("MovieListWithGenres");
 
-            return RedirectToAction("MovieListWithGenres");
+            }
+            catch (ValidationException ex)
+            {
+                foreach (var error in ex.Errors)
+                {
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+                }
+
+                var genres = _genreService.TGetAll();
+                var genreItems = genres.Select(x => new SelectListItem
+                {
+                    Value = x.GenreId.ToString(),
+                    Text = x.GenreTitle
+                }).ToList();
+
+                ViewBag.GenreItems = genreItems;
+                return View(movie);
+            }
+
         }
 
         [HttpGet]
@@ -97,6 +142,6 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
 
             return View(values);
         }
-        
+
     }
 }

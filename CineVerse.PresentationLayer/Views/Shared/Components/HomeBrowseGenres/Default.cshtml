@@ -1,71 +1,67 @@
-﻿<section class="content-section reveal" id="genres" aria-labelledby="genres-title">
+﻿@using CineVerse.EntityLayer.Entities
+@model List<Genre>
+@{
+    // GenreId => (renk class'ı, fotoğraf)
+    var visuals = new Dictionary<int, (string Css, string Image)>
+    {
+        [1] = ("genre-card--action", "https://image.tmdb.org/t/p/w780/b0PlSFdDwbyK0cf5RxwDpaOJQvQ.jpg"),
+        [2] = ("genre-card--comedy", "https://image.tmdb.org/t/p/original/ou6L8fI0gP0yUAbOaPMoqecfzYk.jpg"),
+        [3] = ("genre-card--drama", "https://image.tmdb.org/t/p/w780/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg"),
+        [4] = ("genre-card--scifi", "https://image.tmdb.org/t/p/w780/xJHokMbljvjADYdit5fK5VQsXEG.jpg"),
+        [5] = ("genre-card--horror", "https://image.tmdb.org/t/p/w780/9E2y5Q7WlCVNEhP5GiVTjhEhx1o.jpg"),
+        [6] = ("genre-card--romance", "https://image.tmdb.org/t/p/w780/tupgjqhWx5oieQrdyesO3aclUX9.jpg"),
+        [7] = ("genre-card--animation", "https://image.tmdb.org/t/p/w780/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg"),
+        [8] = ("genre-card--documentary", "https://image.tmdb.org/t/p/w780/s3TBrRGB1iav7gFOCNx3H31MoES.jpg"),
+        [9] = ("genre-card--thriller", "https://image.tmdb.org/t/p/w780/n6bUvigpRFqSwmPp1m2YADdbRBc.jpg"),
+        [10] = ("genre-card--adventure", "https://image.tmdb.org/t/p/w780/ua5EHfleb44L5hfHPs2BPqRAove.jpg"),
+    };
+}
+
+<style>
+    /* 10 tür: masaüstünde 5 + 5, tablet ve mobilde 2'li sıralar */
+    #genres .genre-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    #genres .genre-card {
+        grid-column: auto;
+        grid-row: auto;
+    }
+
+    @@media (max-width: 991.98px) {
+        #genres .genre-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+</style>
+
+<section class="content-section reveal" id="genres" aria-labelledby="genres-title">
     <div class="cv-container">
         <div class="section-head">
             <div>
-                <h2 class="section-title" id="genres-title"><span class="section-title__icon"><i class="bi bi-grid-1x2"></i></span>Browse by Genre</h2>
-                <p class="section-subtitle">Find exactly what you're in the mood for.</p>
+                <h2 class="section-title" id="genres-title"><span class="section-title__icon"><i class="bi bi-grid-1x2"></i></span>Türe Göre Seç</h2>
+                <p class="section-subtitle">Anlık ruh haline en uygun içeriği bul.</p>
             </div>
             <a class="link-arrow" href="movies.html">All Genres<i class="bi bi-arrow-right"></i></a>
         </div>
 
         <div class="genre-grid">
-            <!-- Genre card: repeatable item -->
-            <a class="genre-card genre-card--action" href="movies.html?genre=action" data-genre-id="action">
-                <img src="https://image.tmdb.org/t/p/w780/b0PlSFdDwbyK0cf5RxwDpaOJQvQ.jpg" alt="" loading="lazy">
-                <div class="genre-card__content">
-                    <div><h3 class="genre-card__name">Action</h3><span class="genre-card__count">1,240 titles</span></div>
-                    <span class="genre-card__arrow"><i class="bi bi-arrow-right"></i></span>
-                </div>
-            </a>
-            <a class="genre-card genre-card--comedy" href="movies.html?genre=comedy" data-genre-id="comedy">
-                <img src="https://image.tmdb.org/t/p/w780/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg" alt="" loading="lazy">
-                <div class="genre-card__content">
-                    <div><h3 class="genre-card__name">Comedy</h3><span class="genre-card__count">980 titles</span></div>
-                    <span class="genre-card__arrow"><i class="bi bi-arrow-right"></i></span>
-                </div>
-            </a>
-            <a class="genre-card genre-card--drama" href="movies.html?genre=drama" data-genre-id="drama">
-                <img src="https://image.tmdb.org/t/p/w780/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg" alt="" loading="lazy">
-                <div class="genre-card__content">
-                    <div><h3 class="genre-card__name">Drama</h3><span class="genre-card__count">1,860 titles</span></div>
-                    <span class="genre-card__arrow"><i class="bi bi-arrow-right"></i></span>
-                </div>
-            </a>
-            <a class="genre-card genre-card--scifi" href="movies.html?genre=science-fiction" data-genre-id="science-fiction">
-                <img src="https://image.tmdb.org/t/p/w780/xJHokMbljvjADYdit5fK5VQsXEG.jpg" alt="" loading="lazy">
-                <div class="genre-card__content">
-                    <div><h3 class="genre-card__name">Science Fiction</h3><span class="genre-card__count">640 titles</span></div>
-                    <span class="genre-card__arrow"><i class="bi bi-arrow-right"></i></span>
-                </div>
-            </a>
-            <a class="genre-card genre-card--horror" href="movies.html?genre=horror" data-genre-id="horror">
-                <img src="https://image.tmdb.org/t/p/w780/9E2y5Q7WlCVNEhP5GiVTjhEhx1o.jpg" alt="" loading="lazy">
-                <div class="genre-card__content">
-                    <div><h3 class="genre-card__name">Horror</h3><span class="genre-card__count">520 titles</span></div>
-                    <span class="genre-card__arrow"><i class="bi bi-arrow-right"></i></span>
-                </div>
-            </a>
-            <a class="genre-card genre-card--thriller" href="movies.html?genre=thriller" data-genre-id="thriller">
-                <img src="https://image.tmdb.org/t/p/w780/n6bUvigpRFqSwmPp1m2YADdbRBc.jpg" alt="" loading="lazy">
-                <div class="genre-card__content">
-                    <div><h3 class="genre-card__name">Thriller</h3><span class="genre-card__count">870 titles</span></div>
-                    <span class="genre-card__arrow"><i class="bi bi-arrow-right"></i></span>
-                </div>
-            </a>
-            <a class="genre-card genre-card--animation" href="movies.html?genre=animation" data-genre-id="animation">
-                <img src="https://image.tmdb.org/t/p/w780/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg" alt="" loading="lazy">
-                <div class="genre-card__content">
-                    <div><h3 class="genre-card__name">Animation</h3><span class="genre-card__count">410 titles</span></div>
-                    <span class="genre-card__arrow"><i class="bi bi-arrow-right"></i></span>
-                </div>
-            </a>
-            <a class="genre-card genre-card--documentary" href="movies.html?genre=documentary" data-genre-id="documentary">
-                <img src="https://image.tmdb.org/t/p/w780/s3TBrRGB1iav7gFOCNx3H31MoES.jpg" alt="" loading="lazy">
-                <div class="genre-card__content">
-                    <div><h3 class="genre-card__name">Documentary</h3><span class="genre-card__count">330 titles</span></div>
-                    <span class="genre-card__arrow"><i class="bi bi-arrow-right"></i></span>
-                </div>
-            </a>
+            @foreach (var item in Model)
+            {
+                var hasVisual = visuals.TryGetValue(item.GenreId, out var visual);
+
+                <a class="genre-card @visual.Css" href="movies.html?genre=@item.GenreId" data-genre-id="@item.GenreId">
+                    @if (hasVisual)
+                    {
+                        <img src="@visual.Image" alt="" loading="lazy">
+                    }
+                    <div class="genre-card__content">
+                        <div><h3 class="genre-card__name">@item.GenreTitle</h3></div>
+                        <span class="genre-card__arrow"><i class="bi bi-arrow-right"></i></span>
+                    </div>
+                </a>
+            }
         </div>
     </div>
 </section>

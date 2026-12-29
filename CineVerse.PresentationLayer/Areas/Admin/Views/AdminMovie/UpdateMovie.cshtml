@@ -376,21 +376,33 @@
                                 </div>
                             </div>
                             <div>
+                                <label class="form-label-ad" asp-for="MovieTrendingOrder"><span>Trend Sırası</span><small>1-10</small></label>
+                                <input class="ad-input" asp-for="MovieTrendingOrder" type="number" min="1" max="10" step="1" placeholder="1">
+                                <span asp-validation-for="MovieTrendingOrder" class="validation-text"></span>
+                            </div>
+                            <div>
+                                <label class="form-label-ad" asp-for="MovieWeeklyTop10Order"><span>Haftalık Top 10 Sırası</span><small>1-10</small></label>
+                                <input class="ad-input" asp-for="MovieWeeklyTop10Order" type="number" min="1" max="10" step="1" placeholder="1">
+                                <span asp-validation-for="MovieWeeklyTop10Order" class="validation-text"></span>
+                            </div>
+                            <div>
                                 <label class="form-label-ad" asp-for="MovieAgeRating"><span>Yaş Sınırı</span></label>
                                 <select class="ad-select w-100" asp-for="MovieAgeRating">
                                     <option value="G">G – Genel izleyici</option>
                                     <option value="PG">PG – Aile rehberliği</option>
-                                    <option value="PG-13">PG-13 – 13 yaş üstü</option>
+                                    <option value="7+">7+</option>
+                                    <option value="13+">13+</option>
+                                    <option value="16+">16+</option>
                                     <option value="R">R – 17 yaş üstü</option>
-                                    <option value="NC-17">NC-17 – Yalnızca yetişkin</option>
+                                    <option value="18+">18+</option>
                                 </select>
                             </div>
                             <div>
                                 <label class="form-label-ad" asp-for="MovieQuality"><span>Görüntü Kalitesi</span></label>
                                 <select class="ad-select w-100" asp-for="MovieQuality">
-                                    <option value="HD">HD</option>
-                                    <option value="Full HD">Full HD</option>
-                                    <option value="4K UHD">4K UHD</option>
+                                    <option value="4K">4K</option>
+                                    <option value="1080p">1080P</option>
+                                    <option value="720p">720P</option>
                                 </select>
                             </div>
                             <div>
@@ -506,6 +518,10 @@
                                 <span class="ad-switch__text"><strong>Trend</strong><small>"Trend Olanlar" listesinde gösterilir</small></span>
                                 <span class="form-check form-switch m-0 p-0"><input class="form-check-input" asp-for="MovieIsTrending" role="switch"></span>
                             </label>
+                            <label class="ad-switch" for="MovieIsWeeklyTop10">
+                                <span class="ad-switch__text"><strong>Haftanın Top 10'u</strong><small>"Haftanın Top 10" listesinde gösterilir</small></span>
+                                <span class="form-check form-switch m-0 p-0"><input class="form-check-input" asp-for="MovieIsWeeklyTop10" role="switch"></span>
+                            </label>
                         </div>
                     </section>
 
@@ -585,3 +601,34 @@
     })();
 </script>
 
+<script>
+    (function () {
+        const trend = document.getElementById('MovieIsTrending');
+        const order = document.getElementById('MovieTrendingOrder');
+        if (!trend || !order) return;
+
+        function toggleOrder() {
+            order.disabled = !trend.checked;
+            if (!trend.checked) order.value = '';
+        }
+
+        trend.addEventListener('change', toggleOrder);
+        toggleOrder();
+    })();
+</script>
+
+<script>
+    (function () {
+        const weekly = document.getElementById('MovieIsWeeklyTop10');
+        const order = document.getElementById('MovieWeeklyTop10Order');
+        if (!weekly || !order) return;
+
+        function toggleOrder() {
+            order.disabled = !weekly.checked;
+            if (!weekly.checked) order.value = '';
+        }
+
+        weekly.addEventListener('change', toggleOrder);
+        toggleOrder();
+    })();
+</script>

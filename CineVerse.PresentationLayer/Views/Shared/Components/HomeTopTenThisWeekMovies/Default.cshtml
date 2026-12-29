@@ -1,9 +1,12 @@
-﻿<section class="content-section top10-section reveal" id="top-ten" aria-labelledby="top-ten-title">
+﻿@using CineVerse.EntityLayer.Entities
+@model List<Movie>
+
+<section class="content-section top10-section reveal" id="top-ten" aria-labelledby="top-ten-title">
     <div class="cv-container">
         <div class="section-head">
             <div>
-                <span class="top10-eyebrow"><i class="bi bi-trophy-fill"></i>Updated every Monday</span>
-                <h2 class="top10-heading" id="top-ten-title"><span>Top 10</span> This Week</h2>
+                <span class="top10-eyebrow"><i class="bi bi-trophy-fill"></i>Her pazartesi yeni liste</span>
+                <h2 class="top10-heading" id="top-ten-title">Haftanın <span>Top 10</span></h2>
             </div>
             <div class="section-head__tools">
                 <div class="row-nav">
@@ -16,176 +19,27 @@
         <div class="content-row row--top10">
             <ol class="content-row__track list-unstyled m-0" id="topTenTrack">
 
-                <!-- Top 10 item: repeatable item -->
-                <li class="top10-item" data-rank="1">
-                    <span class="top10-item__rank" aria-hidden="true">1</span>
-                    <article class="poster-card" data-movie-id="dune-part-two" data-content-type="movie">
-                        <div class="poster-card__media" data-fallback-title="Dune: Part Two">
-                            <img src="https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg" alt="Rank 1: Dune: Part Two poster" loading="lazy">
-                            <a class="poster-card__link" href="movie-detail.html?id=dune-part-two" aria-label="Number 1: Dune: Part Two"></a>
-                            <div class="poster-card__overlay">
-                                <div class="poster-card__actions">
-                                    <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="dune-part-two" aria-label="Preview Dune: Part Two"><i class="bi bi-play-fill"></i></button>
-                                    <button class="icon-btn js-watchlist" type="button" data-movie-id="dune-part-two" aria-label="Add Dune: Part Two to My List"><i class="bi bi-plus-lg"></i></button>
-                                </div>
-                                <p class="poster-card__extra"><strong>Dune: Part Two</strong><br>Movie · 2024</p>
-                            </div>
-                        </div>
-                    </article>
-                </li>
+                @foreach (var item in Model)
+                {
+                    var title = string.IsNullOrWhiteSpace(item.MovieOriginalTitle) ? item.MovieTitle : item.MovieOriginalTitle;
 
-                <li class="top10-item" data-rank="2">
-                    <span class="top10-item__rank" aria-hidden="true">2</span>
-                    <article class="poster-card" data-movie-id="the-last-of-us" data-content-type="series">
-                        <div class="poster-card__media" data-fallback-title="The Last of Us">
-                            <img src="https://image.tmdb.org/t/p/w500/uKvVjHNqB5VmOrdxqAt2F7J78ED.jpg" alt="Rank 2: The Last of Us poster" loading="lazy">
-                            <a class="poster-card__link" href="movie-detail.html?id=the-last-of-us&amp;type=series" aria-label="Number 2: The Last of Us"></a>
-                            <div class="poster-card__overlay">
-                                <div class="poster-card__actions">
-                                    <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="the-last-of-us" aria-label="Preview The Last of Us"><i class="bi bi-play-fill"></i></button>
-                                    <button class="icon-btn js-watchlist" type="button" data-movie-id="the-last-of-us" aria-label="Add The Last of Us to My List"><i class="bi bi-plus-lg"></i></button>
+                    <li class="top10-item" data-rank="@item.MovieWeeklyTop10Order">
+                        <span class="top10-item__rank" aria-hidden="true">@item.MovieWeeklyTop10Order</span>
+                        <article class="poster-card" data-movie-id="@item.MovieId" data-content-type="movie">
+                            <div class="poster-card__media" data-fallback-title="@title">
+                                <img src="@item.MoviePosterUrl" alt="Rank @item.MovieWeeklyTop10Order: @title poster" loading="lazy">
+                                <a class="poster-card__link" href="movie-detail.html?id=@item.MovieId" aria-label="Number @item.MovieWeeklyTop10Order: @title"></a>
+                                <div class="poster-card__overlay">
+                                    <div class="poster-card__actions">
+                                        <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="@item.MovieId" aria-label="Preview @title"><i class="bi bi-play-fill"></i></button>
+                                        <button class="icon-btn js-watchlist" type="button" data-movie-id="@item.MovieId" aria-label="Add @title to My List"><i class="bi bi-plus-lg"></i></button>
+                                    </div>
+                                    <p class="poster-card__extra"><strong>@title</strong><br>Movie · @item.MovieReleaseDate.Year</p>
                                 </div>
-                                <p class="poster-card__extra"><strong>The Last of Us</strong><br>Series · 2 Seasons</p>
                             </div>
-                        </div>
-                    </article>
-                </li>
-
-                <li class="top10-item" data-rank="3">
-                    <span class="top10-item__rank" aria-hidden="true">3</span>
-                    <article class="poster-card" data-movie-id="oppenheimer" data-content-type="movie">
-                        <div class="poster-card__media" data-fallback-title="Oppenheimer">
-                            <img src="https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg" alt="Rank 3: Oppenheimer poster" loading="lazy">
-                            <a class="poster-card__link" href="movie-detail.html?id=oppenheimer" aria-label="Number 3: Oppenheimer"></a>
-                            <div class="poster-card__overlay">
-                                <div class="poster-card__actions">
-                                    <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="oppenheimer" aria-label="Preview Oppenheimer"><i class="bi bi-play-fill"></i></button>
-                                    <button class="icon-btn js-watchlist" type="button" data-movie-id="oppenheimer" aria-label="Add Oppenheimer to My List"><i class="bi bi-plus-lg"></i></button>
-                                </div>
-                                <p class="poster-card__extra"><strong>Oppenheimer</strong><br>Movie · 2023</p>
-                            </div>
-                        </div>
-                    </article>
-                </li>
-
-                <li class="top10-item" data-rank="4">
-                    <span class="top10-item__rank" aria-hidden="true">4</span>
-                    <article class="poster-card" data-movie-id="shogun" data-content-type="series">
-                        <div class="poster-card__media" data-fallback-title="Shōgun">
-                            <img src="https://image.tmdb.org/t/p/w500/7O4iVfOMQmdCSxhOg1WnzG1AgYT.jpg" alt="Rank 4: Shōgun poster" loading="lazy">
-                            <a class="poster-card__link" href="movie-detail.html?id=shogun&amp;type=series" aria-label="Number 4: Shōgun"></a>
-                            <div class="poster-card__overlay">
-                                <div class="poster-card__actions">
-                                    <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="shogun" aria-label="Preview Shōgun"><i class="bi bi-play-fill"></i></button>
-                                    <button class="icon-btn js-watchlist" type="button" data-movie-id="shogun" aria-label="Add Shōgun to My List"><i class="bi bi-plus-lg"></i></button>
-                                </div>
-                                <p class="poster-card__extra"><strong>Shōgun</strong><br>Series · 2024</p>
-                            </div>
-                        </div>
-                    </article>
-                </li>
-
-                <li class="top10-item" data-rank="5">
-                    <span class="top10-item__rank" aria-hidden="true">5</span>
-                    <article class="poster-card" data-movie-id="gladiator-ii" data-content-type="movie">
-                        <div class="poster-card__media" data-fallback-title="Gladiator II">
-                            <img src="https://image.tmdb.org/t/p/w500/2cxhvwyEwRlysAmRH4iodkvo0z5.jpg" alt="Rank 5: Gladiator II poster" loading="lazy">
-                            <a class="poster-card__link" href="movie-detail.html?id=gladiator-ii" aria-label="Number 5: Gladiator II"></a>
-                            <div class="poster-card__overlay">
-                                <div class="poster-card__actions">
-                                    <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="gladiator-ii" aria-label="Preview Gladiator II"><i class="bi bi-play-fill"></i></button>
-                                    <button class="icon-btn js-watchlist" type="button" data-movie-id="gladiator-ii" aria-label="Add Gladiator II to My List"><i class="bi bi-plus-lg"></i></button>
-                                </div>
-                                <p class="poster-card__extra"><strong>Gladiator II</strong><br>Movie · 2024</p>
-                            </div>
-                        </div>
-                    </article>
-                </li>
-
-                <li class="top10-item" data-rank="6">
-                    <span class="top10-item__rank" aria-hidden="true">6</span>
-                    <article class="poster-card" data-movie-id="stranger-things" data-content-type="series">
-                        <div class="poster-card__media" data-fallback-title="Stranger Things">
-                            <img src="https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfGn8AIqMGskD.jpg" alt="Rank 6: Stranger Things poster" loading="lazy">
-                            <a class="poster-card__link" href="movie-detail.html?id=stranger-things&amp;type=series" aria-label="Number 6: Stranger Things"></a>
-                            <div class="poster-card__overlay">
-                                <div class="poster-card__actions">
-                                    <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="stranger-things" aria-label="Preview Stranger Things"><i class="bi bi-play-fill"></i></button>
-                                    <button class="icon-btn js-watchlist" type="button" data-movie-id="stranger-things" aria-label="Add Stranger Things to My List"><i class="bi bi-plus-lg"></i></button>
-                                </div>
-                                <p class="poster-card__extra"><strong>Stranger Things</strong><br>Series · 5 Seasons</p>
-                            </div>
-                        </div>
-                    </article>
-                </li>
-
-                <li class="top10-item" data-rank="7">
-                    <span class="top10-item__rank" aria-hidden="true">7</span>
-                    <article class="poster-card" data-movie-id="the-batman" data-content-type="movie">
-                        <div class="poster-card__media" data-fallback-title="The Batman">
-                            <img src="https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg" alt="Rank 7: The Batman poster" loading="lazy">
-                            <a class="poster-card__link" href="movie-detail.html?id=the-batman" aria-label="Number 7: The Batman"></a>
-                            <div class="poster-card__overlay">
-                                <div class="poster-card__actions">
-                                    <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="the-batman" aria-label="Preview The Batman"><i class="bi bi-play-fill"></i></button>
-                                    <button class="icon-btn js-watchlist" type="button" data-movie-id="the-batman" aria-label="Add The Batman to My List"><i class="bi bi-plus-lg"></i></button>
-                                </div>
-                                <p class="poster-card__extra"><strong>The Batman</strong><br>Movie · 2022</p>
-                            </div>
-                        </div>
-                    </article>
-                </li>
-
-                <li class="top10-item" data-rank="8">
-                    <span class="top10-item__rank" aria-hidden="true">8</span>
-                    <article class="poster-card" data-movie-id="arcane" data-content-type="series">
-                        <div class="poster-card__media" data-fallback-title="Arcane">
-                            <img src="https://image.tmdb.org/t/p/w500/fqldf2t8ztc9aiwn3k6mlX3tvRT.jpg" alt="Rank 8: Arcane poster" loading="lazy">
-                            <a class="poster-card__link" href="movie-detail.html?id=arcane&amp;type=series" aria-label="Number 8: Arcane"></a>
-                            <div class="poster-card__overlay">
-                                <div class="poster-card__actions">
-                                    <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="arcane" aria-label="Preview Arcane"><i class="bi bi-play-fill"></i></button>
-                                    <button class="icon-btn js-watchlist" type="button" data-movie-id="arcane" aria-label="Add Arcane to My List"><i class="bi bi-plus-lg"></i></button>
-                                </div>
-                                <p class="poster-card__extra"><strong>Arcane</strong><br>Series · 2 Seasons</p>
-                            </div>
-                        </div>
-                    </article>
-                </li>
-
-                <li class="top10-item" data-rank="9">
-                    <span class="top10-item__rank" aria-hidden="true">9</span>
-                    <article class="poster-card" data-movie-id="breaking-bad" data-content-type="series">
-                        <div class="poster-card__media" data-fallback-title="Breaking Bad">
-                            <img src="https://image.tmdb.org/t/p/w500/ggFHVNu6YYI5L9pCfOacjizRGt.jpg" alt="Rank 9: Breaking Bad poster" loading="lazy">
-                            <a class="poster-card__link" href="movie-detail.html?id=breaking-bad&amp;type=series" aria-label="Number 9: Breaking Bad"></a>
-                            <div class="poster-card__overlay">
-                                <div class="poster-card__actions">
-                                    <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="breaking-bad" aria-label="Preview Breaking Bad"><i class="bi bi-play-fill"></i></button>
-                                    <button class="icon-btn js-watchlist" type="button" data-movie-id="breaking-bad" aria-label="Add Breaking Bad to My List"><i class="bi bi-plus-lg"></i></button>
-                                </div>
-                                <p class="poster-card__extra"><strong>Breaking Bad</strong><br>Series · 5 Seasons</p>
-                            </div>
-                        </div>
-                    </article>
-                </li>
-
-                <li class="top10-item" data-rank="10">
-                    <span class="top10-item__rank" aria-hidden="true">10</span>
-                    <article class="poster-card" data-movie-id="deadpool-wolverine" data-content-type="movie">
-                        <div class="poster-card__media" data-fallback-title="Deadpool &amp; Wolverine">
-                            <img src="https://image.tmdb.org/t/p/w500/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg" alt="Rank 10: Deadpool &amp; Wolverine poster" loading="lazy">
-                            <a class="poster-card__link" href="movie-detail.html?id=deadpool-wolverine" aria-label="Number 10: Deadpool &amp; Wolverine"></a>
-                            <div class="poster-card__overlay">
-                                <div class="poster-card__actions">
-                                    <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="deadpool-wolverine" aria-label="Preview Deadpool &amp; Wolverine"><i class="bi bi-play-fill"></i></button>
-                                    <button class="icon-btn js-watchlist" type="button" data-movie-id="deadpool-wolverine" aria-label="Add Deadpool &amp; Wolverine to My List"><i class="bi bi-plus-lg"></i></button>
-                                </div>
-                                <p class="poster-card__extra"><strong>Deadpool &amp; Wolverine</strong><br>Movie · 2024</p>
-                            </div>
-                        </div>
-                    </article>
-                </li>
+                        </article>
+                    </li>
+                }
 
             </ol>
         </div>

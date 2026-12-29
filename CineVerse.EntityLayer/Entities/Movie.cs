@@ -24,6 +24,10 @@
         public int MovieViewCount { get; set; }
         public bool MovieIsFeatured { get; set; }
         public bool MovieIsTrending { get; set; }
+        public int? MovieTrendingOrder { get; set; }
+        public bool MovieIsWeeklyTop10 { get; set; }
+        public int? MovieWeeklyTop10Order { get; set; }
+        public bool MovieIsEditorsPick { get; set; }
         public bool MovieStatus { get; set; }
         public DateTime MovieCreatedDate { get; set; } = DateTime.Now;
 

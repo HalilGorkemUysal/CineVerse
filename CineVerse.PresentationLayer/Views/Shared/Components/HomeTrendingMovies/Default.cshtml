@@ -1,183 +1,73 @@
-﻿<section class="content-section reveal" id="trending" aria-labelledby="trending-title">
-    <div class="cv-container">
-        <div class="section-head">
-            <div>
-                <h2 class="section-title" id="trending-title"><span class="section-title__icon"><i class="bi bi-graph-up-arrow"></i></span>Trending Now</h2>
+﻿@using System.Globalization
+@model List<CineVerse.EntityLayer.Entities.Movie>
+@{
+    var movies = Model ?? new List<CineVerse.EntityLayer.Entities.Movie>();
+
+    string FormatDuration(int minutes) => minutes >= 60 ? $"{minutes / 60}h {minutes % 60}m" : $"{minutes}m";
+}
+
+@if (movies.Any())
+{
+    <section class="content-section reveal" id="trending" aria-labelledby="trending-title">
+        <div class="cv-container">
+            <div class="section-head">
+                <div>
+                    <h2 class="section-title" id="trending-title"><span class="section-title__icon"><i class="bi bi-graph-up-arrow"></i></span>Şu An Trendler</h2>
+                </div>
+                <div class="section-head__tools">
+                    <a class="link-arrow" href="movies.html?sort=trending">Hepsini Göster<i class="bi bi-arrow-right"></i></a>
+                    <div class="row-nav">
+                        <button class="row-nav__btn" type="button" data-row-prev="trendingTrack" aria-label="Scroll Trending left"><i class="bi bi-chevron-left"></i></button>
+                        <button class="row-nav__btn" type="button" data-row-next="trendingTrack" aria-label="Scroll Trending right"><i class="bi bi-chevron-right"></i></button>
+                    </div>
+                </div>
             </div>
-            <div class="section-head__tools">
-                <a class="link-arrow" href="movies.html?sort=trending">View All<i class="bi bi-arrow-right"></i></a>
-                <div class="row-nav">
-                    <button class="row-nav__btn" type="button" data-row-prev="trendingTrack" aria-label="Scroll Trending left"><i class="bi bi-chevron-left"></i></button>
-                    <button class="row-nav__btn" type="button" data-row-next="trendingTrack" aria-label="Scroll Trending right"><i class="bi bi-chevron-right"></i></button>
+
+            <div class="content-row">
+                <div class="content-row__track" id="trendingTrack">
+
+                    @foreach (var movie in movies)
+                    {
+                        var hasOriginal = !string.IsNullOrWhiteSpace(movie.MovieOriginalTitle) && movie.MovieOriginalTitle != movie.MovieTitle;
+                        var title = hasOriginal ? movie.MovieOriginalTitle : movie.MovieTitle;
+
+                        <article class="poster-card" data-movie-id="@movie.MovieId" data-content-type="movie">
+                            <div class="poster-card__media" data-fallback-title="@title">
+                                <img src="@movie.MoviePosterUrl" alt="@title poster" loading="lazy">
+                                <a class="poster-card__link" href="movie-detail.html?id=@movie.MovieId" aria-label="View @title details"></a>
+                                @if (!string.IsNullOrWhiteSpace(movie.MovieQuality))
+                                {
+                                    <div class="poster-card__badges"><span class="cv-badge cv-badge--quality">@movie.MovieQuality</span></div>
+                                }
+                                <button class="poster-card__fav js-favorite" type="button" data-movie-id="@movie.MovieId" aria-label="Add @title to favorites"><i class="bi bi-heart"></i></button>
+                                <div class="poster-card__overlay">
+                                    <div class="poster-card__actions">
+                                        <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="@movie.MovieId" aria-label="Preview @title"><i class="bi bi-play-fill"></i></button>
+                                        <button class="icon-btn js-watchlist" type="button" data-movie-id="@movie.MovieId" aria-label="Add @title to My List"><i class="bi bi-plus-lg"></i></button>
+                                    </div>
+                                    <p class="poster-card__extra"><strong>@FormatDuration(movie.MovieDuration)@(string.IsNullOrWhiteSpace(movie.MovieAgeRating) ? "" : " · " + movie.MovieAgeRating)</strong><br>@movie.Genre?.GenreTitle</p>
+                                </div>
+                            </div>
+                            <div class="poster-card__body">
+                                <h3 class="poster-card__title"><a href="movie-detail.html?id=@movie.MovieId">@title</a></h3>
+                                @if (hasOriginal)
+                                {
+                                    <small class="d-block text-truncate" style="opacity:.7" title="@movie.MovieTitle">@movie.MovieTitle</small>
+                                }
+                                <div class="poster-card__meta">
+                                    <span>@movie.MovieReleaseDate.Year</span>
+                                    <span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>@movie.MovieImdbRating.ToString("0.0", CultureInfo.InvariantCulture)</span>
+                                    @if (movie.Genre != null)
+                                    {
+                                        <span class="meta-dot">@movie.Genre.GenreTitle</span>
+                                    }
+                                </div>
+                            </div>
+                        </article>
+                    }
+
                 </div>
             </div>
         </div>
-
-        <div class="content-row">
-            <div class="content-row__track" id="trendingTrack">
-
-                <!-- Poster card: repeatable item -->
-                <article class="poster-card" data-movie-id="oppenheimer" data-content-type="movie">
-                    <div class="poster-card__media" data-fallback-title="Oppenheimer">
-                        <img src="https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg" alt="Oppenheimer poster" loading="lazy">
-                        <a class="poster-card__link" href="movie-detail.html?id=oppenheimer" aria-label="View Oppenheimer details"></a>
-                        <div class="poster-card__badges"><span class="cv-badge cv-badge--quality">4K</span></div>
-                        <button class="poster-card__fav js-favorite" type="button" data-movie-id="oppenheimer" aria-label="Add Oppenheimer to favorites"><i class="bi bi-heart"></i></button>
-                        <div class="poster-card__overlay">
-                            <div class="poster-card__actions">
-                                <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="oppenheimer" aria-label="Preview Oppenheimer"><i class="bi bi-play-fill"></i></button>
-                                <button class="icon-btn js-watchlist" type="button" data-movie-id="oppenheimer" aria-label="Add Oppenheimer to My List"><i class="bi bi-plus-lg"></i></button>
-                            </div>
-                            <p class="poster-card__extra"><strong>3h 0m · R</strong><br>Biography · Drama · History</p>
-                        </div>
-                    </div>
-                    <div class="poster-card__body">
-                        <h3 class="poster-card__title"><a href="movie-detail.html?id=oppenheimer">Oppenheimer</a></h3>
-                        <div class="poster-card__meta"><span>2023</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>8.3</span><span class="meta-dot">Drama</span></div>
-                    </div>
-                </article>
-
-                <article class="poster-card" data-movie-id="dune-part-two" data-content-type="movie">
-                    <div class="poster-card__media" data-fallback-title="Dune: Part Two">
-                        <img src="https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg" alt="Dune: Part Two poster" loading="lazy">
-                        <a class="poster-card__link" href="movie-detail.html?id=dune-part-two" aria-label="View Dune: Part Two details"></a>
-                        <div class="poster-card__badges"><span class="cv-badge cv-badge--quality">4K</span></div>
-                        <button class="poster-card__fav js-favorite" type="button" data-movie-id="dune-part-two" aria-label="Add Dune: Part Two to favorites"><i class="bi bi-heart"></i></button>
-                        <div class="poster-card__overlay">
-                            <div class="poster-card__actions">
-                                <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="dune-part-two" aria-label="Preview Dune: Part Two"><i class="bi bi-play-fill"></i></button>
-                                <button class="icon-btn js-watchlist" type="button" data-movie-id="dune-part-two" aria-label="Add Dune: Part Two to My List"><i class="bi bi-plus-lg"></i></button>
-                            </div>
-                            <p class="poster-card__extra"><strong>2h 46m · PG-13</strong><br>Sci-Fi · Adventure</p>
-                        </div>
-                    </div>
-                    <div class="poster-card__body">
-                        <h3 class="poster-card__title"><a href="movie-detail.html?id=dune-part-two">Dune: Part Two</a></h3>
-                        <div class="poster-card__meta"><span>2024</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>8.5</span><span class="meta-dot">Sci-Fi</span></div>
-                    </div>
-                </article>
-
-                <article class="poster-card" data-movie-id="the-batman" data-content-type="movie">
-                    <div class="poster-card__media" data-fallback-title="The Batman">
-                        <img src="https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg" alt="The Batman poster" loading="lazy">
-                        <a class="poster-card__link" href="movie-detail.html?id=the-batman" aria-label="View The Batman details"></a>
-                        <div class="poster-card__badges"><span class="cv-badge cv-badge--quality">4K</span></div>
-                        <button class="poster-card__fav js-favorite" type="button" data-movie-id="the-batman" aria-label="Add The Batman to favorites"><i class="bi bi-heart"></i></button>
-                        <div class="poster-card__overlay">
-                            <div class="poster-card__actions">
-                                <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="the-batman" aria-label="Preview The Batman"><i class="bi bi-play-fill"></i></button>
-                                <button class="icon-btn js-watchlist" type="button" data-movie-id="the-batman" aria-label="Add The Batman to My List"><i class="bi bi-plus-lg"></i></button>
-                            </div>
-                            <p class="poster-card__extra"><strong>2h 56m · PG-13</strong><br>Crime · Mystery · Thriller</p>
-                        </div>
-                    </div>
-                    <div class="poster-card__body">
-                        <h3 class="poster-card__title"><a href="movie-detail.html?id=the-batman">The Batman</a></h3>
-                        <div class="poster-card__meta"><span>2022</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>7.8</span><span class="meta-dot">Crime</span></div>
-                    </div>
-                </article>
-
-                <article class="poster-card" data-movie-id="interstellar" data-content-type="movie">
-                    <div class="poster-card__media" data-fallback-title="Interstellar">
-                        <img src="https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg" alt="Interstellar poster" loading="lazy">
-                        <a class="poster-card__link" href="movie-detail.html?id=interstellar" aria-label="View Interstellar details"></a>
-                        <div class="poster-card__badges"><span class="cv-badge cv-badge--quality">4K</span></div>
-                        <button class="poster-card__fav js-favorite" type="button" data-movie-id="interstellar" aria-label="Add Interstellar to favorites"><i class="bi bi-heart"></i></button>
-                        <div class="poster-card__overlay">
-                            <div class="poster-card__actions">
-                                <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="interstellar" aria-label="Preview Interstellar"><i class="bi bi-play-fill"></i></button>
-                                <button class="icon-btn js-watchlist" type="button" data-movie-id="interstellar" aria-label="Add Interstellar to My List"><i class="bi bi-plus-lg"></i></button>
-                            </div>
-                            <p class="poster-card__extra"><strong>2h 49m · PG-13</strong><br>Sci-Fi · Adventure · Drama</p>
-                        </div>
-                    </div>
-                    <div class="poster-card__body">
-                        <h3 class="poster-card__title"><a href="movie-detail.html?id=interstellar">Interstellar</a></h3>
-                        <div class="poster-card__meta"><span>2014</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>8.7</span><span class="meta-dot">Sci-Fi</span></div>
-                    </div>
-                </article>
-
-                <article class="poster-card" data-movie-id="joker" data-content-type="movie">
-                    <div class="poster-card__media" data-fallback-title="Joker">
-                        <img src="https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg" alt="Joker poster" loading="lazy">
-                        <a class="poster-card__link" href="movie-detail.html?id=joker" aria-label="View Joker details"></a>
-                        <div class="poster-card__badges"><span class="cv-badge cv-badge--quality">HD</span></div>
-                        <button class="poster-card__fav js-favorite" type="button" data-movie-id="joker" aria-label="Add Joker to favorites"><i class="bi bi-heart"></i></button>
-                        <div class="poster-card__overlay">
-                            <div class="poster-card__actions">
-                                <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="joker" aria-label="Preview Joker"><i class="bi bi-play-fill"></i></button>
-                                <button class="icon-btn js-watchlist" type="button" data-movie-id="joker" aria-label="Add Joker to My List"><i class="bi bi-plus-lg"></i></button>
-                            </div>
-                            <p class="poster-card__extra"><strong>2h 2m · R</strong><br>Crime · Drama · Thriller</p>
-                        </div>
-                    </div>
-                    <div class="poster-card__body">
-                        <h3 class="poster-card__title"><a href="movie-detail.html?id=joker">Joker</a></h3>
-                        <div class="poster-card__meta"><span>2019</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>8.4</span><span class="meta-dot">Thriller</span></div>
-                    </div>
-                </article>
-
-                <article class="poster-card" data-movie-id="inception" data-content-type="movie">
-                    <div class="poster-card__media" data-fallback-title="Inception">
-                        <img src="https://image.tmdb.org/t/p/w500/ljsZTbVsrQSqZgWeep2B1QiDKuh.jpg" alt="Inception poster" loading="lazy">
-                        <a class="poster-card__link" href="movie-detail.html?id=inception" aria-label="View Inception details"></a>
-                        <div class="poster-card__badges"><span class="cv-badge cv-badge--quality">4K</span></div>
-                        <button class="poster-card__fav js-favorite" type="button" data-movie-id="inception" aria-label="Add Inception to favorites"><i class="bi bi-heart"></i></button>
-                        <div class="poster-card__overlay">
-                            <div class="poster-card__actions">
-                                <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="inception" aria-label="Preview Inception"><i class="bi bi-play-fill"></i></button>
-                                <button class="icon-btn js-watchlist" type="button" data-movie-id="inception" aria-label="Add Inception to My List"><i class="bi bi-plus-lg"></i></button>
-                            </div>
-                            <p class="poster-card__extra"><strong>2h 28m · PG-13</strong><br>Sci-Fi · Action · Thriller</p>
-                        </div>
-                    </div>
-                    <div class="poster-card__body">
-                        <h3 class="poster-card__title"><a href="movie-detail.html?id=inception">Inception</a></h3>
-                        <div class="poster-card__meta"><span>2010</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>8.8</span><span class="meta-dot">Sci-Fi</span></div>
-                    </div>
-                </article>
-
-                <article class="poster-card" data-movie-id="gladiator-ii" data-content-type="movie">
-                    <div class="poster-card__media" data-fallback-title="Gladiator II">
-                        <img src="https://image.tmdb.org/t/p/w500/2cxhvwyEwRlysAmRH4iodkvo0z5.jpg" alt="Gladiator II poster" loading="lazy">
-                        <a class="poster-card__link" href="movie-detail.html?id=gladiator-ii" aria-label="View Gladiator II details"></a>
-                        <div class="poster-card__badges"><span class="cv-badge cv-badge--quality">4K</span></div>
-                        <button class="poster-card__fav js-favorite" type="button" data-movie-id="gladiator-ii" aria-label="Add Gladiator II to favorites"><i class="bi bi-heart"></i></button>
-                        <div class="poster-card__overlay">
-                            <div class="poster-card__actions">
-                                <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="gladiator-ii" aria-label="Preview Gladiator II"><i class="bi bi-play-fill"></i></button>
-                                <button class="icon-btn js-watchlist" type="button" data-movie-id="gladiator-ii" aria-label="Add Gladiator II to My List"><i class="bi bi-plus-lg"></i></button>
-                            </div>
-                            <p class="poster-card__extra"><strong>2h 28m · R</strong><br>Action · Adventure · Drama</p>
-                        </div>
-                    </div>
-                    <div class="poster-card__body">
-                        <h3 class="poster-card__title"><a href="movie-detail.html?id=gladiator-ii">Gladiator II</a></h3>
-                        <div class="poster-card__meta"><span>2024</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>6.6</span><span class="meta-dot">Action</span></div>
-                    </div>
-                </article>
-
-                <article class="poster-card" data-movie-id="the-dark-knight" data-content-type="movie">
-                    <div class="poster-card__media" data-fallback-title="The Dark Knight">
-                        <img src="https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg" alt="The Dark Knight poster" loading="lazy">
-                        <a class="poster-card__link" href="movie-detail.html?id=the-dark-knight" aria-label="View The Dark Knight details"></a>
-                        <div class="poster-card__badges"><span class="cv-badge cv-badge--quality">4K</span></div>
-                        <button class="poster-card__fav js-favorite" type="button" data-movie-id="the-dark-knight" aria-label="Add The Dark Knight to favorites"><i class="bi bi-heart"></i></button>
-                        <div class="poster-card__overlay">
-                            <div class="poster-card__actions">
-                                <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="the-dark-knight" aria-label="Preview The Dark Knight"><i class="bi bi-play-fill"></i></button>
-                                <button class="icon-btn js-watchlist" type="button" data-movie-id="the-dark-knight" aria-label="Add The Dark Knight to My List"><i class="bi bi-plus-lg"></i></button>
-                            </div>
-                            <p class="poster-card__extra"><strong>2h 32m · PG-13</strong><br>Action · Crime · Drama</p>
-                        </div>
-                    </div>
-                    <div class="poster-card__body">
-                        <h3 class="poster-card__title"><a href="movie-detail.html?id=the-dark-knight">The Dark Knight</a></h3>
-                        <div class="poster-card__meta"><span>2008</span><span class="imdb meta-dot"><i class="bi bi-star-fill rating-star"></i>9.0</span><span class="meta-dot">Action</span></div>
-                    </div>
-                </article>
-
-            </div>
-        </div>
-    </div>
-</section>
+    </section>
+}

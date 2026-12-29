@@ -2,6 +2,7 @@
 using CineVerse.BusinessLayer.Helpers;
 using CineVerse.DataAccessLayer.Abstract;
 using CineVerse.EntityLayer.Entities;
+using FluentValidation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,9 +15,11 @@ namespace CineVerse.BusinessLayer.Concrete
     public class MovieManager : IMovieService
     {
         private readonly IMovieDal _movieDal;
-        public MovieManager(IMovieDal movieDal)
+        private readonly IValidator<Movie> _validator;
+        public MovieManager(IMovieDal movieDal, IValidator<Movie> validator)
         {
             _movieDal = movieDal;
+            _validator = validator;
         }
         public void TDelete(Movie entity)
         {
@@ -50,19 +53,46 @@ namespace CineVerse.BusinessLayer.Concrete
 
         public void TInsert(Movie entity)
         {
-            entity.MovieSlug = SlugHelper.GenerateSlug(entity.MovieTitle);
+            _validator.ValidateAndThrow(entity);
 
+            entity.MovieSlug = SlugHelper.GenerateSlug(entity.MovieTitle);
             _movieDal.Insert(entity);
         }
 
         public void TUpdate(Movie entity)
         {
+            _validator.ValidateAndThrow(entity);
             _movieDal.Update(entity);
         }
 
         public List<Movie> TGetFeatuerMoviesWithGenres()
         {
             return _movieDal.GetFeatuerMoviesWithGenres();
+        }
+
+        public List<Movie> TGetTrendingMoviesWithGenres()
+        {
+            return _movieDal.GetTrendingMoviesWithGenres();
+        }
+
+        public List<Movie> TGetWeeklyTopTenMoviesWithGenres()
+        {
+            return _movieDal.GetWeeklyTopTenMoviesWithGenres();
+        }
+
+        public List<Movie> TGetAllTimeBestMoviesWithGenresByImdb()
+        {
+            return _movieDal.GetAllTimeBestMoviesWithGenresByImdb();
+        }
+
+        public Movie TGetEditorsPickMovie()
+        {
+            return _movieDal.GetEditorsPickMovie();
+        }
+
+        public List<Movie> TGetRecentlyAddedMoviesWithGenres()
+        {
+            return _movieDal.GetRecentlyAddedMoviesWithGenres();
         }
     }
 }

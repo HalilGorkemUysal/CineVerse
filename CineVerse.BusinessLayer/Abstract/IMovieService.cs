@@ -12,5 +12,13 @@ namespace CineVerse.BusinessLayer.Abstract
         List<Movie> TGetAllMoviesWithGenres();
         List<Movie> TGetMovieWithGenresandAwardsAndActorsAndDirectorsById(int id);
         List<Movie> TGetFeatuerMoviesWithGenres();
+
+        List<Movie> TGetTrendingMoviesWithGenres();
+
+        List<Movie> TGetWeeklyTopTenMoviesWithGenres();
+
+        List<Movie> TGetAllTimeBestMoviesWithGenresByImdb();
+        Movie TGetEditorsPickMovie();
+        List<Movie> TGetRecentlyAddedMoviesWithGenres();
     }
 }

@@ -200,10 +200,16 @@ namespace CineVerse.DataAccessLayer.Migrations
                     b.Property<decimal>("MovieImdbRating")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<bool>("MovieIsEditorsPick")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("MovieIsFeatured")
                         .HasColumnType("bit");
 
                     b.Property<bool>("MovieIsTrending")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("MovieIsWeeklyTop10")
                         .HasColumnType("bit");
 
                     b.Property<string>("MovieLanguage")
@@ -244,11 +250,17 @@ namespace CineVerse.DataAccessLayer.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("MovieTrendingOrder")
+                        .HasColumnType("int");
+
                     b.Property<string>("MovieVideoUrl")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("MovieViewCount")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MovieWeeklyTop10Order")
                         .HasColumnType("int");
 
                     b.HasKey("MovieId");

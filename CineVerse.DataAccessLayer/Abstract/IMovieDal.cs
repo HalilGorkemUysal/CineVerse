@@ -9,5 +9,15 @@ namespace CineVerse.DataAccessLayer.Abstract
         List<Movie> GetMovieWithGenresandAwardsAndActorsAndDirectorsById(int id);
 
         List<Movie> GetFeatuerMoviesWithGenres();
+
+        List<Movie> GetTrendingMoviesWithGenres();
+
+        List<Movie> GetWeeklyTopTenMoviesWithGenres();
+
+        List<Movie> GetAllTimeBestMoviesWithGenresByImdb();
+
+        Movie GetEditorsPickMovie();
+
+        List<Movie> GetRecentlyAddedMoviesWithGenres();
     }
 }
