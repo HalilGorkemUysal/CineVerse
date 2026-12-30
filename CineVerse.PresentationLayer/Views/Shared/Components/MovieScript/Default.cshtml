@@ -170,7 +170,7 @@
         return new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     }
 
-    function getDetailUrl(id) { return `movie-detail.html?id=${encodeURIComponent(id)}`; }
+    function getDetailUrl(id) { return `/Movie/MovieDetail/${id}`; }
     function getTrailerSearchUrl(movie) { return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${movie.title} ${movie.releaseYear} official trailer`)}`; }
 
     /* =========================================================
@@ -746,6 +746,7 @@
         initCatalogSearch();
         initGenreNavigation();
         initCollections();
+        if (window.location.hash === '#catalog') $('#catalog').scrollIntoView();
         renderCatalog();
     }
 
@@ -900,7 +901,7 @@
         $('#previewGenres').textContent = movie.genres.join(', ');
         $('#previewOrigin').textContent = `${movie.country} · ${movie.language}`;
         $('#previewReleased').textContent = formatDate(movie.releaseDate);
-        $('#previewWatch').href = `${getDetailUrl(movie.id)}&play=true`;
+        $('#previewWatch').href = `${getDetailUrl(movie.id)}?play=true`;
         $('#previewDetails').href = getDetailUrl(movie.id);
         $('#previewList').dataset.movieId = movie.id;
         $('#previewFav').dataset.movieId = movie.id;

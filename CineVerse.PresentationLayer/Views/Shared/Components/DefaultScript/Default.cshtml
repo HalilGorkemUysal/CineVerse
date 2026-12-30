@@ -62,9 +62,7 @@
     }
 
     function getDetailUrl(id) {
-        const item = CATALOG[id];
-        const typeParam = item && item.type === 'series' ? '&type=series' : '';
-        return `movie-detail.html?id=${encodeURIComponent(id)}${typeParam}`;
+        return `/Movie/MovieDetail/${id}`;
     }
 
     function getDurationLabel(item) {
@@ -471,7 +469,7 @@
             <span class="meta-dot">${getDurationLabel(m)}</span>
             <span class="age-rating">${escapeHtml(m.age)}</span>
             <span class="cv-badge cv-badge--outline">4K UHD</span>`;
-        $('#previewWatch').href = getDetailUrl(id) + '&play=true';
+        $('#previewWatch').href = getDetailUrl(id) + '?play=true';
         $('#previewDetailLink').href = getDetailUrl(id);
         $('#previewList').dataset.movieId = id;
         $('#previewFav').dataset.movieId = id;

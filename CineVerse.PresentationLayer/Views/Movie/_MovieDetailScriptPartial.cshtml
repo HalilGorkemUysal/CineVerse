@@ -1,4 +1,29 @@
-﻿<script>
+﻿<style>
+    /* Kapaktaki fragman: üstüne gelince arkada sessiz oynar */
+    .detail-hero__media {
+        container-type: size;
+        overflow: hidden;
+    }
+
+    .hero-trailer {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100cqw, 177.78cqh);
+        aspect-ratio: 16 / 9;
+        transform: translate(-50%, -50%);
+        border: 0;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .5s;
+    }
+
+        .hero-trailer.is-visible {
+            opacity: 1;
+        }
+</style>
+
+<script>
     document.addEventListener('DOMContentLoaded', () => {
         const byId = (id) => document.getElementById(id);
 
@@ -110,5 +135,48 @@
 
         /* 6. Kartlardaki "İzle" butonundan gelindiyse film açılsın */
         if (new URLSearchParams(window.location.search).get('play') === 'true') bootstrap.Modal.getOrCreateInstance(byId('watchModal')).show();
+
+        /* 7. Kapak: üstüne gelince fragmanı arkada sessiz oynat */
+        const hero = byId('detail-hero');
+        const heroVideo = document.querySelector('#trailerModal .trailer-frame').dataset.video;
+        let previewTimer = null;
+        let preview = null;
+
+        function startPreview() {
+            if (preview || previewTimer) return;
+            // Fare kapaktan sadece geçip gidiyorsa video yüklenmez
+            previewTimer = setTimeout(() => {
+                previewTimer = null;
+                const url = new URL(heroVideo);
+                const options = url.hostname.includes('youtube')
+                    ? { autoplay: '1', mute: '1', controls: '0', loop: '1', playlist: url.pathname.split('/').pop() }
+                    : { autoplay: 'true', muted: 'true', loop: 'true', preload: 'true' };
+                Object.keys(options).forEach((key) => url.searchParams.set(key, options[key]));
+
+                const frame = document.createElement('iframe');
+                preview = frame;
+                frame.className = 'hero-trailer';
+                frame.allow = 'autoplay; encrypted-media';
+                frame.tabIndex = -1;
+                frame.setAttribute('aria-hidden', 'true');
+                frame.addEventListener('load', () => setTimeout(() => frame.classList.add('is-visible'), 600));
+                frame.src = url.href;
+                hero.querySelector('.detail-hero__media').appendChild(frame);
+            }, 350);
+        }
+
+        function stopPreview() {
+            clearTimeout(previewTimer);
+            previewTimer = null;
+            if (preview) preview.remove();
+            preview = null;
+        }
+
+        // Dokunmatik ekranda ve hareketi azaltan ayarda oynamaz
+        if (heroVideo && window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+            hero.addEventListener('mouseenter', startPreview);
+            hero.addEventListener('mouseleave', stopPreview);
+            document.addEventListener('show.bs.modal', stopPreview);
+        }
     });
 </script>
