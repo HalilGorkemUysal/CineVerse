@@ -68,7 +68,7 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
         {
             var value = _movieService.TGetById(id);
             _movieService.TDelete(value);
-            return RedirectToAction("MovieList");
+            return RedirectToAction("MovieListWithGenres");
         }
 
         [HttpGet]

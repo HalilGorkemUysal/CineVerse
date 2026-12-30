@@ -1,0 +1,49 @@
+﻿<!-- MoviePreviewModalPartial START -->
+<div class="modal fade cv-modal" id="moviePreviewModal" tabindex="-1" aria-labelledby="previewTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <button class="preview-close" type="button" data-bs-dismiss="modal" aria-label="Close preview"><i class="bi bi-x-lg"></i></button>
+            <div class="preview-stage" id="previewStage">
+                <img class="preview-stage__bg" id="previewBackdrop" src="" alt="">
+                <img class="preview-stage__poster" id="previewPoster" src="" alt="">
+                <button class="preview-play-overlay" type="button" id="previewPlay" aria-label="Play trailer"><i class="bi bi-play-fill"></i></button>
+                <div class="preview-trailer" id="previewTrailer" hidden></div>
+                <div class="preview-fallback" id="previewFallback" hidden>
+                    <div>
+                        <i class="bi bi-film"></i>
+                        <h3>Trailer not available to embed</h3>
+                        <p>This trailer can't be played inside CineVerse yet. You can watch it on YouTube instead.</p>
+                        <a class="btn-cv btn-cv--primary btn-cv--sm" id="previewFallbackLink" href="#" target="_blank" rel="noopener"><i class="bi bi-youtube"></i>Watch Trailer on YouTube</a>
+                    </div>
+                </div>
+                <div class="preview-hero__content">
+                    <div class="d-flex gap-2 mb-1">
+                        <span class="cv-badge cv-badge--accent" id="previewBadge">Movie</span>
+                        <span class="cv-badge cv-badge--outline" id="previewQuality">4K UHD</span>
+                    </div>
+                    <h2 class="preview-hero__title" id="previewTitle">Title</h2>
+                    <div class="meta-list preview-hero__meta" id="previewMeta"></div>
+                </div>
+            </div>
+            <div class="preview-body pt-3">
+                <div class="preview-actions">
+                    <a class="btn-cv btn-cv--primary" id="previewWatch" href="#"><i class="bi bi-play-fill"></i>Watch Now</a>
+                    <a class="btn-cv btn-cv--glass" id="previewDetails" href="#"><i class="bi bi-info-circle"></i>View Full Details</a>
+                    <button class="btn-cv btn-cv--outline btn-list-toggle js-watchlist" type="button" id="previewList" data-movie-id="">
+                        <i class="bi bi-plus-lg"></i><span class="label-off">Add to My List</span><span class="label-on">In My List</span>
+                    </button>
+                    <button class="fav-circle js-favorite" type="button" id="previewFav" data-movie-id="" aria-label="Add to favorites"><i class="bi bi-heart"></i></button>
+                </div>
+                <p class="preview-desc" id="previewDesc"></p>
+                <dl class="preview-facts">
+                    <div><dt>Director</dt><dd id="previewDirector"></dd></div>
+                    <div><dt>Genres</dt><dd id="previewGenres"></dd></div>
+                    <div><dt>Country · Language</dt><dd id="previewOrigin"></dd></div>
+                    <div><dt>Released</dt><dd id="previewReleased"></dd></div>
+                </dl>
+                <a class="preview-trailer-link" id="previewExternalTrailer" href="#" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i>Trailer won't play? Open it on YouTube</a>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- MoviePreviewModalPartial END -->

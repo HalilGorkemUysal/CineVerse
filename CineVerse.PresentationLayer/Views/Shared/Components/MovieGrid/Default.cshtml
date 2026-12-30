@@ -1,0 +1,22 @@
+﻿<!-- MovieGridViewComponent START -->
+<div class="movie-results" id="movieResults" data-view="grid" aria-live="polite" aria-busy="false"></div>
+
+<div class="empty-state" id="emptyState" hidden>
+    <div class="empty-state__visual" aria-hidden="true">
+        <i class="bi bi-camera-reels"></i>
+        <i class="bi bi-search"></i>
+    </div>
+    <h3>No Movies Found</h3>
+    <p>We couldn't find any titles matching this combination. Try removing a filter, widening the year range or lowering the minimum rating.</p>
+    <div class="empty-state__actions">
+        <button class="btn-cv btn-cv--primary btn-cv--sm" type="button" data-action="clear-filters"><i class="bi bi-arrow-counterclockwise"></i>Clear Filters</button>
+        <button class="btn-cv btn-cv--glass btn-cv--sm" type="button" data-action="explore-all"><i class="bi bi-collection-play"></i>Explore All Movies</button>
+    </div>
+</div>
+<!-- MovieGridViewComponent END -->
+<!-- MoviePaginationViewComponent START -->
+<nav class="catalog-pagination" id="catalogPagination" aria-label="Movie catalog pages">
+    <p class="pagination-info" id="paginationInfo" aria-live="polite"></p>
+    <ul class="cv-pagination" id="paginationList"></ul>
+</nav>
+<!-- MoviePaginationViewComponent END -->

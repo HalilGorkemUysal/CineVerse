@@ -19,5 +19,9 @@ namespace CineVerse.DataAccessLayer.Abstract
         Movie GetEditorsPickMovie();
 
         List<Movie> GetRecentlyAddedMoviesWithGenres();
+
+        List<Movie> GetMoviesForCatalog();
+
+        List<Movie> GetMoviesByCollection(string collection);
     }
 }

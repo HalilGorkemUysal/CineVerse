@@ -83,7 +83,7 @@ namespace CineVerse.DataAccessLayer.EntityFramework
         public Movie GetEditorsPickMovie()
         {
             var value = _context.Movies.Where(x => x.MovieStatus == true && x.MovieIsEditorsPick == true)
-                .Include(x=> x.Genre)
+                .Include(x => x.Genre)
                 .Include(x => x.MovieAwards)
                     .ThenInclude(y => y.Award)
                 .FirstOrDefault();
@@ -100,6 +100,39 @@ namespace CineVerse.DataAccessLayer.EntityFramework
                 .ToList();
 
             return value;
+        }
+
+        public List<Movie> GetMoviesForCatalog()
+        {
+            return _context.Movies
+                .Include(x => x.Genre)
+                .Include(x => x.MovieDirectors).ThenInclude(x => x.Director)
+                .Include(x => x.MovieAwards)
+                .Where(x => x.MovieStatus == true)
+                .ToList();
+        }
+
+        public List<Movie> GetMoviesByCollection(string collection)
+        {
+            var query = _context.Movies.Where(x => x.MovieStatus == true);
+
+            switch (collection)
+            {
+                case "award-winning":
+                    query = query.Where(x => x.MovieAwards.Any());
+                    break;
+                case "mind-bending":
+                    query = query.Where(x => x.MovieIsMindBending == true);
+                    break;
+                case "weekend-blockbusters":
+                    query = query.Where(x => x.MovieBoxOffice >= 1000000000);
+                    break;
+                case "timeless-classics":
+                    query = query.Where(x => x.MovieReleaseDate.Year < 2000 && x.MovieImdbRating >= 8);
+                    break;
+            }
+
+            return query.ToList();
         }
     }
 }

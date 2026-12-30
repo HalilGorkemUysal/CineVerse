@@ -1,0 +1,185 @@
+﻿@using CineVerse.EntityLayer.Entities
+@model List<Movie>
+@{
+    var genres = Model.Where(x => x.Genre != null).Select(x => x.Genre.GenreTitle).Distinct().OrderBy(x => x).ToList();
+    var countries = Model.Select(x => x.MovieCountry).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x).ToList();
+    var languages = Model.Select(x => x.MovieLanguage).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x).ToList();
+
+    var ageOrder = new List<string> { "G", "7+", "13+", "16+", "18+" };
+    var ageRatings = Model.Select(x => x.MovieAgeRating).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct()
+        .OrderBy(x => ageOrder.Contains(x) ? ageOrder.IndexOf(x) : 99).ToList();
+
+    var qualityOrder = new List<string> { "720p", "1080p", "4K" };
+    var qualities = Model.Select(x => x.MovieQuality).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct()
+        .OrderBy(x => qualityOrder.Contains(x) ? qualityOrder.IndexOf(x) : 99).ToList();
+}
+
+<aside class="catalog-sidebar" aria-label="Movie filters">
+    <div class="offcanvas-lg offcanvas-start filter-panel" tabindex="-1" id="filterSidebar" aria-labelledby="filterSidebarLabel">
+        <div class="offcanvas-header">
+            <h2 class="filter-panel__title" id="filterSidebarLabel"><i class="bi bi-sliders2"></i>Filters <span class="filter-count-badge" data-active-filter-count></span></h2>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#filterSidebar" aria-label="Close filters"></button>
+        </div>
+
+        <div class="offcanvas-body">
+            <form id="filterForm" novalidate>
+                <div class="filter-panel__head">
+                    <h2 class="filter-panel__title d-none d-lg-flex"><i class="bi bi-sliders2"></i>Filtreler <span class="filter-count-badge" data-active-filter-count></span></h2>
+                    <button class="btn-clear" type="button" data-action="clear-filters"><i class="bi bi-arrow-counterclockwise"></i>Filtreyi Temizle</button>
+                </div>
+                <p class="filter-panel__summary"><strong data-result-count>0</strong> Eşleşen Film Sayısı</p>
+
+                <!-- Filter group: Genres -->
+                <div class="filter-group" data-filter-group="genres">
+                    <button class="filter-group__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#fg-genres" aria-expanded="true" aria-controls="fg-genres">
+                        <span class="group-meta">Türler <span class="group-dot"></span></span><i class="bi bi-chevron-down"></i>
+                    </button>
+                    <fieldset class="collapse show filter-group__body" id="fg-genres">
+                        <legend class="visually-hidden">Türler</legend>
+                        @foreach (var item in genres)
+                        {
+                            <label class="cv-check"><input type="checkbox" name="genres" value="@item"><span class="cv-check__box"></span><span class="cv-check__label">@item</span><span class="cv-check__count" data-count-for="genres:@item"></span></label>
+                        }
+                    </fieldset>
+                </div>
+
+                <!-- Filter group: Release Year -->
+                <div class="filter-group" data-filter-group="year">
+                    <button class="filter-group__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#fg-year" aria-expanded="true" aria-controls="fg-year">
+                        <span class="group-meta">Vizyon Yılı <span class="group-dot"></span></span><i class="bi bi-chevron-down"></i>
+                    </button>
+                    <fieldset class="collapse show filter-group__body" id="fg-year">
+                        <legend class="visually-hidden">Release year</legend>
+                        <div class="year-range">
+                            <div class="cv-select-wrap">
+                                <small><label for="minYear">Başlangıç</label></small>
+                                <select class="cv-select" id="minYear" name="minYear" data-year-select></select>
+                            </div>
+                            <span class="year-range__sep pt-3">–</span>
+                            <div class="cv-select-wrap">
+                                <small><label for="maxYear">Bitiş</label></small>
+                                <select class="cv-select" id="maxYear" name="maxYear" data-year-select></select>
+                            </div>
+                        </div>
+                        <div class="chip-group" role="group" aria-label="Quick year ranges">
+                            <button class="preset-chip" type="button" data-year-preset="2026">2026</button>
+                            <button class="preset-chip" type="button" data-year-preset="2020-2025">2020–2025</button>
+                            <button class="preset-chip" type="button" data-year-preset="2010-2019">2010–2019</button>
+                            <button class="preset-chip" type="button" data-year-preset="2000-2009">2000–2009</button>
+                            <button class="preset-chip" type="button" data-year-preset="before-2000">Before 2000</button>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <!-- Filter group: IMDb Rating -->
+                <div class="filter-group" data-filter-group="rating">
+                    <button class="filter-group__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#fg-rating" aria-expanded="true" aria-controls="fg-rating">
+                        <span class="group-meta">IMDb Puanı <span class="group-dot"></span></span><i class="bi bi-chevron-down"></i>
+                    </button>
+                    <fieldset class="collapse show filter-group__body" id="fg-rating">
+                        <legend class="visually-hidden">Minimum IMDb rating</legend>
+                        <div class="rating-display">
+                            <output class="rating-display__value" id="minRatingOutput" for="minRating"><i class="bi bi-star-fill"></i><span>Tümü</span></output>
+                            <small>En düşük puan</small>
+                        </div>
+                        <label class="visually-hidden" for="minRating">Minimum IMDb rating</label>
+                        <input class="cv-range" type="range" id="minRating" name="minRating" min="0" max="9.5" step="0.1" value="0">
+                        <div class="range-scale" aria-hidden="true"><span>Tümü</span><span>5</span><span>7</span><span>9.5</span></div>
+                        <div class="chip-group" role="group" aria-label="Quick rating options">
+                            <button class="preset-chip" type="button" data-rating-preset="9"><i class="bi bi-star-fill"></i>9.0+</button>
+                            <button class="preset-chip" type="button" data-rating-preset="8"><i class="bi bi-star-fill"></i>8.0+</button>
+                            <button class="preset-chip" type="button" data-rating-preset="7"><i class="bi bi-star-fill"></i>7.0+</button>
+                            <button class="preset-chip" type="button" data-rating-preset="6"><i class="bi bi-star-fill"></i>6.0+</button>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <!-- Filter group: Duration -->
+                <div class="filter-group" data-filter-group="duration">
+                    <button class="filter-group__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#fg-duration" aria-expanded="true" aria-controls="fg-duration">
+                        <span class="group-meta">Zaman <span class="group-dot"></span></span><i class="bi bi-chevron-down"></i>
+                    </button>
+                    <fieldset class="collapse show filter-group__body" id="fg-duration">
+                        <legend class="visually-hidden">Zaman</legend>
+                        <label class="cv-check"><input type="checkbox" name="duration" value="under-90"><span class="cv-check__box"></span><span class="cv-check__label">90 dakikanın altında</span><span class="cv-check__count" data-count-for="duration:under-90"></span></label>
+
+                        <label class="cv-check"><input type="checkbox" name="duration" value="90-120"><span class="cv-check__box"></span><span class="cv-check__label">90–120 dakika</span><span class="cv-check__count" data-count-for="duration:90-120"></span></label>
+                       
+                        <label class="cv-check"><input type="checkbox" name="duration" value="120-150"><span class="cv-check__box"></span><span class="cv-check__label">120–150 dakika</span><span class="cv-check__count" data-count-for="duration:120-150"></span></label>
+                        
+                        <label class="cv-check"><input type="checkbox" name="duration" value="over-150"><span class="cv-check__box"></span><span class="cv-check__label">150 dakika fazla</span><span class="cv-check__count" data-count-for="duration:over-150"></span></label>
+
+                    </fieldset>
+                </div>
+
+                <!-- Filter group: Country -->
+                <div class="filter-group" data-filter-group="country">
+                    <button class="filter-group__toggle collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#fg-country" aria-expanded="false" aria-controls="fg-country">
+                        <span class="group-meta">Ülke <span class="group-dot"></span></span><i class="bi bi-chevron-down"></i>
+                    </button>
+                    <fieldset class="collapse filter-group__body" id="fg-country">
+                        <legend class="visually-hidden">Ülke</legend>
+                        @foreach (var item in countries)
+                        {
+                            <label class="cv-check"><input type="checkbox" name="country" value="@item"><span class="cv-check__box"></span><span class="cv-check__label">@item</span><span class="cv-check__count" data-count-for="country:@item"></span></label>
+                        }
+                    </fieldset>
+                </div>
+
+                <!-- Filter group: Language -->
+                <div class="filter-group" data-filter-group="language">
+                    <button class="filter-group__toggle collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#fg-language" aria-expanded="false" aria-controls="fg-language">
+                        <span class="group-meta">Dil <span class="group-dot"></span></span><i class="bi bi-chevron-down"></i>
+                    </button>
+                    <fieldset class="collapse filter-group__body" id="fg-language">
+                        <legend class="visually-hidden">Dil</legend>
+                        @foreach (var item in languages)
+                        {
+                            <label class="cv-check"><input type="checkbox" name="language" value="@item"><span class="cv-check__box"></span><span class="cv-check__label">@item</span><span class="cv-check__count" data-count-for="language:@item"></span></label>
+                        }
+                    </fieldset>
+                </div>
+
+                <!-- Filter group: Age Rating -->
+                <div class="filter-group" data-filter-group="ageRating">
+                    <button class="filter-group__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#fg-age" aria-expanded="true" aria-controls="fg-age">
+                        <span class="group-meta">Yaş Sınırı <span class="group-dot"></span></span><i class="bi bi-chevron-down"></i>
+                    </button>
+                    <fieldset class="collapse show filter-group__body" id="fg-age">
+                        <legend class="visually-hidden">Yaş Sınırı</legend>
+                        <div class="chip-group">
+                            @foreach (var item in ageRatings)
+                            {
+                                <label class="toggle-chip"><input type="checkbox" name="ageRating" value="@item"><span>@item</span></label>
+                            }
+                        </div>
+                    </fieldset>
+                </div>
+
+                <!-- Filter group: Video Quality -->
+                <div class="filter-group" data-filter-group="quality">
+                    <button class="filter-group__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#fg-quality" aria-expanded="true" aria-controls="fg-quality">
+                        <span class="group-meta">Video Kalitesi <span class="group-dot"></span></span><i class="bi bi-chevron-down"></i>
+                    </button>
+                    <fieldset class="collapse show filter-group__body" id="fg-quality">
+                        <legend class="visually-hidden">Video Kalitesi</legend>
+                        <div class="chip-group">
+                            @foreach (var item in qualities)
+                            {
+                                <label class="toggle-chip"><input type="checkbox" name="quality" value="@item"><span>@if (item == "4K") {
+                                    <i class="bi bi-badge-4k"></i>
+                                }
+                                @item</span></label>
+                            }
+                        </div>
+                    </fieldset>
+                </div>
+            </form>
+        </div>
+
+        <div class="filter-panel__footer">
+            <button class="btn-cv btn-cv--glass" type="button" data-action="clear-filters">Clear</button>
+            <button class="btn-cv btn-cv--primary" type="button" data-bs-dismiss="offcanvas" data-bs-target="#filterSidebar">Show <span data-result-count>0</span> Movies</button>
+        </div>
+    </div>
+</aside>

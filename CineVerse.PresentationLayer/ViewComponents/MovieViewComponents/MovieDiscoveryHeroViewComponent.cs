@@ -2,7 +2,7 @@
 
 namespace CineVerse.PresentationLayer.ViewComponents.MovieViewComponents
 {
-    public class MovieStyleViewComponent : ViewComponent
+    public class MovieDiscoveryHeroViewComponent : ViewComponent
     {
         public IViewComponentResult Invoke()
         {

@@ -1,0 +1,15 @@
+﻿@using CineVerse.EntityLayer.Entities
+@model List<Genre>
+
+<nav class="genre-nav" id="genre-nav" aria-label="Quick genre navigation">
+    <div class="cv-container position-relative">
+        <ul class="genre-nav__track" id="genreNavTrack">
+            <li><button class="genre-pill is-active" type="button" data-genre="all" aria-pressed="true"><i class="bi bi-collection-play"></i>All Movies</button></li>
+
+            @foreach (var item in Model)
+            {
+                <li><button class="genre-pill" type="button" data-genre="@item.GenreTitle" aria-pressed="false"><i class="@item.GenreIcon"></i>@item.GenreTitle</button></li>
+            }
+        </ul>
+    </div>
+</nav>

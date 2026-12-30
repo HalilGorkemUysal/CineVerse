@@ -307,6 +307,7 @@
             <!-- Formda düzenlenmeyen ama kaybolmaması gereken alanlar -->
             <input type="hidden" asp-for="MovieId">
             <input type="hidden" asp-for="MovieViewCount">
+            <input type="hidden" asp-for="MovieIsEditorsPick">
             <input type="hidden" asp-for="MovieCreatedDate" asp-format="{0:yyyy-MM-ddTHH:mm:ss}">
 
             <div class="create-layout">
@@ -385,6 +386,8 @@
                                 <input class="ad-input" asp-for="MovieWeeklyTop10Order" type="number" min="1" max="10" step="1" placeholder="1">
                                 <span asp-validation-for="MovieWeeklyTop10Order" class="validation-text"></span>
                             </div>
+                            
+
                             <div>
                                 <label class="form-label-ad" asp-for="MovieAgeRating"><span>Yaş Sınırı</span></label>
                                 <select class="ad-select w-100" asp-for="MovieAgeRating">
@@ -522,6 +525,10 @@
                                 <span class="ad-switch__text"><strong>Haftanın Top 10'u</strong><small>"Haftanın Top 10" listesinde gösterilir</small></span>
                                 <span class="form-check form-switch m-0 p-0"><input class="form-check-input" asp-for="MovieIsWeeklyTop10" role="switch"></span>
                             </label>
+                            <label class="ad-switch" for="MovieIsMindBending">
+                                <span class="ad-switch__text"><strong>Zihin Zorlayan</strong><small>"Zihin Zorlayan Hikâyeler" koleksiyonunda gösterilir</small></span>
+                                <span class="form-check form-switch m-0 p-0"><input class="form-check-input" asp-for="MovieIsMindBending" role="switch"></span>
+                            </label>
                         </div>
                     </section>
 
@@ -584,7 +591,7 @@
             $('previewTitleText').textContent = t || 'Film başlığı';
             $('previewInitial').textContent = t ? t.charAt(0).toLocaleUpperCase('tr-TR') : '?';
             $('previewImdb').textContent = $('MovieImdbRating').value || '–';
-            ('previewYear').textContent = (('MovieReleaseDate').value || '').slice(0, 4);
+            $('previewYear').textContent = ($('MovieReleaseDate').value || '').slice(0, 4);
             $('previewGenre').textContent = genre.value ? genre.options[genre.selectedIndex].text : 'Kategori';
             $('previewQuality').textContent = $('MovieQuality').value;
             $('previewTagline').textContent = $('MovieTagline').value.trim();

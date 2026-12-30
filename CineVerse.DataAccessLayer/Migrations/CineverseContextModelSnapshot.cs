@@ -206,6 +206,9 @@ namespace CineVerse.DataAccessLayer.Migrations
                     b.Property<bool>("MovieIsFeatured")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("MovieIsMindBending")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("MovieIsTrending")
                         .HasColumnType("bit");
 

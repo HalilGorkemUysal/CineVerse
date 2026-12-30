@@ -1,0 +1,36 @@
+﻿<section class="discovery-hero" id="discovery-hero" aria-labelledby="discovery-hero-title">
+    <div class="discovery-hero__media">
+        <img src="https://image.tmdb.org/t/p/original/xOMo8BRK7PfcJv9JCnx7s5hj0PX.jpg" alt="" fetchpriority="high">
+    </div>
+    <div class="cv-container">
+        <div class="discovery-hero__inner">
+            <div>
+                <span class="discovery-hero__eyebrow">Sinema Dünyası</span>
+                <h1 class="discovery-hero__title" id="discovery-hero-title">Favori Filmini<span> Keşfet</span></h1>
+                <p class="discovery-hero__desc">Zamansız klasiklerden en yeni gişe rekortmenlerine, olağanüstü hikâyelerle dolu bir dünyayı keşfet.</p>
+                <form class="hero-search" id="heroSearchForm" role="search" autocomplete="off">
+                    <i class="bi bi-search hero-search__icon" aria-hidden="true"></i>
+                    <label class="visually-hidden" for="catalogSearch">Search movies by title, director, genre or year</label>
+                    <input class="hero-search__input" id="catalogSearch" name="search" type="search" placeholder="Ada, yönetmene, türe veya yıla göre ara..." maxlength="80">
+                    <button class="hero-search__clear" type="button" id="catalogSearchClear" aria-label="Clear search" hidden><i class="bi bi-x-lg"></i></button>
+                    <button class="btn-cv btn-cv--primary" type="submit"><i class="bi bi-search"></i><span>Film Ara</span></button>
+                </form>
+            </div>
+
+            <dl class="hero-stats m-0" aria-label="Catalog statistics (demonstration values)">
+                <div class="hero-stat">
+                    <dt class="visually-hidden">Movies</dt>
+                    <dd class="m-0"><span class="hero-stat__value" data-count-to="1250" data-suffix="+">1,250+</span><span class="hero-stat__label"><i class="bi bi-film"></i>Filmler</span></dd>
+                </div>
+                <div class="hero-stat">
+                    <dt class="visually-hidden">Genres</dt>
+                    <dd class="m-0"><span class="hero-stat__value" data-count-to="24">24</span><span class="hero-stat__label"><i class="bi bi-grid-1x2"></i>Türler</span></dd>
+                </div>
+                <div class="hero-stat">
+                    <dt class="visually-hidden">Countries</dt>
+                    <dd class="m-0"><span class="hero-stat__value" data-count-to="85" data-suffix="+">85+</span><span class="hero-stat__label"><i class="bi bi-globe2"></i>Ülkeler</span></dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,53 @@
+﻿<section class="content-section reveal" id="collections" aria-labelledby="collections-title">
+    <div class="cv-container">
+        <div class="section-head">
+            <div>
+                <h2 class="section-title" id="collections-title"><span class="section-title__icon"><i class="bi bi-collection"></i></span>Koleksiyonları Keşfet.</h2>
+                <p class="section-subtitle">Sinemanın özenle seçilmişleri. Kataloğu filtrelemek için birini seçin.</p>
+            </div>
+        </div>
+        <div class="collections-grid">
+            <!-- Collection card: repeatable item -->
+            <button class="collection-card collection-card--award" type="button" data-collection="award-winning" aria-pressed="false">
+                <img src="https://image.tmdb.org/t/p/w780/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg" alt="" loading="lazy">
+                <span class="collection-card__icon"><i class="bi bi-trophy-fill"></i></span>
+                <span class="collection-card__count"><span>@ViewBag.AwardCount</span> movies</span>
+                <span class="collection-card__title">Ödüllü Filmler</span>
+                <span class="collection-card__foot">
+                    <span class="collection-card__subtitle">Oscar kazananlar ve festival efsaneleri</span>
+                    <span class="collection-card__arrow"><i class="bi bi-arrow-right"></i></span>
+                </span>
+            </button>
+            <button class="collection-card collection-card--mind" type="button" data-collection="mind-bending" aria-pressed="false">
+                <img src="https://image.tmdb.org/t/p/w780/s3TBrRGB1iav7gFOCNx3H31MoES.jpg" alt="" loading="lazy">
+                <span class="collection-card__icon"><i class="bi bi-infinity"></i></span>
+                <span class="collection-card__count"><span>@ViewBag.MindBendingCount</span> movies</span>
+                <span class="collection-card__title">Zihin Zorlayan Hikâyeler</span>
+                <span class="collection-card__foot">
+                    <span class="collection-card__subtitle">Ters köşeler, paradokslar ve bulmacalar</span>
+                    <span class="collection-card__arrow"><i class="bi bi-arrow-right"></i></span>
+                </span>
+            </button>
+            <button class="collection-card collection-card--blockbuster" type="button" data-collection="weekend-blockbusters" aria-pressed="false">
+                <img src="https://image.tmdb.org/t/p/w780/AaV1YIdWKnjAIAOe8UUKBFm327v.jpg" alt="" loading="lazy">
+                <span class="collection-card__icon"><i class="bi bi-fire"></i></span>
+                <span class="collection-card__count"><span>@ViewBag.BlockbusterCount</span> movies</span>
+                <span class="collection-card__title">Hafta Sonu Gişe Rekortmenleri</span>
+                <span class="collection-card__foot">
+                    <span class="collection-card__subtitle">Dev ekran şöleni</span>
+                    <span class="collection-card__arrow"><i class="bi bi-arrow-right"></i></span>
+                </span>
+            </button>
+            <button class="collection-card collection-card--classic" type="button" data-collection="timeless-classics" aria-pressed="false">
+                <img src="https://image.tmdb.org/t/p/w780/tmU7GeKVybMWFButWEGl2M4GeiP.jpg" alt="" loading="lazy">
+                <span class="collection-card__icon"><i class="bi bi-film"></i></span>
+                <span class="collection-card__count"><span>@ViewBag.ClassicCount</span> movies</span>
+                <span class="collection-card__title">Zamansız Klasikler</span>
+                <span class="collection-card__foot">
+                    <span class="collection-card__subtitle">2000 öncesi mutlaka izlenmesi gereken filmler</span>
+                    <span class="collection-card__arrow"><i class="bi bi-arrow-right"></i></span>
+                </span>
+            </button>
+        </div>
+    </div>
+</section>

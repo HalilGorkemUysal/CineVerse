@@ -1,0 +1,40 @@
+﻿<!-- MovieCatalogToolbarViewComponent START -->
+<div class="catalog-toolbar" id="catalog-toolbar">
+    <div class="catalog-toolbar__top">
+        <div>
+            <h2 class="catalog-title" id="catalogTitle" tabindex="-1">Explore Movies</h2>
+            <p class="catalog-count" aria-live="polite"><strong data-result-count>0</strong> <span id="resultNoun">movies</span> found</p>
+        </div>
+        <div class="catalog-toolbar__controls">
+            <button class="btn-filter-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterSidebar" aria-controls="filterSidebar">
+                <i class="bi bi-sliders2"></i>Filters <span class="filter-count-badge" data-active-filter-count></span>
+            </button>
+            <div class="sort-control">
+                <label for="sortBy">Sort by</label>
+                <select class="cv-select" id="sortBy" name="sortBy">
+                    <option value="relevance" hidden>Best Match (AI)</option>
+                    <option value="popular">Most Popular</option>
+                    <option value="rating">Top Rated</option>
+                    <option value="newest">Newest Releases</option>
+                    <option value="oldest">Oldest Releases</option>
+                    <option value="title-asc">Title A–Z</option>
+                    <option value="title-desc">Title Z–A</option>
+                    <option value="duration-asc">Duration: Shortest First</option>
+                    <option value="duration-desc">Duration: Longest First</option>
+                </select>
+            </div>
+            <div class="view-toggle" role="group" aria-label="Choose layout">
+                <button class="view-toggle__btn" type="button" data-view="grid" aria-pressed="true" aria-label="Grid view" title="Grid view"><i class="bi bi-grid-3x3-gap-fill"></i></button>
+                <button class="view-toggle__btn" type="button" data-view="list" aria-pressed="false" aria-label="List view" title="List view"><i class="bi bi-view-list"></i></button>
+            </div>
+        </div>
+    </div>
+    <div class="active-filters" id="activeFilters" aria-label="Active filters"></div>
+</div>
+<!-- MovieCatalogToolbarViewComponent END -->
+
+<div class="ai-notice" id="aiNotice" hidden>
+    <span class="ai-notice__icon"><i class="bi bi-stars"></i></span>
+    <p id="aiNoticeText"></p>
+    <button class="btn-clear" type="button" data-action="clear-ai"><i class="bi bi-x-circle"></i>Exit AI picks</button>
+</div>
