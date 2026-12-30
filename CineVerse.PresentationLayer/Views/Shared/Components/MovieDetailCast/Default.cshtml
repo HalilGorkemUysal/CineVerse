@@ -1,0 +1,82 @@
+﻿@model CineVerse.EntityLayer.Entities.Movie
+@{
+    var title = string.IsNullOrWhiteSpace(Model.MovieOriginalTitle) ? Model.MovieTitle : Model.MovieOriginalTitle;
+    var actors = Model.MovieActors.OrderBy(x => x.CastOrder).ToList();
+
+    string Initials(string? name, string? surname) => $"{name?.FirstOrDefault()}{surname?.FirstOrDefault()}".Replace("\0", "");
+}
+
+<section class="detail-section" id="cast" data-tab-section="cast" aria-labelledby="cast-title">
+    <div class="cv-container">
+        <div class="section-head">
+            <div>
+                <span class="section-kicker">Oyuncular ve Ekip</span>
+                <h2 class="section-title" id="cast-title">Oyuncular</h2>
+            </div>
+            @if (actors.Any())
+            {
+                <div class="section-head__tools">
+                    @if (actors.Count > 8)
+                    {
+                        <button class="link-arrow bg-transparent border-0 p-0" type="button" id="fullCastBtn" data-bs-toggle="modal" data-bs-target="#fullCastModal">Tüm Oyuncular<i class="bi bi-arrow-right"></i></button>
+                    }
+                    <div class="row-nav">
+                        <button class="row-nav__btn" type="button" data-row-prev="castTrack" aria-label="Oyuncuları sola kaydır"><i class="bi bi-chevron-left"></i></button>
+                        <button class="row-nav__btn" type="button" data-row-next="castTrack" aria-label="Oyuncuları sağa kaydır"><i class="bi bi-chevron-right"></i></button>
+                    </div>
+                </div>
+            }
+        </div>
+        @if (actors.Any())
+        {
+            <div class="content-row row--cast" id="castRow">
+                <div class="content-row__track" id="castTrack">
+                    @foreach (var item in actors.Take(8))
+                    {
+                        <article class="cast-card">
+                            <div class="cast-card__portrait" style="--hue: @(item.ActorId * 47 % 360)">
+                                <span class="cast-card__initials" aria-hidden="true">@Initials(item.Actor.ActorName, item.Actor.ActorSurname)</span>
+                                <img loading="lazy" src="@item.Actor.ActorImageUrl" alt="@item.Actor.ActorName @item.Actor.ActorSurname" onerror="this.remove()">
+                            </div>
+                            <h3 class="cast-card__name">@item.Actor.ActorName @item.Actor.ActorSurname</h3>
+                            <p class="cast-card__role">@item.CharacterName</p>
+                        </article>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <p class="cast-empty" id="castEmpty"><i class="bi bi-people d-block fs-3 mb-2"></i>Bu filmin oyuncu bilgileri yakında eklenecek.</p>
+        }
+    </div>
+</section>
+
+@if (actors.Count > 8)
+{
+    <div class="modal fade cv-modal form-modal" id="fullCastModal" tabindex="-1" aria-labelledby="fullCastTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="fullCastTitle">Tüm Oyuncular · @title</h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="full-cast-grid" id="fullCastGrid">
+                        @foreach (var item in actors)
+                        {
+                            <article class="cast-card">
+                                <div class="cast-card__portrait" style="--hue: @(item.ActorId * 47 % 360)">
+                                    <span class="cast-card__initials" aria-hidden="true">@Initials(item.Actor.ActorName, item.Actor.ActorSurname)</span>
+                                    <img loading="lazy" src="@item.Actor.ActorImageUrl" alt="@item.Actor.ActorName @item.Actor.ActorSurname" onerror="this.remove()">
+                                </div>
+                                <h3 class="cast-card__name">@item.Actor.ActorName @item.Actor.ActorSurname</h3>
+                                <p class="cast-card__role">@item.CharacterName</p>
+                            </article>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,28 @@
+﻿@model CineVerse.EntityLayer.Entities.Movie
+@{
+    string Initials(string? name, string? surname) => $"{name?.FirstOrDefault()}{surname?.FirstOrDefault()}".Replace("\0", "");
+}
+
+@if (Model.MovieDirectors.Any())
+{
+    <section class="detail-section pt-0 border-0" id="crew" data-tab-section="cast" aria-labelledby="crew-title">
+        <div class="cv-container">
+            <h2 class="section-title mb-3" id="crew-title"><span class="section-title__icon"><i class="bi bi-camera-reels"></i></span>Kamera Arkası</h2>
+            <div class="crew-featured-row" id="crewFeatured">
+                @foreach (var item in Model.MovieDirectors)
+                {
+                    <article class="crew-card crew-card--featured">
+                        <span class="crew-card__avatar" style="--hue: @(item.DirectorId * 47 % 360)">
+                            @Initials(item.Director.FirstName, item.Director.LastName)
+                            <img loading="lazy" src="@item.Director.ImageUrl" alt="@item.Director.FirstName @item.Director.LastName" onerror="this.remove()">
+                        </span>
+                        <div>
+                            <p class="crew-card__role">Yönetmen</p>
+                            <h3 class="crew-card__name">@item.Director.FirstName @item.Director.LastName</h3>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+}

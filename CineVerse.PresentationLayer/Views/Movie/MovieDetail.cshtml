@@ -1,0 +1,46 @@
+﻿@model CineVerse.EntityLayer.Entities.Movie
+@{
+    Layout = "~/Views/DefaultLayout/Index.cshtml";
+}
+
+@if (Model == null)
+{
+    <section class="not-found" id="movieNotFound" aria-labelledby="notFoundTitle">
+        <div>
+            <div class="not-found__code" aria-hidden="true">404</div>
+            <h1 id="notFoundTitle">Film Bulunamadı</h1>
+            <p id="notFoundText">Aradığınız film bulunamadı. Kaldırılmış olabilir veya bağlantı hatalı olabilir.</p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a class="btn-cv btn-cv--primary" href="/Movie/Index"><i class="bi bi-arrow-left"></i>Filmlere Dön</a>
+                <a class="btn-cv btn-cv--glass" href="/Home/Index"><i class="bi bi-house"></i>Ana Sayfa</a>
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <div id="movieDetailContent" data-movie-id="@Model.MovieId">
+        @await Component.InvokeAsync("MovieDetailHero", new { movie = Model })
+
+        @await Component.InvokeAsync("MovieDetailStatistics", new { movie = Model })
+
+        @await Component.InvokeAsync("MovieDetailNavigation")
+
+        @await Component.InvokeAsync("MovieDetailOverview",new {movie = Model})
+
+        @await Component.InvokeAsync("MovieDetailCast", new { movie = Model })
+
+        @await Component.InvokeAsync("MovieDetailCrew", new { movie = Model })
+
+        @await Component.InvokeAsync("MovieDetailAwards", new { movie = Model })
+
+        @await Component.InvokeAsync("MovieDetailMediaGallery", new { movie = Model })
+
+        @await Component.InvokeAsync("MovieDetailRelatedMovies", new { movie = Model })
+
+        @await Component.InvokeAsync("MovieDetailDirectorMovies", new { movie = Model })
+    </div>
+
+    <partial name="_MovieDetailModalsPartial" model="Model" />
+    <partial name="_MovieDetailScriptPartial" />
+}

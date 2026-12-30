@@ -134,5 +134,25 @@ namespace CineVerse.DataAccessLayer.EntityFramework
 
             return query.ToList();
         }
+
+        public List<Movie> GetRelatedMovies(int movieId, int? genreId)
+        {
+            return _context.Movies
+                .Include(x => x.Genre)
+                .Where(x => x.MovieStatus == true && x.MovieId != movieId && x.GenreId == genreId)
+                .OrderByDescending(x => x.MovieImdbRating)
+                .Take(12)
+                .ToList();
+        }
+
+        public List<Movie> GetOtherMoviesByDirectors(int movieId, List<int> directorIds)
+        {
+            return _context.Movies
+                .Include(x => x.Genre)
+                .Where(x => x.MovieStatus == true && x.MovieId != movieId
+                    && x.MovieDirectors.Any(y => directorIds.Contains(y.DirectorId)))
+                .OrderByDescending(x => x.MovieReleaseDate)
+                .ToList();
+        }
     }
 }

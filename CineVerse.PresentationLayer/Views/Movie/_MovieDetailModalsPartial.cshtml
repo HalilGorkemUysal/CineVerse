@@ -1,0 +1,126 @@
+﻿@using System.Globalization
+@model CineVerse.EntityLayer.Entities.Movie
+@{
+    var title = string.IsNullOrWhiteSpace(Model.MovieOriginalTitle) ? Model.MovieTitle : Model.MovieOriginalTitle;
+    var year = Model.MovieReleaseDate.Year;
+
+    // Bunny ve YouTube "watch?v=" linkleri sayfada oynar, diğerleri için boş döner
+    string GetPlayUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return "";
+        if (url.Contains("mediadelivery.net/embed/")) return url;
+        if (url.Contains("watch?v=")) return "https://www.youtube-nocookie.com/embed/" + url.Split("watch?v=")[1].Split('&')[0];
+        return "";
+    }
+
+    var trailerUrl = GetPlayUrl(Model.MovieTrailerUrl);
+    var videoUrl = GetPlayUrl(Model.MovieVideoUrl);
+    var youtubeUrl = Model.MovieTrailerUrl != null && Model.MovieTrailerUrl.Contains("youtube.com")
+        ? Model.MovieTrailerUrl
+        : "https://www.youtube.com/results?search_query=" + Uri.EscapeDataString($"{title} {year} trailer");
+}
+
+<!-- Aşağı kaydırınca çıkan alt bar -->
+<div class="floating-bar" id="floatingBar" aria-hidden="true">
+    <img class="floating-bar__poster" id="floatingPoster" src="@Model.MoviePosterUrl" alt="">
+    <div class="floating-bar__info">
+        <p class="floating-bar__title" id="floatingTitle">@title</p>
+        <div class="floating-bar__meta"><span><i class="bi bi-star-fill"></i> <span id="floatingRating">@Model.MovieImdbRating.ToString("0.0", CultureInfo.InvariantCulture)</span></span><span id="floatingYear">@year · @($"{Model.MovieDuration / 60}h {Model.MovieDuration % 60}m")</span></div>
+    </div>
+    <button class="icon-btn js-watchlist" type="button" id="floatingListBtn" data-movie-id="@Model.MovieId" aria-label="Listeme ekle" tabindex="-1"><i class="bi bi-plus-lg"></i></button>
+    <button class="btn-cv btn-cv--primary" type="button" data-bs-toggle="modal" data-bs-target="#watchModal" tabindex="-1"><i class="bi bi-play-fill"></i><span>Hemen İzle</span></button>
+</div>
+
+<!-- Film penceresi -->
+<div class="modal fade cv-modal" id="watchModal" tabindex="-1" aria-labelledby="watchTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+            <div class="trailer-head">
+                <div>
+                    <h2 id="watchTitle">@title</h2>
+                    <small>Film · @year</small>
+                </div>
+                <button type="button" class="round-btn" data-bs-dismiss="modal" aria-label="Filmi kapat"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="trailer-stage">
+                <div class="trailer-frame" data-video="@videoUrl">
+                    <iframe title="@title" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+                </div>
+                @if (videoUrl == "")
+                {
+                    <div class="preview-fallback">
+                        <div>
+                            <i class="bi bi-film"></i>
+                            <h3>Film Henüz Eklenmedi</h3>
+                            <p>Bu filmin videosu yakında CineVerse'te olacak. Şimdilik fragmanını izleyebilirsin.</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Fragman penceresi -->
+<div class="modal fade cv-modal" id="trailerModal" tabindex="-1" aria-labelledby="trailerTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+            <div class="trailer-head">
+                <div>
+                    <h2 id="trailerTitle">@title</h2>
+                    <small>Fragman · @year</small>
+                </div>
+                <button type="button" class="round-btn" data-bs-dismiss="modal" aria-label="Fragmanı kapat"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="trailer-stage">
+                <div class="trailer-frame" data-video="@trailerUrl">
+                    <iframe title="@title fragmanı" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+                </div>
+                @if (trailerUrl == "")
+                {
+                    <div class="preview-fallback">
+                        <div>
+                            <i class="bi bi-film"></i>
+                            <h3>YouTube'da İzle</h3>
+                            <p>Bu fragman burada oynatılamıyor, YouTube'da açabilirsin.</p>
+                            <a class="btn-cv btn-cv--primary btn-cv--sm" href="@youtubeUrl" target="_blank" rel="noopener"><i class="bi bi-youtube"></i>Fragmanı Aç</a>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="trailer-foot">
+                <a href="@youtubeUrl" target="_blank" rel="noopener">Fragman açılmıyor mu? YouTube'da aç <i class="bi bi-box-arrow-up-right"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Link otomatik kopyalanamazsa açılan pencere -->
+<div class="modal fade cv-modal form-modal" id="shareModal" tabindex="-1" aria-labelledby="shareModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="shareModalTitle">Filmi paylaş</h2>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <label class="cv-label" for="shareUrl">Film linki</label>
+                <input class="cv-input" type="text" id="shareUrl" readonly>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Galeri görselini büyüten ekran -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Galeri" hidden>
+    <div class="lightbox__top">
+        <span class="lightbox__counter" aria-live="polite"><strong id="lightboxIndex">1</strong> / <span id="lightboxTotal">1</span></span>
+        <button class="round-btn" type="button" id="lightboxClose" aria-label="Galeriyi kapat"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="lightbox__stage">
+        <button class="round-btn lightbox__nav lightbox__nav--prev" type="button" id="lightboxPrev" aria-label="Önceki görsel"><i class="bi bi-chevron-left"></i></button>
+        <img id="lightboxImage" src="" alt="">
+        <button class="round-btn lightbox__nav lightbox__nav--next" type="button" id="lightboxNext" aria-label="Sonraki görsel"><i class="bi bi-chevron-right"></i></button>
+    </div>
+    <p class="lightbox__caption" id="lightboxCaption"></p>
+</div>

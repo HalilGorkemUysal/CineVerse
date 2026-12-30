@@ -34,7 +34,7 @@
                         <article class="poster-card" data-movie-id="@movie.MovieId" data-content-type="movie">
                             <div class="poster-card__media" data-fallback-title="@title">
                                 <img src="@movie.MoviePosterUrl" alt="@title poster" loading="lazy">
-                                <a class="poster-card__link" href="movie-detail.html?id=@movie.MovieId" aria-label="View @title details"></a>
+                                <a class="poster-card__link" href="/Movie/MovieDetail/@movie.MovieId" aria-label="View @title details"></a>
                                 @if (!string.IsNullOrWhiteSpace(movie.MovieQuality))
                                 {
                                     <div class="poster-card__badges"><span class="cv-badge cv-badge--quality">@movie.MovieQuality</span></div>
@@ -42,14 +42,14 @@
                                 <button class="poster-card__fav js-favorite" type="button" data-movie-id="@movie.MovieId" aria-label="Add @title to favorites"><i class="bi bi-heart"></i></button>
                                 <div class="poster-card__overlay">
                                     <div class="poster-card__actions">
-                                        <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="@movie.MovieId" aria-label="Preview @title"><i class="bi bi-play-fill"></i></button>
+                                        <a class="icon-btn icon-btn--play" href="/Movie/MovieDetail/@movie.MovieId" aria-label="View @title details"><i class="bi bi-play-fill"></i></a>
                                         <button class="icon-btn js-watchlist" type="button" data-movie-id="@movie.MovieId" aria-label="Add @title to My List"><i class="bi bi-plus-lg"></i></button>
                                     </div>
                                     <p class="poster-card__extra"><strong>@FormatDuration(movie.MovieDuration)@(string.IsNullOrWhiteSpace(movie.MovieAgeRating) ? "" : " · " + movie.MovieAgeRating)</strong><br>@movie.Genre?.GenreTitle</p>
                                 </div>
                             </div>
                             <div class="poster-card__body">
-                                <h3 class="poster-card__title"><a href="movie-detail.html?id=@movie.MovieId">@title</a></h3>
+                                <h3 class="poster-card__title"><a href="/Movie/MovieDetail/@movie.MovieId">@title</a></h3>
                                 @if (hasOriginal)
                                 {
                                     <small class="d-block text-truncate" style="opacity:.7" title="@movie.MovieTitle">@movie.MovieTitle</small>

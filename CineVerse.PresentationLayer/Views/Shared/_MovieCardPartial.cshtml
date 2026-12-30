@@ -1,0 +1,38 @@
+﻿@using System.Globalization
+@model CineVerse.EntityLayer.Entities.Movie
+@{
+    var title = string.IsNullOrWhiteSpace(Model.MovieOriginalTitle) ? Model.MovieTitle : Model.MovieOriginalTitle;
+    var detailUrl = "/Movie/MovieDetail/" + Model.MovieId;
+}
+
+<article class="poster-card movie-card" data-content-type="movie" data-movie-id="@Model.MovieId">
+    <div class="poster-card__media" data-fallback-title="@title">
+        <img loading="lazy" decoding="async" src="@Model.MoviePosterUrl" alt="@title afişi">
+        <a class="poster-card__link" href="@detailUrl" aria-label="@title detayları"></a>
+        <div class="poster-card__badges">
+            <span class="cv-badge cv-badge--quality">@Model.MovieQuality</span>
+            @if (Model.MovieIsTrending)
+            {
+                <span class="cv-badge cv-badge--trend"><i class="bi bi-fire"></i>Trend</span>
+            }
+        </div>
+        <button class="poster-card__fav js-favorite" type="button" data-movie-id="@Model.MovieId" aria-label="@title filmini favorilere ekle"><i class="bi bi-heart"></i></button>
+        <div class="movie-card__overlay">
+            <a class="movie-card__play" href="@(detailUrl)?play=true" aria-label="@title filmini izle"><i class="bi bi-play-fill"></i></a>
+            <div class="movie-card__actions">
+                <a class="btn-cv btn-cv--primary btn-cv--xs" href="@(detailUrl)?play=true"><i class="bi bi-play-fill"></i>İzle</a>
+                <a class="btn-cv btn-cv--glass btn-cv--xs" href="@detailUrl">Detay</a>
+                <button class="icon-btn js-watchlist" type="button" data-movie-id="@Model.MovieId" aria-label="@title filmini listeme ekle"><i class="bi bi-plus-lg"></i></button>
+            </div>
+        </div>
+    </div>
+    <div class="poster-card__body movie-card__body">
+        <h3 class="poster-card__title"><a href="@detailUrl" title="@title">@title</a></h3>
+        <div class="movie-card__meta"><span>@Model.MovieReleaseDate.Year</span><span class="meta-dot">@Model.Genre.GenreTitle</span></div>
+        <div class="movie-card__stats">
+            <span class="imdb-score"><i class="bi bi-star-fill"></i><span>@Model.MovieImdbRating.ToString("0.0", CultureInfo.InvariantCulture)</span></span>
+            <span>@($"{Model.MovieDuration / 60}h {Model.MovieDuration % 60}m")</span>
+            <span class="age-rating age-rating--sm">@Model.MovieAgeRating</span>
+        </div>
+    </div>
+</article>

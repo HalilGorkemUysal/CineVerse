@@ -23,5 +23,8 @@ namespace CineVerse.DataAccessLayer.Abstract
         List<Movie> GetMoviesForCatalog();
 
         List<Movie> GetMoviesByCollection(string collection);
+
+        List<Movie> GetRelatedMovies(int movieId, int? genreId);
+        List<Movie> GetOtherMoviesByDirectors(int movieId, List<int> directorIds);
     }
 }

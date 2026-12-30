@@ -1,0 +1,63 @@
+﻿@using System.Globalization
+@model CineVerse.EntityLayer.Entities.Movie
+@{
+    var tr = new CultureInfo("tr-TR");
+    var directors = string.Join(", ", Model.MovieDirectors.Select(x => x.Director.FirstName + " " + x.Director.LastName));
+    var directorNotes = Model.MovieDirectors.Where(x => !string.IsNullOrWhiteSpace(x.DirectorNotes)).Select(x => x.DirectorNotes).Distinct().ToList();
+}
+
+<section class="detail-section" id="overview" data-tab-section="overview" aria-labelledby="overview-title">
+    <div class="cv-container">
+        <div class="overview-grid">
+            <div>
+                <span class="section-kicker">Genel Bakış</span>
+                <h2 class="section-title mb-4" id="overview-title">Konu</h2>
+                <div class="storyline is-short" id="storyline">
+                    <div class="storyline__text" id="storylineText"><p>@Model.MovieDescription</p></div>
+                </div>
+
+                <div class="overview-block">
+                    <h3>Tür</h3>
+                    <div class="genre-badges mb-0" id="overviewGenres">
+                        <a class="genre-badge" href="/Movie/Index?genres=@Uri.EscapeDataString(Model.Genre.GenreTitle)">@Model.Genre.GenreTitle</a>
+                    </div>
+                </div>
+
+                @if (directorNotes.Any())
+                {
+                    <div class="overview-block" id="productionBlock">
+                        <h3>Yönetmen Notu</h3>
+                        @foreach (var item in directorNotes)
+                        {
+                            <p class="production-note">@item</p>
+                        }
+                    </div>
+                }
+            </div>
+
+            <aside class="facts-panel" aria-labelledby="facts-title">
+                <h2 class="visually-hidden" id="facts-title">Film bilgileri</h2>
+                <dl class="facts-list" id="movieFacts">
+                    @if (directors != "")
+                    {
+                        <div class="fact fact--highlight" data-fact="director"><dt>Yönetmen</dt><dd>@directors</dd></div>
+                    }
+                    <div class="fact" data-fact="releaseDate"><dt>Vizyon Tarihi</dt><dd>@Model.MovieReleaseDate.ToString("d MMMM yyyy", tr)</dd></div>
+                    <div class="fact" data-fact="countries"><dt>Ülke</dt><dd>@Model.MovieCountry</dd></div>
+                    <div class="fact" data-fact="language"><dt>Orijinal Dil</dt><dd>@Model.MovieLanguage</dd></div>
+                    <div class="fact" data-fact="runtime"><dt>Süre</dt><dd>@Model.MovieDuration dakika</dd></div>
+                    <div class="fact" data-fact="ageRating"><dt>Yaş Sınırı</dt><dd>@Model.MovieAgeRating</dd></div>
+                    <div class="fact" data-fact="quality"><dt>Görüntü Kalitesi</dt><dd>@Model.MovieQuality</dd></div>
+                    @if (Model.MovieBudget > 0)
+                    {
+                        <div class="fact" data-fact="budget"><dt>Bütçe</dt><dd>$@Model.MovieBudget.ToString("N0", tr)</dd></div>
+                    }
+                    @if (Model.MovieBoxOffice > 0)
+                    {
+                        <div class="fact" data-fact="boxOffice"><dt>Dünya Geneli Hasılat</dt><dd>$@Model.MovieBoxOffice.ToString("N0", tr)</dd></div>
+                    }
+                </dl>
+            </aside>
+        </div>
+    </div>
+</section>

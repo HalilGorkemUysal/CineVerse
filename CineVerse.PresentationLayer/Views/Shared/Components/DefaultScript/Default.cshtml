@@ -230,6 +230,7 @@
        ========================================================= */
     function initHeroSlider() {
         const hero = $('#hero');
+        if (!hero) return;
         const slides = $$('.hero-slide', hero);
         const indicatorsWrap = $('#heroIndicators');
         const DURATION = 7000;
@@ -589,6 +590,7 @@
 
     function initAiRecommendations() {
         const form = $('#aiForm');
+        if (!form) return;
         const input = $('#aiInput');
         const container = $('#aiResults');
         const submit = $('#aiSubmit');

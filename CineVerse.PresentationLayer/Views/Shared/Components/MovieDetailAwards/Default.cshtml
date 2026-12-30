@@ -1,0 +1,97 @@
+﻿@model CineVerse.EntityLayer.Entities.Movie
+@{
+    // Aynı ödülü birden fazla kişi aldıysa tek satırda toplanır
+    var awards = Model.MovieAwards
+        .GroupBy(x => new { x.AwardId, x.AwardYear })
+        .Select(g =>
+        {
+            var parts = g.First().Award.AwardName.Split(" - ", 2);
+            var people = g.Where(x => x.Actor != null).Select(x => x.Actor.ActorName + " " + x.Actor.ActorSurname)
+                .Concat(g.Where(x => x.Director != null).Select(x => x.Director.FirstName + " " + x.Director.LastName))
+                .Distinct();
+
+            return new
+            {
+                Name = g.First().Award.AwardName,
+                Organization = parts.Length > 1 ? parts[0] : "Ödül",
+                Title = parts.Length > 1 ? parts[1] : parts[0],
+                People = string.Join(", ", people),
+                Year = g.Key.AwardYear
+            };
+        })
+        // Büyük kartta en önemli ödül görünsün
+        .OrderBy(x => x.Name == "Oscar - En İyi Film" ? 0
+            : x.Organization == "Oscar" ? 1
+            : x.Organization == "Cannes Film Festivali" || x.Organization == "Venedik Film Festivali" ? 2
+            : x.Organization == "Altın Küre" ? 3
+            : x.Organization == "BAFTA" ? 4 : 5)
+        .ThenByDescending(x => x.People != "")
+        .ThenBy(x => x.Year)
+        .ToList();
+
+    var main = awards.FirstOrDefault();
+    var others = awards.Skip(1).ToList();
+    var oscarCount = awards.Count(x => x.Organization == "Oscar");
+}
+
+@if (main != null)
+{
+    <section class="detail-section" id="awards" data-tab-section="cast" aria-labelledby="awards-title">
+        <div class="cv-container">
+            <span class="section-kicker"><i class="bi bi-trophy"></i>Başarılar</span>
+            <h2 class="section-title mb-4" id="awards-title">Kazandığı Ödüller</h2>
+            <div class="awards-grid">
+                <article class="award-hero">
+                    <div class="award-hero__icon"><i class="bi bi-trophy-fill"></i></div>
+                    <span class="award-hero__label" id="awardHeroLabel">@main.Organization</span>
+                    <h3 class="award-hero__title" id="awardHeroTitle">@main.Title</h3>
+                    <p class="award-hero__detail" id="awardHeroDetail">@string.Join(" · ", new[] { main.People, main.Year?.ToString() }.Where(x => !string.IsNullOrEmpty(x)))</p>
+                    <div class="award-counts" id="awardCounts">
+                        @if (oscarCount > 0)
+                        {
+                            <div class="award-count"><strong>@oscarCount</strong><span>Oscar</span></div>
+                        }
+                        <div class="award-count"><strong>@awards.Count</strong><span>Toplam ödül</span></div>
+                    </div>
+                </article>
+
+                @if (others.Any())
+                {
+                    <div>
+                        <ul class="award-list" id="awardList">
+                            @foreach (var item in others.Take(4))
+                            {
+                                <li class="award-item">
+                                    <span class="award-item__icon"><i class="bi bi-trophy-fill"></i></span>
+                                    <div>
+                                        <span class="award-item__status">@item.Organization @(item.Year != null ? "· " + item.Year : "")</span>
+                                        <p class="award-item__title">@item.Title@(item.People != "" ? " – " + item.People : "")</p>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+
+                        @if (others.Count > 4)
+                        {
+                            <div class="collapse" id="moreAwards">
+                                <ul class="award-list" style="padding-top: 10px">
+                                    @foreach (var item in others.Skip(4))
+                                    {
+                                        <li class="award-item">
+                                            <span class="award-item__icon"><i class="bi bi-trophy-fill"></i></span>
+                                            <div>
+                                                <span class="award-item__status">@item.Organization @(item.Year != null ? "· " + item.Year : "")</span>
+                                                <p class="award-item__title">@item.Title@(item.People != "" ? " – " + item.People : "")</p>
+                                            </div>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                            <button class="link-arrow bg-transparent border-0 p-0 mt-3" type="button" data-bs-toggle="collapse" data-bs-target="#moreAwards" aria-expanded="false" aria-controls="moreAwards">Diğer @(others.Count - 4) ödülü göster / gizle<i class="bi bi-chevron-down"></i></button>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}

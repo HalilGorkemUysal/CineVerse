@@ -1,0 +1,28 @@
+﻿@using CineVerse.EntityLayer.Entities
+@model List<Movie>
+
+@if (Model.Any())
+{
+    <section class="detail-section" id="more-like-this" data-tab-section="more-like-this" aria-labelledby="related-title">
+        <div class="cv-container">
+            <div class="section-head">
+                <div>
+                    <span class="section-kicker">Benzer Filmler</span>
+                    <h2 class="section-title" id="related-title">Bunları da Beğenebilirsin</h2>
+                </div>
+                <div class="row-nav">
+                    <button class="row-nav__btn" type="button" data-row-prev="relatedTrack" aria-label="Filmleri sola kaydır"><i class="bi bi-chevron-left"></i></button>
+                    <button class="row-nav__btn" type="button" data-row-next="relatedTrack" aria-label="Filmleri sağa kaydır"><i class="bi bi-chevron-right"></i></button>
+                </div>
+            </div>
+            <div class="content-row row--movies">
+                <div class="content-row__track" id="relatedTrack">
+                    @foreach (var item in Model)
+                    {
+                        @await Html.PartialAsync("_MovieCardPartial", item)
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+}

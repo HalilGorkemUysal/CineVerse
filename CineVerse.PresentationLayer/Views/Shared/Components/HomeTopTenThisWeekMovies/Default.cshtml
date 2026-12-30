@@ -28,10 +28,10 @@
                         <article class="poster-card" data-movie-id="@item.MovieId" data-content-type="movie">
                             <div class="poster-card__media" data-fallback-title="@title">
                                 <img src="@item.MoviePosterUrl" alt="Rank @item.MovieWeeklyTop10Order: @title poster" loading="lazy">
-                                <a class="poster-card__link" href="movie-detail.html?id=@item.MovieId" aria-label="Number @item.MovieWeeklyTop10Order: @title"></a>
+                                <a class="poster-card__link" href="/Movie/MovieDetail/@item.MovieId" aria-label="Number @item.MovieWeeklyTop10Order: @title"></a>
                                 <div class="poster-card__overlay">
                                     <div class="poster-card__actions">
-                                        <button class="icon-btn icon-btn--play js-preview" type="button" data-movie-id="@item.MovieId" aria-label="Preview @title"><i class="bi bi-play-fill"></i></button>
+                                        <a class="icon-btn icon-btn--play" href="/Movie/MovieDetail/@item.MovieId" aria-label="View @title details"><i class="bi bi-play-fill"></i></a>
                                         <button class="icon-btn js-watchlist" type="button" data-movie-id="@item.MovieId" aria-label="Add @title to My List"><i class="bi bi-plus-lg"></i></button>
                                     </div>
                                     <p class="poster-card__extra"><strong>@title</strong><br>Movie · @item.MovieReleaseDate.Year</p>

@@ -36,8 +36,7 @@
                     <p class="featured-banner__quote">“@Model.MovieTagline”</p>
                     <p class="featured-banner__desc">@Model.MovieDescription</p>
                     <div class="hero-actions">
-                        <button class="btn-cv btn-cv--light js-play" type="button" data-movie-id="@Model.MovieId"><i class="bi bi-play-fill"></i>Şimdi İzle</button>
-                        <button class="btn-cv btn-cv--glass js-preview" type="button" data-movie-id="@Model.MovieId"><i class="bi bi-info-circle"></i>Detaylı Bilgi</button>
+                        <a class="btn-cv btn-cv--primary" href="/Movie/MovieDetail/@Model.MovieId"><i class="bi bi-play-fill"></i>Şimdi İzle</a>
                         <button class="btn-icon-circle js-watchlist" type="button" data-movie-id="@Model.MovieId" aria-label="Add @title to My List"><i class="bi bi-plus-lg"></i></button>
                     </div>
                     @if (awardText != null)

@@ -1,0 +1,39 @@
+﻿@using CineVerse.EntityLayer.Entities
+@model List<Movie>
+@{
+    var directors = ViewBag.Directors as List<Director> ?? new List<Director>();
+}
+
+@if (Model.Any())
+{
+    var first = directors.First();
+
+    <section class="detail-section" id="director-movies" data-tab-section="more-like-this" aria-labelledby="director-title">
+        <div class="cv-container">
+            <div class="section-head">
+                <div class="director-head">
+                    <span class="director-avatar" id="directorAvatar">
+                        @first.FirstName.FirstOrDefault()@first.LastName.FirstOrDefault()
+                        <img loading="lazy" src="@first.ImageUrl" alt="" onerror="this.remove()">
+                    </span>
+                    <div>
+                        <span class="section-kicker mb-1">Filmografi</span>
+                        <h2 class="section-title" id="director-title">@string.Join(", ", directors.Select(x => x.FirstName + " " + x.LastName)) Filmleri</h2>
+                    </div>
+                </div>
+                <div class="row-nav">
+                    <button class="row-nav__btn" type="button" data-row-prev="directorTrack" aria-label="Filmleri sola kaydır"><i class="bi bi-chevron-left"></i></button>
+                    <button class="row-nav__btn" type="button" data-row-next="directorTrack" aria-label="Filmleri sağa kaydır"><i class="bi bi-chevron-right"></i></button>
+                </div>
+            </div>
+            <div class="content-row row--movies">
+                <div class="content-row__track" id="directorTrack">
+                    @foreach (var item in Model)
+                    {
+                        @await Html.PartialAsync("_MovieCardPartial", item)
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+}

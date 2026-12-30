@@ -1,0 +1,81 @@
+﻿@using System.Globalization
+@model CineVerse.EntityLayer.Entities.Movie
+@{
+    var title = string.IsNullOrWhiteSpace(Model.MovieOriginalTitle) ? Model.MovieTitle : Model.MovieOriginalTitle;
+}
+
+<section class="detail-hero" id="detail-hero" aria-labelledby="movieTitle">
+    <div class="detail-hero__media"><img id="heroBackdrop" src="@Model.MovieCoverImageUrl" alt="" fetchpriority="high"></div>
+    <div class="detail-hero__overlay detail-hero__overlay--h"></div>
+    <div class="detail-hero__overlay detail-hero__overlay--v"></div>
+    <div class="detail-hero__overlay detail-hero__overlay--vignette"></div>
+
+    <div class="cv-container">
+        <div class="detail-hero__inner">
+            <div>
+                <div class="detail-hero__badges">
+                    @if (Model.MovieIsFeatured)
+                    {
+                        <span class="cv-badge cv-badge--accent" id="heroStatusBadge"><i class="bi bi-stars"></i>Öne Çıkan</span>
+                    }
+                    else if (Model.MovieIsTrending)
+                    {
+                        <span class="cv-badge cv-badge--accent" id="heroStatusBadge"><i class="bi bi-fire"></i>Trend</span>
+                    }
+                    else
+                    {
+                        <span class="cv-badge cv-badge--accent" id="heroStatusBadge"><i class="bi bi-play-circle"></i>Yayında</span>
+                    }
+                    <span class="imdb-chip" id="heroImdb"><i class="bi bi-star-fill"></i><span>@Model.MovieImdbRating.ToString("0.0", CultureInfo.InvariantCulture)</span><small>IMDb</small></span>
+                    <span class="watched-chip" id="heroWatchedChip" hidden><i class="bi bi-check-circle-fill"></i>İzlendi</span>
+                </div>
+                <figure class="detail-poster" id="heroPosterFigure" data-fallback-title="@title">
+                    <img id="heroPoster" src="@Model.MoviePosterUrl" alt="@title afişi">
+                    <span class="detail-poster__badge cv-badge cv-badge--quality" id="heroPosterQuality">@Model.MovieQuality</span>
+                </figure>
+            </div>
+
+            <div class="detail-hero__info">
+                <nav aria-label="Breadcrumb">
+                    <ol class="cv-breadcrumb" id="breadcrumb">
+                        <li><a href="/Home/Index">Ana Sayfa</a></li>
+                        <li><a href="/Movie/Index">Filmler</a></li>
+                        <li><a id="breadcrumbGenre" href="/Movie/Index?genres=@Uri.EscapeDataString(Model.Genre.GenreTitle)">@Model.Genre.GenreTitle</a></li>
+                        <li><span aria-current="page" id="breadcrumbTitle">@title</span></li>
+                    </ol>
+                </nav>
+
+                <h1 class="detail-title" id="movieTitle">@title</h1>
+                @if (title != Model.MovieTitle)
+                {
+                    <p class="detail-original-title" id="movieOriginalTitle">@Model.MovieTitle</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.MovieTagline))
+                {
+                    <p class="detail-tagline" id="movieTagline">@Model.MovieTagline</p>
+                }
+
+                <div class="meta-list detail-meta" id="heroMeta">
+                    <span>@Model.MovieReleaseDate.Year</span>
+                    <span class="meta-dot">@($"{Model.MovieDuration / 60}h {Model.MovieDuration % 60}m")</span>
+                    <span class="age-rating">@Model.MovieAgeRating</span>
+                    <span class="cv-badge cv-badge--outline">@Model.MovieQuality</span>
+                </div>
+
+                <div class="genre-badges" id="heroGenres">
+                    <a class="genre-badge" href="/Movie/Index?genres=@Uri.EscapeDataString(Model.Genre.GenreTitle)">@Model.Genre.GenreTitle</a>
+                </div>
+                <p class="detail-description" id="heroDescription">@Model.MovieDescription</p>
+                <p class="detail-audio" id="heroAudio"><i class="bi bi-volume-up"></i><span>Dil:</span> <strong>@Model.MovieLanguage</strong></p>
+
+                <div class="detail-actions">
+                    <button class="btn-cv btn-cv--primary btn-cv--xl" type="button" id="watchNowBtn" data-bs-toggle="modal" data-bs-target="#watchModal"><i class="bi bi-play-fill"></i><span data-watch-label>Hemen İzle</span></button>
+                    <button class="btn-cv btn-cv--outline-light" type="button" data-bs-toggle="modal" data-bs-target="#trailerModal"><i class="bi bi-film"></i>Fragmanı İzle</button>
+                    <button class="btn-icon-circle js-watchlist" type="button" id="heroListBtn" data-movie-id="@Model.MovieId" aria-label="Listeme ekle" title="Listeme ekle"><i class="bi bi-plus-lg"></i></button>
+                    <button class="btn-icon-circle js-favorite" type="button" id="heroFavBtn" data-movie-id="@Model.MovieId" aria-label="Favorilere ekle" title="Favorilere ekle"><i class="bi bi-heart"></i></button>
+                    <button class="btn-icon-circle" type="button" data-action="share" aria-label="Filmi paylaş" title="Paylaş"><i class="bi bi-share"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

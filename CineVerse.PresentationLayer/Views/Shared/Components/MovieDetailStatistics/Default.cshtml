@@ -1,0 +1,19 @@
+﻿@using System.Globalization
+@model CineVerse.EntityLayer.Entities.Movie
+@{
+    var directors = string.Join(", ", Model.MovieDirectors.Select(x => x.Director.FirstName + " " + x.Director.LastName));
+}
+
+<section class="stats-section" id="movie-stats" aria-label="Film istatistikleri">
+    <div class="cv-container">
+        <dl class="stats-bar m-0">
+            <div class="stat-item stat-item--imdb"><dt class="stat-item__label"><i class="bi bi-star-fill"></i>IMDb Puanı</dt><dd class="stat-item__value m-0"><i class="bi bi-star-fill"></i><span id="statImdb">@Model.MovieImdbRating.ToString("0.0", CultureInfo.InvariantCulture)</span><small>/10</small></dd></div>
+            <div class="stat-item"><dt class="stat-item__label"><i class="bi bi-calendar3"></i>Vizyon Yılı</dt><dd class="stat-item__value m-0" id="statYear">@Model.MovieReleaseDate.Year</dd></div>
+            <div class="stat-item"><dt class="stat-item__label"><i class="bi bi-clock"></i>Süre</dt><dd class="stat-item__value m-0" id="statRuntime">@($"{Model.MovieDuration / 60}h {Model.MovieDuration % 60}m")</dd></div>
+            <div class="stat-item"><dt class="stat-item__label"><i class="bi bi-camera-reels"></i>Yönetmen</dt><dd class="stat-item__value m-0" id="statDirector" title="@directors">@(directors == "" ? "–" : directors)</dd></div>
+            <div class="stat-item"><dt class="stat-item__label"><i class="bi bi-globe2"></i>Ülke</dt><dd class="stat-item__value m-0" id="statCountry" title="@Model.MovieCountry">@Model.MovieCountry</dd></div>
+            <div class="stat-item"><dt class="stat-item__label"><i class="bi bi-translate"></i>Dil</dt><dd class="stat-item__value m-0" id="statLanguage">@Model.MovieLanguage</dd></div>
+            <div class="stat-item"><dt class="stat-item__label"><i class="bi bi-eye"></i>İzlenme</dt><dd class="stat-item__value m-0" id="statViews">@Model.MovieViewCount.ToString("N0", new CultureInfo("tr-TR"))</dd></div>
+        </dl>
+    </div>
+</section>

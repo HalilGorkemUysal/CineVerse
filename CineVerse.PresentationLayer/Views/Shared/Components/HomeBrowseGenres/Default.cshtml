@@ -51,7 +51,7 @@
             {
                 var hasVisual = visuals.TryGetValue(item.GenreId, out var visual);
 
-                <a class="genre-card @visual.Css" href="movies.html?genre=@item.GenreId" data-genre-id="@item.GenreId">
+                <a class="genre-card @visual.Css" href="/Movie/Index?genres=@Uri.EscapeDataString(item.GenreTitle)#catalog" data-genre-id="@item.GenreId">
                     @if (hasVisual)
                     {
                         <img src="@visual.Image" alt="" loading="lazy">

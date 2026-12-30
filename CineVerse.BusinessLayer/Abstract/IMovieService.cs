@@ -23,5 +23,8 @@ namespace CineVerse.BusinessLayer.Abstract
         List<Movie> TGetMoviesForCatalog();
 
         List<Movie> TGetMoviesByCollection(string collection);
+
+        List<Movie> TGetRelatedMovies(int movieId, int? genreId);
+        List<Movie> TGetOtherMoviesByDirectors(int movieId, List<int> directorIds);
     }
 }

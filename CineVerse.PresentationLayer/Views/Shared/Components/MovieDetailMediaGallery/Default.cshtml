@@ -1,0 +1,78 @@
+﻿@model CineVerse.EntityLayer.Entities.Movie
+@{
+    var title = string.IsNullOrWhiteSpace(Model.MovieOriginalTitle) ? Model.MovieTitle : Model.MovieOriginalTitle;
+
+    // Bunny videosu ve YouTube "watch?v=" linki sayfada oynar, diğer linkler YouTube'da açılır
+    var trailerUrl = Model.MovieTrailerUrl ?? "";
+    var isYoutubeVideo = trailerUrl.Contains("watch?v=");
+    var canPlay = isYoutubeVideo || trailerUrl.Contains("mediadelivery.net");
+    var trailerThumb = isYoutubeVideo
+        ? "https://i.ytimg.com/vi/" + trailerUrl.Split("watch?v=")[1].Split('&')[0] + "/hqdefault.jpg"
+        : Model.MovieCoverImageUrl;
+
+    var images = new List<(string Url, string Caption)>
+    {
+        (Model.MovieCoverImageUrl, title + " – Kapak görseli"),
+        (Model.MoviePosterUrl, title + " – Afiş")
+    }.Where(x => !string.IsNullOrWhiteSpace(x.Url)).ToList();
+}
+
+<section class="detail-section" id="media" data-tab-section="media" aria-labelledby="media-title">
+    <div class="cv-container">
+        <div class="section-head">
+            <div>
+                <span class="section-kicker">İzle ve Keşfet</span>
+                <h2 class="section-title" id="media-title">Fragman ve Görseller</h2>
+            </div>
+        </div>
+
+        @if (trailerUrl != "")
+        {
+            <div class="content-row row--media">
+                <div class="content-row__track" id="mediaTrack">
+                    @if (canPlay)
+                    {
+                        <button class="media-card" type="button" data-bs-toggle="modal" data-bs-target="#trailerModal" aria-label="@title fragmanını izle">
+                            <div class="media-card__thumb" data-fallback-title="Fragman">
+                                <img src="@trailerThumb" alt="" loading="lazy">
+                                <span class="media-card__type cv-badge cv-badge--accent">Fragman</span>
+                                <span class="media-card__play"><i class="bi bi-play-fill"></i></span>
+                            </div>
+                            <h3 class="media-card__title">@title – Fragman</h3>
+                            <p class="media-card__meta">Burada oynar</p>
+                        </button>
+                    }
+                    else
+                    {
+                        <a class="media-card" href="@trailerUrl" target="_blank" rel="noopener" aria-label="@title fragmanını YouTube'da aç">
+                            <div class="media-card__thumb" data-fallback-title="Fragman">
+                                <img src="@trailerThumb" alt="" loading="lazy">
+                                <span class="media-card__type cv-badge cv-badge--glass">Fragman</span>
+                                <span class="media-card__external"><i class="bi bi-box-arrow-up-right"></i> YouTube</span>
+                                <span class="media-card__play"><i class="bi bi-play-fill"></i></span>
+                            </div>
+                            <h3 class="media-card__title">@title – Fragman</h3>
+                            <p class="media-card__meta">YouTube'da açılır</p>
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (images.Any())
+        {
+            <div class="d-flex align-items-end justify-content-between mt-5 mb-0">
+                <h3 class="section-title fs-5 m-0"><span class="section-title__icon"><i class="bi bi-images"></i></span>Galeri</h3>
+                <span class="demo-note"><i class="bi bi-arrows-fullscreen"></i>Büyütmek için görsele tıkla</span>
+            </div>
+            <div class="gallery-grid mt-3" id="galleryGrid">
+                @for (var i = 0; i < images.Count; i++)
+                {
+                    <button class="gallery-item" type="button" style="grid-row: span 2" data-gallery-index="@i" data-full="@images[i].Url" data-fallback-title="@images[i].Caption" aria-label="Görseli aç: @images[i].Caption">
+                        <img src="@images[i].Url" alt="@images[i].Caption" loading="lazy">
+                    </button>
+                }
+            </div>
+        }
+    </div>
+</section>
