@@ -362,7 +362,7 @@
 
     function updateResultCount(total) {
         $$('[data-result-count]').forEach((el) => (el.textContent = total));
-        $('#resultNoun').textContent = total === 1 ? 'movie' : 'movies';
+        $('#resultNoun').textContent = 'film';
         const active = countActiveFilters();
         $$('[data-active-filter-count]').forEach((el) => (el.textContent = active || ''));
         $$('[data-action="clear-filters"].btn-clear').forEach((b) => (b.disabled = !active && !catalogState.search && !catalogState.ai));
@@ -378,17 +378,17 @@
 
         const from = (state.page - 1) * state.pageSize + 1;
         const to = Math.min(total, state.page * state.pageSize);
-        info.innerHTML = `Showing <strong>${from}–${to}</strong> of <strong>${total}</strong> ${total === 1 ? 'movie' : 'movies'}`;
+        info.innerHTML = `<strong>${total}</strong> filmden <strong>${from}–${to}</strong> arası gösteriliyor`;
 
         const items = [];
         const btn = (page, content, opts = {}) =>
             `<li><button class="page-btn" type="button" data-page="${page}" ${opts.disabled ? 'disabled' : ''} ${opts.current ? 'aria-current="page"' : ''} aria-label="${opts.label || `Page ${page}`}">${content}</button></li>`;
 
-        items.push(btn(state.page - 1, '<i class="bi bi-chevron-left"></i><span class="label">Previous</span>', { disabled: state.page === 1, label: 'Previous page' }));
+        items.push(btn(state.page - 1, '<i class="bi bi-chevron-left"></i><span class="label">Önceki</span>', { disabled: state.page === 1, label: 'Previous page' }));
         getPageWindow(state.page, pages).forEach((p) => {
             items.push(p === '…' ? '<li class="page-ellipsis" aria-hidden="true">…</li>' : btn(p, p, { current: p === state.page }));
         });
-        items.push(btn(state.page + 1, '<span class="label">Next</span><i class="bi bi-chevron-right"></i>', { disabled: state.page === pages, label: 'Next page' }));
+        items.push(btn(state.page + 1, '<span class="label">Sonraki</span><i class="bi bi-chevron-right"></i>', { disabled: state.page === pages, label: 'Next page' }));
         list.innerHTML = pages > 1 ? items.join('') : '';
     }
 

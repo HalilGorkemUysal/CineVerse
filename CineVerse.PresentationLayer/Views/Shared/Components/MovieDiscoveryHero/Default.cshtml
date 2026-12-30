@@ -20,15 +20,15 @@
             <dl class="hero-stats m-0" aria-label="Catalog statistics (demonstration values)">
                 <div class="hero-stat">
                     <dt class="visually-hidden">Movies</dt>
-                    <dd class="m-0"><span class="hero-stat__value" data-count-to="1250" data-suffix="+">1,250+</span><span class="hero-stat__label"><i class="bi bi-film"></i>Filmler</span></dd>
+                    <dd class="m-0"><span class="hero-stat__value" data-count-to="@ViewBag.MovieCount">@ViewBag.MovieCount</span><span class="hero-stat__label"><i class="bi bi-film"></i>Filmler</span></dd>
                 </div>
                 <div class="hero-stat">
                     <dt class="visually-hidden">Genres</dt>
-                    <dd class="m-0"><span class="hero-stat__value" data-count-to="24">24</span><span class="hero-stat__label"><i class="bi bi-grid-1x2"></i>Türler</span></dd>
+                    <dd class="m-0"><span class="hero-stat__value" data-count-to="@ViewBag.GenreCount">@ViewBag.GenreCount</span><span class="hero-stat__label"><i class="bi bi-grid-1x2"></i>Türler</span></dd>
                 </div>
                 <div class="hero-stat">
                     <dt class="visually-hidden">Countries</dt>
-                    <dd class="m-0"><span class="hero-stat__value" data-count-to="85" data-suffix="+">85+</span><span class="hero-stat__label"><i class="bi bi-globe2"></i>Ülkeler</span></dd>
+                    <dd class="m-0"><span class="hero-stat__value" data-count-to="@ViewBag.CountryCount">@ViewBag.CountryCount</span><span class="hero-stat__label"><i class="bi bi-globe2"></i>Ülkeler</span></dd>
                 </div>
             </dl>
         </div>
