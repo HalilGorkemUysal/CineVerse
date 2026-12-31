@@ -80,6 +80,9 @@ namespace CineVerse.BusinessLayer.ValidationRules
                 .Null()
                 .When(x => !x.MovieIsWeeklyTop10)
                 .WithMessage("Haftalık sıra girmek için Haftanın Top 10'u seçeneği açık olmalıdır.");
+
+            RuleFor(x => x.MovieShortDescription)
+                .MaximumLength(200).WithMessage("Kısa açıklama en fazla 200 karakter olabilir.");
         }
     }
 }

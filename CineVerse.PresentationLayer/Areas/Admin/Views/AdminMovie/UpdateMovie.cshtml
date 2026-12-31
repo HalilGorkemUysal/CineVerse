@@ -348,6 +348,11 @@
                                 <label class="form-label-ad" asp-for="MovieDescription"><span>Açıklama <span class="req">*</span></span><small><span id="descCount">0</span> karakter</small></label>
                                 <textarea class="ad-textarea" asp-for="MovieDescription" maxlength="2000" required></textarea>
                             </div>
+                            <div class="span-2">
+                                <label class="form-label-ad" asp-for="MovieShortDescription"><span>Kısa Açıklama</span><small>En fazla 200 karakter</small></label>
+                                <textarea class="ad-textarea" asp-for="MovieShortDescription" maxlength="200" style="min-height: 80px"></textarea>
+                                <span asp-validation-for="MovieShortDescription" class="validation-text"></span>
+                            </div>
                         </div>
                     </section>
 

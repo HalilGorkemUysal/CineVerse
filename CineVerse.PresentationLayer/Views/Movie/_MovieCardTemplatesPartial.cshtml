@@ -12,8 +12,8 @@
             <div class="movie-card__overlay">
                 <button class="movie-card__play js-play" type="button" data-bind="movieId:id;aria-label:playLabel"><i class="bi bi-play-fill"></i></button>
                 <div class="movie-card__actions">
-                    <button class="btn-cv btn-cv--primary btn-cv--xs js-play" type="button" data-bind="movieId:id"><i class="bi bi-play-fill"></i>Watch Now</button>
-                    <a class="btn-cv btn-cv--glass btn-cv--xs" data-bind="href:detailUrl;aria-label:moreInfoLabel">More Info</a>
+                    <button class="btn-cv btn-cv--primary btn-cv--xs js-play" type="button" data-bind="movieId:id"><i class="bi bi-play-fill"></i>Şimdi izle</button>
+                    <a class="btn-cv btn-cv--glass btn-cv--xs" data-bind="href:detailUrl;aria-label:moreInfoLabel">Detaylı Bilgi</a>
                     <button class="icon-btn js-watchlist" type="button" data-bind="movieId:id;aria-label:listLabel"><i class="bi bi-plus-lg"></i></button>
                 </div>
             </div>
@@ -58,10 +58,10 @@
             <p class="movie-list-card__synopsis" data-bind="text:description"></p>
             <p class="movie-list-card__credits">Directed by <strong data-bind="text:director"></strong> · <span data-bind="text:country"></span> · <span data-bind="text:language"></span></p>
             <div class="movie-list-card__actions">
-                <button class="btn-cv btn-cv--primary js-play" type="button" data-bind="movieId:id"><i class="bi bi-play-fill"></i>Watch Now</button>
-                <a class="btn-cv btn-cv--glass" data-bind="href:detailUrl;aria-label:moreInfoLabel"><i class="bi bi-info-circle"></i>More Info</a>
+                <button class="btn-cv btn-cv--primary js-play" type="button" data-bind="movieId:id"><i class="bi bi-play-fill"></i>Şimdi İzle</button>
+                <a class="btn-cv btn-cv--glass" data-bind="href:detailUrl;aria-label:moreInfoLabel"><i class="bi bi-info-circle"></i>Detaylı Bilgi</a>
                 <button class="btn-cv btn-cv--outline btn-list-toggle js-watchlist" type="button" data-bind="movieId:id">
-                    <i class="bi bi-plus-lg"></i><span class="label-off">Add to My List</span><span class="label-on">In My List</span>
+                    <i class="bi bi-plus-lg"></i><span class="label-off">Listeye Ekle</span><span class="label-on">Listeye Ekle</span>
                 </button>
             </div>
         </div>

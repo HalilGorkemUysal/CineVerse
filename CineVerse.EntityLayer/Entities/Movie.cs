@@ -7,6 +7,7 @@
         public string MovieOriginalTitle { get; set; }
         public string MovieSlug { get; set; }
         public string MovieDescription { get; set; }
+        public string? MovieShortDescription { get; set; }
         public string MovieTagline { get; set; }
         public string MoviePosterUrl { get; set; }
         public string MovieCoverImageUrl { get; set; }

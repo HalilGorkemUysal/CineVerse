@@ -234,6 +234,9 @@ namespace CineVerse.DataAccessLayer.Migrations
                     b.Property<DateTime>("MovieReleaseDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("MovieShortDescription")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("MovieSlug")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
