@@ -53,8 +53,8 @@
                         </div>
                         <p class="hero-desc">@movie.MovieDescription</p>
                         <div class="hero-actions">
-                            <button class="btn-cv btn-cv--primary js-play" type="button" data-movie-id="@movie.MovieId"><i class="bi bi-play-fill"></i>Şimdi İzle</button>
-                            <button class="btn-cv btn-cv--glass js-preview" type="button" data-movie-id="@movie.MovieId"><i class="bi bi-info-circle"></i>Detaylı Bilgi</button>
+                            <a class="btn-cv btn-cv--primary" href="/Movie/MovieDetail/@movie.MovieId"><i class="bi bi-play-fill"></i>Şimdi İzle</a>
+                            <a class="btn-cv btn-cv--glass" href="/Movie/MovieDetail/@movie.MovieId"><i class="bi bi-info-circle"></i>Detaylı Bilgi</a>
                             <button class="btn-icon-circle js-watchlist" type="button" data-movie-id="@movie.MovieId" aria-label="Add @title to My List"><i class="bi bi-plus-lg"></i></button>
                         </div>
                     </div>
