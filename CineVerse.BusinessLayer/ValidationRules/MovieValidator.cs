@@ -72,6 +72,11 @@ namespace CineVerse.BusinessLayer.ValidationRules
                 .When(x => !x.MovieIsTrending)
                 .WithMessage("Trend sırası girmek için Trend seçeneği açık olmalıdır.");
 
+            RuleFor(x => x.MovieTrendingOrder)
+                .NotNull()
+                .When(x => x.MovieIsTrending)
+                .WithMessage("Film trend olarak işaretliyse trend sırası girilmelidir.");
+
             RuleFor(x => x.MovieWeeklyTop10Order)
                 .InclusiveBetween(1, 10)
                 .WithMessage("Haftalık sıra 1 ile 10 arasında olmalıdır.");
@@ -80,6 +85,11 @@ namespace CineVerse.BusinessLayer.ValidationRules
                 .Null()
                 .When(x => !x.MovieIsWeeklyTop10)
                 .WithMessage("Haftalık sıra girmek için Haftanın Top 10'u seçeneği açık olmalıdır.");
+
+            RuleFor(x => x.MovieWeeklyTop10Order)
+                .NotNull()
+                .When(x => x.MovieIsWeeklyTop10)
+                .WithMessage("Film Haftanın Top 10'unda ise haftalık sıra girilmelidir.");
 
             RuleFor(x => x.MovieShortDescription)
                 .MaximumLength(200).WithMessage("Kısa açıklama en fazla 200 karakter olabilir.");

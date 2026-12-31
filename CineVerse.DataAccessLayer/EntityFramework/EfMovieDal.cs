@@ -95,7 +95,7 @@ namespace CineVerse.DataAccessLayer.EntityFramework
 
         public List<Movie> GetTrendingMoviesWithGenres()
         {
-            return _context.Movies.Where(x => x.MovieStatus == true && x.MovieIsTrending == true)
+            return _context.Movies.Where(x => x.MovieStatus == true && x.MovieIsTrending == true && x.MovieTrendingOrder != null)
                 .Include(x => x.Genre)
                 .OrderBy(x => x.MovieTrendingOrder)
                 .Take(10)
