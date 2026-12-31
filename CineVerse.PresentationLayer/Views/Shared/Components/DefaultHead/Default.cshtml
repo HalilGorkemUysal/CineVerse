@@ -5728,6 +5728,44 @@
         margin: .15rem 0 0;
     }
 
+    .cast-card__role {
+        font-size: .8rem;
+        color: var(--cv-text-2);
+        margin: .15rem 0 0;
+    }
+
+    /* ↓↓ BURADAN İTİBAREN YENİ ↓↓ */
+    .cast-card--lead .cast-card__portrait::after {
+        border: 2px solid var(--cv-gold);
+        border-radius: inherit;
+        background: linear-gradient(0deg, rgba(245, 197, 24, .3), transparent 45%);
+    }
+
+    .cast-card--lead .cast-card__portrait img {
+        filter: none;
+    }
+
+    .cast-card--lead .cast-card__role {
+        color: var(--cv-gold);
+    }
+
+    .cast-card__lead {
+        position: absolute;
+        left: .6rem;
+        bottom: .6rem;
+        z-index: 3;
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        padding: .25rem .55rem;
+        border-radius: 999px;
+        background: var(--cv-gold);
+        color: #121621;
+        font-size: .7rem;
+        font-weight: 700;
+    }
+    /* ↑↑ YENİ KISIM BİTTİ ↑↑ */
+
     .cast-empty {
         padding: 2rem;
         border-radius: var(--cv-radius-lg);
@@ -5819,6 +5857,227 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
         margin-bottom: 12px;
+    }
+
+    /* Oyuncu ve yönetmen penceresi */
+    .crew-card--featured {
+        position: relative;
+    }
+
+    .person-open {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        padding: 0;
+        border: 0;
+        border-radius: var(--cv-radius-lg);
+        background: transparent;
+        cursor: pointer;
+    }
+
+        .person-open:focus-visible {
+            outline: 2px solid var(--cv-accent);
+            outline-offset: 3px;
+        }
+
+    .person-body {
+        padding: 1.75rem;
+    }
+
+    .person-close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        z-index: 3;
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+        background: rgba(8, 11, 18, .8);
+    }
+
+    .person-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 1.75rem;
+    }
+
+    .person-photo {
+        position: relative;
+        flex: 0 0 auto;
+        width: 190px;
+        aspect-ratio: 3 / 4;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border-radius: var(--cv-radius-lg);
+        background: radial-gradient(circle at 40% 30%, hsl(var(--hue, 220) 40% 36%), #151a26);
+        font-family: var(--cv-font-display);
+        font-size: 2.6rem;
+        font-weight: 700;
+    }
+
+        .person-photo img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 20%;
+        }
+
+    .person-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .person-role {
+        margin: 0 3rem .2rem 0;
+        font-size: .85rem;
+        font-weight: 600;
+        color: var(--cv-accent);
+    }
+
+    .person-name {
+        margin: 0 3rem .8rem 0;
+        font-family: var(--cv-font-display);
+        font-size: clamp(1.6rem, 3vw, 2.2rem);
+        font-weight: 800;
+        line-height: 1.1;
+    }
+
+    .person-bio {
+        margin: 0 0 1.2rem;
+        line-height: 1.7;
+        color: rgba(255, 255, 255, .84);
+    }
+
+    .person-facts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .8rem 1.25rem;
+        margin: 0;
+    }
+
+        .person-facts dt {
+            font-size: .78rem;
+            font-weight: 500;
+            color: var(--cv-text-2);
+        }
+
+        .person-facts dd {
+            margin: 0;
+            font-size: .95rem;
+            font-weight: 600;
+        }
+
+    .person-title {
+        margin: 1.75rem 0 .9rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--cv-border);
+        font-family: var(--cv-font-display);
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+
+        .person-title span {
+            margin-left: .3rem;
+            font-weight: 500;
+            color: var(--cv-text-2);
+        }
+
+    .person-films,
+    .person-awards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+        gap: .75rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .person-film {
+        display: flex;
+        gap: .9rem;
+        height: 100%;
+        padding: .7rem;
+        border: 1px solid var(--cv-border);
+        border-radius: var(--cv-radius-lg);
+        background: var(--cv-card);
+        transition: border-color .2s;
+    }
+
+        .person-film:hover,
+        .person-film:focus-visible {
+            border-color: var(--cv-accent);
+        }
+
+        .person-film img {
+            flex: 0 0 auto;
+            width: 64px;
+            height: 96px;
+            object-fit: cover;
+            border-radius: var(--cv-radius);
+            background: #151a26;
+        }
+
+        .person-film > span {
+            min-width: 0;
+        }
+
+        .person-film strong,
+        .person-film small,
+        .person-awards strong,
+        .person-awards small {
+            display: block;
+        }
+
+        .person-film strong,
+        .person-awards strong {
+            font-size: .95rem;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .person-film small,
+        .person-awards small {
+            margin-top: .2rem;
+            font-size: .82rem;
+            line-height: 1.45;
+            color: var(--cv-text-2);
+        }
+
+        .person-film i,
+        .person-awards i {
+            color: var(--cv-gold);
+        }
+
+    .person-awards li {
+        display: flex;
+        gap: .8rem;
+        padding: .8rem .9rem;
+        border: 1px solid rgba(245, 197, 24, .28);
+        border-radius: var(--cv-radius-lg);
+        background: rgba(245, 197, 24, .05);
+    }
+
+    .person-empty {
+        margin: 0;
+        color: var(--cv-text-2);
+    }
+
+    @@media (max-width: 767.98px) {
+        .person-body {
+            padding: 1.25rem;
+        }
+
+        .person-head {
+            flex-direction: column;
+            gap: 1.1rem;
+        }
+
+        .person-photo {
+            width: 140px;
+        }
     }
 
     .full-cast-grid {

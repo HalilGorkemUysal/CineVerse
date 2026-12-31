@@ -23,21 +23,63 @@ namespace CineVerse.DataAccessLayer.EntityFramework
             return _context.Movies.Include(x => x.Genre).ToList();
         }
 
+        //public List<Movie> GetMovieWithGenresandAwardsAndActorsAndDirectorsById(int id)
+        //{
+        //    var values = _context.Movies.Where(x => x.MovieId == id)
+        //        .Include(x => x.Genre)
+        //        .Include(x => x.MovieActors)
+        //            .ThenInclude(y => y.Actor)
+        //        .Include(x => x.MovieAwards)
+        //            .ThenInclude(y => y.Actor)
+        //        .Include(x => x.MovieAwards)
+        //            .ThenInclude(y => y.Award)
+        //        .Include(x => x.MovieAwards)
+        //            .ThenInclude(y => y.Director)
+        //        .Include(x => x.MovieDirectors)
+        //            .ThenInclude(y => y.Director)
+        //        .AsNoTracking()
+        //        .ToList();
+
+        //    return values;
+        //}
         public List<Movie> GetMovieWithGenresandAwardsAndActorsAndDirectorsById(int id)
         {
             var values = _context.Movies.Where(x => x.MovieId == id)
                 .Include(x => x.Genre)
-                .Include(x => x.MovieActors)
-                    .ThenInclude(y => y.Actor)
                 .Include(x => x.MovieAwards)
                     .ThenInclude(y => y.Actor)
                 .Include(x => x.MovieAwards)
                     .ThenInclude(y => y.Award)
                 .Include(x => x.MovieAwards)
                     .ThenInclude(y => y.Director)
+                // Oyuncunun filmleri ve ödülleri
+                .Include(x => x.MovieActors)
+                    .ThenInclude(y => y.Actor)
+                        .ThenInclude(z => z.MovieActors)
+                            .ThenInclude(t => t.Movie)
+                .Include(x => x.MovieActors)
+                    .ThenInclude(y => y.Actor)
+                        .ThenInclude(z => z.MovieAwards)
+                            .ThenInclude(t => t.Award)
+                .Include(x => x.MovieActors)
+                    .ThenInclude(y => y.Actor)
+                        .ThenInclude(z => z.MovieAwards)
+                            .ThenInclude(t => t.Movie)
+                // Yönetmenin filmleri ve ödülleri
                 .Include(x => x.MovieDirectors)
                     .ThenInclude(y => y.Director)
-                .AsNoTracking()
+                        .ThenInclude(z => z.MovieDirectors)
+                            .ThenInclude(t => t.Movie)
+                .Include(x => x.MovieDirectors)
+                    .ThenInclude(y => y.Director)
+                        .ThenInclude(z => z.MovieAwards)
+                            .ThenInclude(t => t.Award)
+                .Include(x => x.MovieDirectors)
+                    .ThenInclude(y => y.Director)
+                        .ThenInclude(z => z.MovieAwards)
+                            .ThenInclude(t => t.Movie)
+                .AsNoTrackingWithIdentityResolution()
+                .AsSplitQuery()
                 .ToList();
 
             return values;

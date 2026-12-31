@@ -1,0 +1,154 @@
+﻿@using System.Globalization
+@model CineVerse.EntityLayer.Entities.Movie
+@{
+    var tr = new CultureInfo("tr-TR");
+
+    string Title(CineVerse.EntityLayer.Entities.Movie movie) => string.IsNullOrWhiteSpace(movie.MovieOriginalTitle) ? movie.MovieTitle : movie.MovieOriginalTitle;
+    string Initials(string? name, string? surname) => $"{name?.FirstOrDefault()}{surname?.FirstOrDefault()}".Replace("\0", "");
+
+    // Kişi vefat ettiyse yaş ölüm tarihine, yaşıyorsa bugüne göre hesaplanır
+    string AgeText(DateTime birth, DateTime? death)
+    {
+        var end = (death ?? DateTime.Today).Date;
+        var age = end.Year - birth.Year;
+        if (birth.Date > end.AddYears(-age)) age--;
+        return death == null ? $"{age} yaşında" : $"{age} yaşında vefat etti";
+    }
+
+    var actors = Model.MovieActors.OrderBy(x => x.CastOrder).Select(x => x.Actor).DistinctBy(x => x.ActorId).Select(x => new
+    {
+        ModalId = $"actorModal-{x.ActorId}",
+        Role = "Oyuncu",
+        FilmsTitle = "Rol Aldığı Filmler",
+        Name = $"{x.ActorName} {x.ActorSurname}",
+        Initials = Initials(x.ActorName, x.ActorSurname),
+        Hue = x.ActorId * 47 % 360,
+        Image = x.ActorImageUrl,
+        Biography = x.ActorBiography,
+        BirthDate = x.ActorBirthDate,
+        DeathDate = x.ActorDeathDate,
+        BirthPlace = x.ActorBirthPlace,
+        Nationality = x.ActorNationality,
+        Films = x.MovieActors.Where(y => y.Movie.MovieStatus)
+            .Select(y => new { y.Movie, Text = $"{y.CharacterName} · {(y.IsLeadingRole ? "Başrol" : "Yardımcı Rol")}" })
+            .OrderByDescending(y => y.Movie.MovieReleaseDate).ToList(),
+        Awards = x.MovieAwards.OrderByDescending(y => y.AwardYear).ToList()
+    });
+
+    var directors = Model.MovieDirectors.Select(x => x.Director).DistinctBy(x => x.DirectorId).Select(x => new
+    {
+        ModalId = $"directorModal-{x.DirectorId}",
+        Role = "Yönetmen",
+        FilmsTitle = "Yönettiği Filmler",
+        Name = $"{x.FirstName} {x.LastName}",
+        Initials = Initials(x.FirstName, x.LastName),
+        Hue = x.DirectorId * 47 % 360,
+        Image = x.ImageUrl,
+        Biography = x.Biography,
+        BirthDate = x.BirthDate,
+        DeathDate = x.DeathDate,
+        BirthPlace = "",
+        Nationality = "",
+        Films = x.MovieDirectors.Where(y => y.Movie.MovieStatus)
+            .Select(y => new { y.Movie, Text = "" })
+            .OrderByDescending(y => y.Movie.MovieReleaseDate).ToList(),
+        Awards = x.MovieAwards.OrderByDescending(y => y.AwardYear).ToList()
+    });
+}
+
+@foreach (var person in actors.Concat(directors))
+{
+    <div class="modal fade cv-modal" id="@person.ModalId" tabindex="-1" aria-label="@person.Name" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <button type="button" class="round-btn person-close" data-bs-dismiss="modal" aria-label="Kapat"><i class="bi bi-x-lg"></i></button>
+                <div class="modal-body person-body">
+                    <div class="person-head">
+                        <div class="person-photo" style="--hue: @person.Hue">
+                            @person.Initials
+                            @if (!string.IsNullOrWhiteSpace(person.Image))
+                            {
+                                <img loading="lazy" src="@person.Image" alt="@person.Name" onerror="this.remove()">
+                            }
+                        </div>
+                        <div class="person-info">
+                            <p class="person-role">@person.Role</p>
+                            <h2 class="person-name">@person.Name</h2>
+                            @if (!string.IsNullOrWhiteSpace(person.Biography))
+                            {
+                                <p class="person-bio">@person.Biography</p>
+                            }
+                            <dl class="person-facts">
+                                @if (person.BirthDate != null)
+                                {
+                                    <div><dt>Doğum Tarihi</dt><dd>@person.BirthDate.Value.ToString("d MMMM yyyy", tr)</dd></div>
+                                }
+                                @if (person.DeathDate != null)
+                                {
+                                    <div><dt>Ölüm Tarihi</dt><dd>@person.DeathDate.Value.ToString("d MMMM yyyy", tr)</dd></div>
+                                }
+                                @if (person.BirthDate != null)
+                                {
+                                    <div><dt>Yaş</dt><dd>@AgeText(person.BirthDate.Value, person.DeathDate)</dd></div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(person.BirthPlace))
+                                {
+                                    <div><dt>Doğum Yeri</dt><dd>@person.BirthPlace</dd></div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(person.Nationality))
+                                {
+                                    <div><dt>Uyruk</dt><dd>@person.Nationality</dd></div>
+                                }
+                            </dl>
+                        </div>
+                    </div>
+
+                    <h3 class="person-title">@person.FilmsTitle <span>@person.Films.Count</span></h3>
+                    <ul class="person-films">
+                        @foreach (var film in person.Films)
+                        {
+                            <li>
+                                <a class="person-film" href="/Movie/MovieDetail/@film.Movie.MovieId">
+                                    <img loading="lazy" src="@film.Movie.MoviePosterUrl" alt="">
+                                    <span>
+                                        <strong>@Title(film.Movie)</strong>
+                                        @if (Title(film.Movie) != film.Movie.MovieTitle)
+                                        {
+                                            <small>@film.Movie.MovieTitle</small>
+                                        }
+                                        <small>@film.Movie.MovieReleaseDate.Year · <i class="bi bi-star-fill"></i> @film.Movie.MovieImdbRating.ToString("0.0", CultureInfo.InvariantCulture)</small>
+                                        @if (film.Text != "")
+                                        {
+                                            <small>@film.Text</small>
+                                        }
+                                    </span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+                    <h3 class="person-title">Aldığı Ödüller <span>@person.Awards.Count</span></h3>
+                    @if (person.Awards.Any())
+                    {
+                        <ul class="person-awards">
+                            @foreach (var item in person.Awards)
+                            {
+                                <li>
+                                    <i class="bi bi-trophy-fill" aria-hidden="true"></i>
+                                    <span>
+                                        <strong>@item.Award.AwardName</strong>
+                                        <small>@Title(item.Movie)@(item.AwardYear != null ? $" · {item.AwardYear}" : "")</small>
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="person-empty">Kayıtlı ödül bulunmuyor.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

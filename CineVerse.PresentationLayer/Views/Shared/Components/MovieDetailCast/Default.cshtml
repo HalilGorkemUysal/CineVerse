@@ -31,15 +31,20 @@
         {
             <div class="content-row row--cast" id="castRow">
                 <div class="content-row__track" id="castTrack">
-                    @foreach (var item in actors.Take(8))
+                    @foreach (var item in actors)
                     {
-                        <article class="cast-card">
+                        <article class="cast-card @(item.IsLeadingRole ? "cast-card--lead" : "")">
                             <div class="cast-card__portrait" style="--hue: @(item.ActorId * 47 % 360)">
                                 <span class="cast-card__initials" aria-hidden="true">@Initials(item.Actor.ActorName, item.Actor.ActorSurname)</span>
                                 <img loading="lazy" src="@item.Actor.ActorImageUrl" alt="@item.Actor.ActorName @item.Actor.ActorSurname" onerror="this.remove()">
+                                @if (item.IsLeadingRole)
+                                {
+                                    <span class="cast-card__lead"><i class="bi bi-star-fill"></i>Başrol</span>
+                                }
                             </div>
                             <h3 class="cast-card__name">@item.Actor.ActorName @item.Actor.ActorSurname</h3>
                             <p class="cast-card__role">@item.CharacterName</p>
+                            <button type="button" class="person-open" data-bs-toggle="modal" data-bs-target="#actorModal-@item.ActorId" aria-label="@item.Actor.ActorName @item.Actor.ActorSurname"></button>
                         </article>
                     }
                 </div>
@@ -65,13 +70,18 @@
                     <div class="full-cast-grid" id="fullCastGrid">
                         @foreach (var item in actors)
                         {
-                            <article class="cast-card">
+                            <article class="cast-card @(item.IsLeadingRole ? "cast-card--lead" : "")">
                                 <div class="cast-card__portrait" style="--hue: @(item.ActorId * 47 % 360)">
                                     <span class="cast-card__initials" aria-hidden="true">@Initials(item.Actor.ActorName, item.Actor.ActorSurname)</span>
                                     <img loading="lazy" src="@item.Actor.ActorImageUrl" alt="@item.Actor.ActorName @item.Actor.ActorSurname" onerror="this.remove()">
+                                    @if (item.IsLeadingRole)
+                                    {
+                                        <span class="cast-card__lead"><i class="bi bi-star-fill"></i>Başrol</span>
+                                    }
                                 </div>
                                 <h3 class="cast-card__name">@item.Actor.ActorName @item.Actor.ActorSurname</h3>
                                 <p class="cast-card__role">@item.CharacterName</p>
+                                <button type="button" class="person-open" data-bs-toggle="modal" data-bs-target="#actorModal-@item.ActorId" aria-label="@item.Actor.ActorName @item.Actor.ActorSurname"></button>
                             </article>
                         }
                     </div>

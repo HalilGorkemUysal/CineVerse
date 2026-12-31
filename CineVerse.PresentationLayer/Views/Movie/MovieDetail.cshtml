@@ -26,7 +26,7 @@ else
 
         @await Component.InvokeAsync("MovieDetailNavigation")
 
-        @await Component.InvokeAsync("MovieDetailOverview",new {movie = Model})
+        @await Component.InvokeAsync("MovieDetailOverview", new { movie = Model })
 
         @await Component.InvokeAsync("MovieDetailCast", new { movie = Model })
 
@@ -43,4 +43,6 @@ else
 
     <partial name="_MovieDetailModalsPartial" model="Model" />
     <partial name="_MovieDetailScriptPartial" />
+
+    <partial name="_PersonModalsPartial" model="Model" />
 }
