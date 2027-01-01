@@ -282,6 +282,7 @@
         var fullName = $"{actor.ActorName} {actor.ActorSurname}";
         var age = CalculateAge(actor.ActorBirthDate, actor.ActorDeathDate);
         var roles = actor.MovieActors.OrderByDescending(x => x.Movie.MovieReleaseDate).ToList();
+        var awards = actor.MovieAwards.OrderByDescending(x => x.AwardYear).ToList();
         var leadCount = roles.Count(x => x.IsLeadingRole);
         var averageImdb = roles.Any() ? roles.Average(x => x.Movie.MovieImdbRating) : 0m;
 
@@ -294,6 +295,8 @@
             </div>
             <div class="page-header__actions">
                 <a class="ad-btn" href="/Admin/AdminMovie/MovieList/"><i class="bi bi-arrow-left"></i>Filmlere Dön</a>
+
+                <a class="ad-btn ad-btn--primary" href="/Admin/AdminActor/UpdateActor/@actor.ActorId"><i class="bi bi-pencil"></i>Güncelle</a>
             </div>
         </section>
 
@@ -464,6 +467,69 @@
                         <div class="empty-state__icon"><i class="bi bi-film"></i></div>
                         <h3>Henüz Film Yok</h3>
                         <p>Bu oyuncu hiçbir filme eklenmemiş.</p>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <!-- Ödüller -->
+        <section class="ad-card table-card" aria-labelledby="awardsTitle" style="margin-top: 1.5rem">
+            <div class="table-card__head">
+                <div>
+                    <h2 class="table-card__title" id="awardsTitle">Aldığı Ödüller</h2>
+                    <p class="table-card__subtitle">Ödülü aldığı filmin sayfası için satıra tıklayın.</p>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                @if (awards.Any())
+                {
+                    <table class="ad-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Ödül</th>
+                                <th scope="col">Ödülü Aldığı Film</th>
+                                <th scope="col">Ödül Yılı</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in awards)
+                            {
+                                var movie = item.Movie;
+                                var hasOriginal = !string.IsNullOrWhiteSpace(movie.MovieOriginalTitle) && movie.MovieOriginalTitle != movie.MovieTitle;
+
+                                <tr class="clickable-row" data-href="/Admin/AdminMovie/MovieDetail/@item.MovieId">
+                                    <td><span class="imdb-cell"><i class="bi bi-trophy-fill"></i>@item.Award.AwardName</span></td>
+                                    <td>
+                                        <div class="movie-cell">
+                                            <span class="movie-thumb">
+                                                @Initial(movie.MovieTitle)
+                                                @if (!string.IsNullOrWhiteSpace(movie.MoviePosterUrl))
+                                                {
+                                                    <img src="@movie.MoviePosterUrl" alt="" loading="lazy" onerror="this.remove()">
+                                                }
+                                            </span>
+                                            <div>
+                                                <span class="movie-cell__title">@(hasOriginal ? movie.MovieOriginalTitle : movie.MovieTitle)</span>
+                                                @if (hasOriginal)
+                                                {
+                                                    <span class="movie-cell__meta">@movie.MovieTitle</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>@(item.AwardYear?.ToString() ?? "—")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <div class="empty-state__icon"><i class="bi bi-trophy"></i></div>
+                        <h3>Henüz Ödül Yok</h3>
+                        <p>Bu oyuncuya kayıtlı bir ödül bulunmuyor.</p>
                     </div>
                 }
             </div>

@@ -1,0 +1,439 @@
+﻿@using System.Globalization
+@model List<CineVerse.EntityLayer.Entities.Actor>
+@{
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+    var actors = (Model ?? new List<CineVerse.EntityLayer.Entities.Actor>())
+        .OrderBy(x => x.ActorName, StringComparer.Create(tr, true))
+        .ThenBy(x => x.ActorSurname, StringComparer.Create(tr, true))
+        .ToList();
+
+    var totalCount = actors.Count;
+    var movieCount = actors.SelectMany(x => x.MovieActors).Select(x => x.MovieId).Distinct().Count();
+    // Birlikte kazanılan ödül tek ödül sayılır
+    var awardCount = actors.SelectMany(x => x.MovieAwards).Select(x => new { x.AwardId, x.MovieId, x.AwardYear }).Distinct().Count();
+    var awardedCount = actors.Count(x => x.MovieAwards.Any());
+
+    string Initial(string value) => string.IsNullOrWhiteSpace(value) ? "?" : value.Substring(0, 1).ToUpper(tr);
+    string SearchText(string value) => value.ToLower(tr).Replace('ı', 'i');
+
+    // Oyuncu vefat ettiyse yaş ölüm tarihine, yaşıyorsa bugüne göre hesaplanır
+    string AgeText(DateTime birth, DateTime? death)
+    {
+        var end = (death ?? DateTime.Today).Date;
+        var age = end.Year - birth.Year;
+        if (birth.Date > end.AddYears(-age)) age--;
+        return death == null ? $"{age} yaşında" : $"{age} yaşında vefat etti";
+    }
+}
+
+<style>
+    .actor-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+        gap: 1.25rem;
+        padding: 1.25rem;
+    }
+
+    .actor-card {
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+        min-width: 0;
+        padding: 1.25rem;
+        border: 1px solid var(--ad-border);
+        border-radius: var(--ad-radius);
+        background: var(--ad-content);
+        color: inherit;
+        text-decoration: none;
+        transition: border-color .15s, transform .15s;
+    }
+
+        .actor-card:hover,
+        .actor-card:focus-visible {
+            border-color: var(--ad-accent);
+            transform: translateY(-2px);
+            color: inherit;
+        }
+
+        .actor-card[hidden] {
+            display: none;
+        }
+
+    .actor-card__head {
+        display: flex;
+        gap: 1.1rem;
+        min-width: 0;
+    }
+
+    .actor-photo {
+        position: relative;
+        width: 104px;
+        height: 140px;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 10px;
+        border: 1px solid var(--ad-border);
+        background: linear-gradient(145deg, rgba(229, 9, 70, .25), #151a26);
+        font-family: var(--ad-font-display);
+        font-size: 2rem;
+        font-weight: 700;
+        color: rgba(255, 255, 255, .7);
+    }
+
+        .actor-photo img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 20%;
+        }
+
+    .actor-card__info {
+        min-width: 0;
+    }
+
+    .actor-card__name {
+        margin: 0 0 .5rem;
+        font-size: 1.2rem;
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -.01em;
+        overflow-wrap: anywhere;
+    }
+
+    .actor-dates {
+        display: grid;
+        gap: .25rem;
+        margin: 0 0 .7rem;
+        padding: 0;
+        list-style: none;
+        font-size: .82rem;
+        color: var(--ad-text-2);
+    }
+
+        .actor-dates i {
+            margin-right: .4rem;
+            color: var(--ad-text-3);
+        }
+
+    .actor-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .35rem;
+    }
+
+    .mini-badge,
+    .flag-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        height: 22px;
+        padding: 0 .5rem;
+        font-size: .7rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .mini-badge {
+        border-radius: 5px;
+        border: 1px solid var(--ad-border);
+        color: var(--ad-text-2);
+    }
+
+    .flag-chip {
+        border-radius: 20px;
+        color: #fcd34d;
+        background: rgba(245, 158, 11, .1);
+        border: 1px solid rgba(245, 158, 11, .3);
+    }
+
+    .actor-card__bio {
+        margin: 0;
+        font-size: .88rem;
+        line-height: 1.6;
+        color: var(--ad-text-2);
+        white-space: pre-line;
+    }
+
+    .actor-pagination {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .35rem;
+    }
+
+        .actor-pagination button {
+            min-width: 36px;
+            height: 36px;
+            padding: 0 .6rem;
+            border: 1px solid var(--ad-border);
+            border-radius: 8px;
+            background: var(--ad-content);
+            color: var(--ad-text-2);
+            font-size: .84rem;
+            font-weight: 600;
+            transition: border-color .15s, color .15s;
+        }
+
+            .actor-pagination button:hover:not(:disabled),
+            .actor-pagination button:focus-visible {
+                border-color: var(--ad-accent);
+                color: #fff;
+            }
+
+            .actor-pagination button:disabled {
+                opacity: .4;
+                cursor: not-allowed;
+            }
+
+            .actor-pagination button.is-active {
+                background: var(--ad-accent);
+                border-color: var(--ad-accent);
+                color: #fff;
+            }
+
+        .actor-pagination span {
+            padding: 0 .2rem;
+            color: var(--ad-text-3);
+        }
+
+    .actor-no-results {
+        padding: 2.5rem 1rem;
+        text-align: center;
+        color: var(--ad-text-2);
+    }
+</style>
+
+<main class="admin-content" id="adminContent" tabindex="-1">
+
+    <!-- Sayfa başlığı -->
+    <section class="page-header" aria-labelledby="pageTitle">
+        <div>
+            <span class="page-header__eyebrow"><i class="bi bi-people"></i>İçerik Yönetimi</span>
+            <h1 id="pageTitle">Oyuncular</h1>
+            <p>Kayıtlı oyuncuları görüntüleyin.</p>
+        </div>
+        <div class="page-header__actions">
+            <a class="ad-btn ad-btn--primary" href="/Admin/AdminActor/CreateActor/"><i class="bi bi-plus-lg"></i>Yeni Oyuncu Ekle</a>
+        </div>
+    </section>
+
+    <!-- Özet kartları -->
+    <section class="stats-grid" aria-label="Oyuncu istatistikleri">
+        <article class="ad-card stat-card">
+            <span class="stat-card__icon tone-accent"><i class="bi bi-people"></i></span>
+            <div class="stat-card__body">
+                <span class="stat-card__label">Toplam Oyuncu</span>
+                <div class="stat-card__value"><span>@totalCount</span></div>
+            </div>
+        </article>
+        <article class="ad-card stat-card">
+            <span class="stat-card__icon tone-info"><i class="bi bi-film"></i></span>
+            <div class="stat-card__body">
+                <span class="stat-card__label">Oynadıkları Film</span>
+                <div class="stat-card__value"><span>@movieCount</span></div>
+            </div>
+        </article>
+        <article class="ad-card stat-card">
+            <span class="stat-card__icon tone-warning"><i class="bi bi-trophy"></i></span>
+            <div class="stat-card__body">
+                <span class="stat-card__label">Aldıkları Ödül</span>
+                <div class="stat-card__value"><span>@awardCount</span></div>
+            </div>
+        </article>
+        <article class="ad-card stat-card">
+            <span class="stat-card__icon tone-success"><i class="bi bi-award"></i></span>
+            <div class="stat-card__body">
+                <span class="stat-card__label">Ödüllü Oyuncu</span>
+                <div class="stat-card__value"><span>@awardedCount</span></div>
+            </div>
+        </article>
+    </section>
+
+    <section class="ad-card table-card" aria-labelledby="listTitle">
+        <div class="table-card__head">
+            <div>
+                <h2 class="table-card__title" id="listTitle">Tüm Oyuncular</h2>
+                <p class="table-card__subtitle">Filmlerini ve ödüllerini görmek için oyuncunun kartına tıklayın.</p>
+            </div>
+        </div>
+
+        @if (actors.Any())
+        {
+            <div class="table-toolbar" role="search" aria-label="Oyuncuları filtrele">
+                <div class="toolbar-search">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <label class="visually-hidden" for="actorSearch">Oyuncu veya film adı ile ara</label>
+                    <input class="ad-input" type="search" id="actorSearch" placeholder="Oyuncu veya film adı ile ara…" autocomplete="off">
+                </div>
+                <div class="toolbar-field">
+                    <label for="actorFilter">Göster</label>
+                    <select class="ad-select" id="actorFilter">
+                        <option value="all">Tüm Oyuncular</option>
+                        <option value="awarded">Ödüllü Olanlar</option>
+                        <option value="deceased">Vefat Edenler</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="actor-grid" id="actorGrid">
+                @foreach (var actor in actors)
+                {
+                    var fullName = $"{actor.ActorName} {actor.ActorSurname}";
+                    var movies = actor.MovieActors
+                        .Where(x => x.Movie != null)
+                        .Select(x => x.Movie)
+                        .ToList();
+                    var actorAwardCount = actor.MovieAwards.Count;
+                    var searchText = SearchText(fullName + " " + string.Join(" ", movies.Select(x => x.MovieTitle + " " + x.MovieOriginalTitle)));
+                    var filterTags = (actorAwardCount > 0 ? "awarded " : "") + (actor.ActorDeathDate != null ? "deceased" : "");
+
+                    <a class="actor-card" href="/Admin/AdminActor/ActorDetail/@actor.ActorId" data-search="@searchText" data-filter="@filterTags">
+                        <div class="actor-card__head">
+                            <div class="actor-photo">
+                                @Initial(actor.ActorName)
+                                @if (!string.IsNullOrWhiteSpace(actor.ActorImageUrl))
+                                {
+                                    <img src="@actor.ActorImageUrl" alt="@fullName" loading="lazy" onerror="this.remove()">
+                                }
+                            </div>
+                            <div class="actor-card__info">
+                                <h3 class="actor-card__name">@fullName</h3>
+                                @if (actor.ActorBirthDate != null || actor.ActorDeathDate != null)
+                                {
+                                    <ul class="actor-dates">
+                                        @if (actor.ActorBirthDate != null)
+                                        {
+                                            <li><i class="bi bi-calendar-event" aria-hidden="true"></i>Doğum: @actor.ActorBirthDate.Value.ToString("d MMMM yyyy", tr)</li>
+                                        }
+                                        @if (actor.ActorDeathDate != null)
+                                        {
+                                            <li><i class="bi bi-calendar-x" aria-hidden="true"></i>Ölüm: @actor.ActorDeathDate.Value.ToString("d MMMM yyyy", tr)</li>
+                                        }
+                                        @if (actor.ActorBirthDate != null)
+                                        {
+                                            <li><i class="bi bi-person" aria-hidden="true"></i>@AgeText(actor.ActorBirthDate.Value, actor.ActorDeathDate)</li>
+                                        }
+                                    </ul>
+                                }
+                                <div class="actor-badges">
+                                    <span class="mini-badge"><i class="bi bi-film"></i>@movies.Count Film</span>
+                                    @if (actorAwardCount > 0)
+                                    {
+                                        <span class="flag-chip"><i class="bi bi-trophy-fill"></i>@actorAwardCount Ödül</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(actor.ActorBiography))
+                        {
+                            <p class="actor-card__bio">@actor.ActorBiography</p>
+                        }
+
+                    </a>
+                }
+            </div>
+
+            <div class="actor-no-results" id="actorNoResults" hidden>
+                <i class="bi bi-search d-block fs-4 mb-2"></i>Aramanızla eşleşen oyuncu bulunamadı.
+            </div>
+
+            <div class="table-footer">
+                <p class="table-info" id="actorInfo" aria-live="polite"></p>
+                <nav class="actor-pagination" id="actorPagination" aria-label="Oyuncu sayfaları"></nav>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="empty-state__icon"><i class="bi bi-people"></i></div>
+                <h3>Henüz Oyuncu Yok</h3>
+                <p>Kayıtlı oyuncu bulunmuyor.</p>
+            </div>
+        }
+    </section>
+</main>
+
+<script>
+    (function () {
+        const grid = document.getElementById('actorGrid');
+        if (!grid) return;
+
+        const pageSize = 24; // Bir sayfada gösterilecek oyuncu sayısı
+        const cards = Array.from(grid.querySelectorAll('.actor-card'));
+        const search = document.getElementById('actorSearch');
+        const filter = document.getElementById('actorFilter');
+        const info = document.getElementById('actorInfo');
+        const pagination = document.getElementById('actorPagination');
+        let currentPage = 1;
+
+        // ----- Arama ve filtreye uyan kartlar -----
+        function getMatches() {
+            const q = search.value.trim().toLocaleLowerCase('tr-TR').replace(/ı/g, 'i');
+            const f = filter.value;
+
+            return cards.filter(function (card) {
+                const matchText = !q || card.dataset.search.includes(q);
+                const matchFilter = f === 'all' || card.dataset.filter.split(' ').includes(f);
+                return matchText && matchFilter;
+            });
+        }
+
+        // ----- Sayfa düğmeleri: ilk, son ve bulunulan sayfanın çevresi -----
+        function renderPagination(pageCount) {
+            if (pageCount <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let html = `<button type="button" data-page="${currentPage - 1}" aria-label="Önceki sayfa" ${currentPage === 1 ? 'disabled' : ''}><i class="bi bi-chevron-left"></i></button>`;
+            let last = 0;
+            for (let i = 1; i <= pageCount; i++) {
+                if (i !== 1 && i !== pageCount && Math.abs(i - currentPage) > 1) continue;
+                if (i - last > 1) html += '<span>…</span>';
+                html += `<button type="button" data-page="${i}" ${i === currentPage ? 'class="is-active" aria-current="page"' : ''}>${i}</button>`;
+                last = i;
+            }
+            html += `<button type="button" data-page="${currentPage + 1}" aria-label="Sonraki sayfa" ${currentPage === pageCount ? 'disabled' : ''}><i class="bi bi-chevron-right"></i></button>`;
+            pagination.innerHTML = html;
+        }
+
+        function render() {
+            const matches = getMatches();
+            const pageCount = Math.ceil(matches.length / pageSize);
+            const start = (currentPage - 1) * pageSize;
+            const pageCards = new Set(matches.slice(start, start + pageSize));
+
+            cards.forEach(function (card) { card.hidden = !pageCards.has(card); });
+            document.getElementById('actorNoResults').hidden = matches.length > 0;
+            info.innerHTML = matches.length
+                ? `<strong>${matches.length}</strong> oyuncudan <strong>${start + 1}-${start + pageCards.size}</strong> arası gösteriliyor`
+                : '';
+            renderPagination(pageCount);
+        }
+
+        // Arama veya filtre değişince ilk sayfaya dön
+        function resetAndRender() {
+            currentPage = 1;
+            render();
+        }
+
+        search.addEventListener('input', resetAndRender);
+        filter.addEventListener('change', resetAndRender);
+        pagination.addEventListener('click', function (e) {
+            const button = e.target.closest('button[data-page]');
+            if (!button) return;
+            currentPage = Number(button.dataset.page);
+            render();
+            grid.closest('.table-card').scrollIntoView();
+        });
+
+        render();
+    })();
+</script>

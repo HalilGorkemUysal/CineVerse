@@ -1,4 +1,6 @@
 ﻿using CineVerse.BusinessLayer.Abstract;
+using CineVerse.EntityLayer.Entities;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
@@ -13,8 +15,69 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
         }
         public IActionResult ActorDetail(int id)
         {
-            var value = _actorService.TGetActorWithMoviesById(id);
+            var value = _actorService.TGetActorWithMoviesAndAwardsById(id);
             return View(value);
+        }
+        public IActionResult ActorList()
+        {
+            var value = _actorService.TGetActorsWithMoviesAndAwards();
+            return View(value);
+        }
+
+        [HttpGet]
+        public IActionResult CreateActor()
+        {
+            return View(new Actor { ActorStatus = true });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult CreateActor(Actor actor)
+        {
+            try
+            {
+                _actorService.TInsert(actor);
+                return RedirectToAction("ActorList");
+            }
+            catch (ValidationException ex)
+            {
+                ModelState.Clear();
+                foreach (var error in ex.Errors)
+                {
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+                }
+                return View(actor);
+            }
+        }
+
+        [HttpGet]
+        public IActionResult UpdateActor(int id)
+        {
+            var value = _actorService.TGetActorWithMoviesAndAwardsById(id);
+            if (value == null)
+                return RedirectToAction("ActorList");
+
+            return View(value);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult UpdateActor(Actor actor)
+        {
+            try
+            {
+                _actorService.TUpdate(actor);
+                return RedirectToAction("ActorDetail", new { id = actor.ActorId });
+            }
+            catch (ValidationException ex)
+            {
+                ModelState.Clear();
+                foreach (var error in ex.Errors)
+                {
+                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+                }
+                return View(actor);
+            }
         }
     }
 }

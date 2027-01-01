@@ -18,11 +18,15 @@ namespace CineVerse.DataAccessLayer.EntityFramework
 
         }
 
-        public Actor GetActorWithMoviesById(int id)
+        public Actor GetActorWithMoviesAndAwardsById(int id)
         {
             var actor = _context.Actors.Where(x => x.ActorId == id)
                 .Include(x => x.MovieActors)
-                .ThenInclude(y => y.Movie)
+                    .ThenInclude(y => y.Movie)
+                .Include(x => x.MovieAwards)
+                    .ThenInclude(y => y.Movie)
+                .Include(x => x.MovieAwards)
+                    .ThenInclude(y => y.Award)
                 .AsNoTracking()
                 .FirstOrDefault();
 
@@ -38,6 +42,21 @@ namespace CineVerse.DataAccessLayer.EntityFramework
                 .ToList();
 
             return values;
+        }
+
+        public List<Actor> GetActorsWithMoviesAndAwards()
+        {
+            var actors = _context.Actors
+                .Include(x => x.MovieActors)
+                    .ThenInclude(y => y.Movie)
+                .Include(x => x.MovieAwards)
+                    .ThenInclude(y => y.Movie)
+                .Include(x => x.MovieAwards)
+                    .ThenInclude(y => y.Award)
+                .AsNoTracking()
+                .ToList();
+
+            return actors;
         }
 
     }

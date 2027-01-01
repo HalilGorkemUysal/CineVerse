@@ -1,6 +1,8 @@
 ﻿using CineVerse.BusinessLayer.Abstract;
+using CineVerse.BusinessLayer.ValidationRules;
 using CineVerse.DataAccessLayer.Abstract;
 using CineVerse.EntityLayer.Entities;
+using FluentValidation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,9 +15,11 @@ namespace CineVerse.BusinessLayer.Concrete
     public class ActorManager : IActorService
     {
         private readonly IActorDal _actorDal;
-        public ActorManager(IActorDal actorDal)
+        private readonly IValidator<Actor> _validator;
+        public ActorManager(IActorDal actorDal, IValidator<Actor> validator)
         {
             _actorDal = actorDal;
+            _validator = validator;
         }
         public void TDelete(Actor entity)
         {
@@ -34,9 +38,14 @@ namespace CineVerse.BusinessLayer.Concrete
             return _actorDal.GetActorsWithMovies();
         }
 
-        public Actor TGetActorWithMoviesById(int id)
+        public List<Actor> TGetActorsWithMoviesAndAwards()
         {
-            return _actorDal.GetActorWithMoviesById(id);
+            return _actorDal.GetActorsWithMoviesAndAwards();
+        }
+
+        public Actor TGetActorWithMoviesAndAwardsById(int id)
+        {
+            return _actorDal.GetActorWithMoviesAndAwardsById(id);
         }
 
         public List<Actor> TGetAll()
@@ -56,77 +65,14 @@ namespace CineVerse.BusinessLayer.Concrete
 
         public void TInsert(Actor entity)
         {
-            if (entity.ActorName != null && entity.ActorName.Length > 5 &&
-                entity.ActorBirthPlace != null && entity.ActorNationality != null)
-            {
-
-            }
-            else
-            {
-                //Hata mesajı
-            }
+            _validator.ValidateAndThrow(entity);
+            _actorDal.Insert(entity);
         }
 
         public void TUpdate(Actor entity)
         {
-            if (entity == null)
-            {
-                // Oyuncu bilgileri boş olamaz.
-            }
-            else if (entity.ActorId <= 0)
-            {
-                // Geçersiz oyuncu ID değeri.
-            }
-            else if (_actorDal.GetById(entity.ActorId) == null)
-            {
-                // Güncellenecek oyuncu bulunamadı.
-            }
-            else if (string.IsNullOrWhiteSpace(entity.ActorName))
-            {
-                // Oyuncu adı boş olamaz.
-            }
-            else if (entity.ActorName.Length < 2 ||
-                     entity.ActorName.Length > 50)
-            {
-                // Oyuncu adı 2-50 karakter arasında olmalıdır.
-            }
-            else if (string.IsNullOrWhiteSpace(entity.ActorSurname))
-            {
-                // Oyuncu soyadı boş olamaz.
-            }
-            else if (entity.ActorSurname.Length > 50)
-            {
-                // Oyuncu soyadı 50 karakteri geçemez.
-            }
-            else if (entity.ActorBirthDate > DateTime.Today)
-            {
-                // Doğum tarihi gelecekte olamaz.
-            }
-            else if (string.IsNullOrWhiteSpace(entity.ActorBirthPlace))
-            {
-                // Doğum yeri boş olamaz.
-            }
-            else if (string.IsNullOrWhiteSpace(entity.ActorNationality))
-            {
-                // Uyruk bilgisi boş olamaz.
-            }
-            else if (entity.ActorBiography != null &&
-                     entity.ActorBiography.Length > 2000)
-            {
-                // Biyografi 2000 karakteri geçemez.
-            }
-            else if (!string.IsNullOrWhiteSpace(entity.ActorImageUrl) &&
-                     (!Uri.TryCreate(entity.ActorImageUrl,
-                         UriKind.Absolute, out var uri) ||
-                      (uri.Scheme != Uri.UriSchemeHttp &&
-                       uri.Scheme != Uri.UriSchemeHttps)))
-            {
-                // Geçersiz görsel adresi.
-            }
-            else
-            {
-                _actorDal.Update(entity);
-            }
+            _validator.ValidateAndThrow(entity);
+            _actorDal.Update(entity);
         }
     }
 }
