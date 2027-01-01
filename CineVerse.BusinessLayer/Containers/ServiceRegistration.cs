@@ -43,6 +43,7 @@ namespace CineVerse.BusinessLayer.Containers
             services.AddScoped<IValidator<Award>, AwardValidator>();
             services.AddScoped<IValidator<Movie>, MovieValidator>();
             services.AddScoped<IValidator<Actor>, ActorValidator>();
+            services.AddScoped<IValidator<Director>, DirectorValidator>();
         }
     }
 }

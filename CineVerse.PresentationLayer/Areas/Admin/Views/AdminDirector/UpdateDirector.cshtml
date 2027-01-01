@@ -1,0 +1,263 @@
+﻿@model CineVerse.EntityLayer.Entities.Director
+@{
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+}
+
+<style>
+    .create-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+        gap: 1.25rem;
+        align-items: start;
+    }
+
+    .create-card {
+        padding: 1.4rem;
+    }
+
+    .create-card__head {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .create-card__icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        font-size: 1rem;
+        flex: 0 0 auto;
+    }
+
+    .create-card__title {
+        font-size: 1rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .ad-textarea {
+        width: 100%;
+        min-height: 130px;
+        padding: .7rem .8rem;
+        border-radius: var(--ad-radius);
+        border: 1px solid var(--ad-border);
+        background: var(--ad-content);
+        color: var(--ad-text);
+        font-size: .86rem;
+        line-height: 1.6;
+        resize: vertical;
+    }
+
+        .ad-textarea:focus {
+            outline: 0;
+            border-color: rgba(229, 9, 70, .6);
+            box-shadow: 0 0 0 3px rgba(229, 9, 70, .12);
+        }
+
+    .validation-text {
+        display: block;
+        font-size: .76rem;
+        color: #fca5a5;
+        margin-top: .35rem;
+    }
+
+        .validation-text:empty {
+            display: none;
+        }
+
+    .create-aside {
+        position: sticky;
+        top: calc(var(--navbar-h) + 1.5rem);
+        display: grid;
+        gap: 1.25rem;
+    }
+
+    .create-actions {
+        display: grid;
+        gap: .5rem;
+    }
+
+        .create-actions .ad-btn {
+            width: 100%;
+            height: 42px;
+        }
+
+    /* Önizleme */
+    .director-preview {
+        display: flex;
+        gap: 1.1rem;
+        min-width: 0;
+    }
+
+    .director-preview__photo {
+        position: relative;
+        width: 104px;
+        height: 140px;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 10px;
+        border: 1px solid var(--ad-border);
+        background: linear-gradient(145deg, rgba(229, 9, 70, .25), #151a26);
+        font-family: var(--ad-font-display);
+        font-size: 2rem;
+        font-weight: 700;
+        color: rgba(255, 255, 255, .7);
+    }
+
+        .director-preview__photo img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 20%;
+        }
+
+    .director-preview__info {
+        min-width: 0;
+    }
+
+    .director-preview__name {
+        margin: 0 0 .5rem;
+        font-size: 1.2rem;
+        font-weight: 800;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    .director-preview__meta {
+        margin: 0;
+        font-size: .82rem;
+        color: var(--ad-text-2);
+    }
+
+    @@media (max-width: 991.98px) {
+        .create-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .create-aside {
+            position: static;
+        }
+    }
+</style>
+
+<main class="admin-content" id="adminContent" tabindex="-1">
+
+    <section class="page-header" aria-labelledby="pageTitle">
+        <div>
+            <span class="page-header__eyebrow"><i class="bi bi-camera-reels"></i>İçerik Yönetimi / Yönetmenler</span>
+            <h1 id="pageTitle">Yönetmeni Güncelle</h1>
+            <p>Yıldızlı alanlar zorunludur.</p>
+        </div>
+        <div class="page-header__actions">
+            <a class="ad-btn" href="/Admin/AdminDirector/DirectorDetail/@Model.DirectorId"><i class="bi bi-arrow-left"></i>Yönetmen Detayına Dön</a>
+        </div>
+    </section>
+
+    <form method="post" action="/Admin/AdminDirector/UpdateDirector/" id="updateDirectorForm" novalidate>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="DirectorId">
+
+        <div class="create-layout">
+            <section class="ad-card create-card" aria-labelledby="infoTitle">
+                <div class="create-card__head">
+                    <span class="create-card__icon tone-accent"><i class="bi bi-person"></i></span>
+                    <h2 class="create-card__title" id="infoTitle">Yönetmen Bilgileri</h2>
+                </div>
+                <div class="form-grid">
+                    <div>
+                        <label class="form-label-ad" asp-for="FirstName"><span>Ad <span class="req">*</span></span></label>
+                        <input class="ad-input" asp-for="FirstName" maxlength="50" placeholder="ör. Christopher" autocomplete="off">
+                        <span asp-validation-for="FirstName" class="validation-text"></span>
+                    </div>
+                    <div>
+                        <label class="form-label-ad" asp-for="LastName"><span>Soyad <span class="req">*</span></span></label>
+                        <input class="ad-input" asp-for="LastName" maxlength="50" placeholder="ör. Nolan" autocomplete="off">
+                        <span asp-validation-for="LastName" class="validation-text"></span>
+                    </div>
+                    <div>
+                        <label class="form-label-ad" asp-for="BirthDate"><span>Doğum Tarihi</span></label>
+                        <input class="ad-input" asp-for="BirthDate" type="date" asp-format="{0:yyyy-MM-dd}">
+                        <span asp-validation-for="BirthDate" class="validation-text"></span>
+                    </div>
+                    <div>
+                        <label class="form-label-ad" asp-for="DeathDate"><span>Ölüm Tarihi</span><small>Yaşıyorsa boş bırakın</small></label>
+                        <input class="ad-input" asp-for="DeathDate" type="date" asp-format="{0:yyyy-MM-dd}">
+                        <span asp-validation-for="DeathDate" class="validation-text"></span>
+                    </div>
+                    <div class="span-2">
+                        <label class="form-label-ad" asp-for="ImageUrl"><span>Fotoğraf URL <span class="req">*</span></span><small>Dikey fotoğraf</small></label>
+                        <input class="ad-input" asp-for="ImageUrl" type="url" maxlength="500" placeholder="https://…jpg" autocomplete="off" spellcheck="false">
+                        <span asp-validation-for="ImageUrl" class="validation-text"></span>
+                    </div>
+                    <div class="span-2">
+                        <label class="form-label-ad" asp-for="Biography"><span>Biyografi <span class="req">*</span></span></label>
+                        <textarea class="ad-textarea" asp-for="Biography" maxlength="1000" placeholder="Yönetmeni birkaç cümleyle anlatın…"></textarea>
+                        <span asp-validation-for="Biography" class="validation-text"></span>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="create-aside">
+                <section class="ad-card create-card" aria-labelledby="previewTitle">
+                    <div class="create-card__head">
+                        <span class="create-card__icon tone-neutral"><i class="bi bi-eye"></i></span>
+                        <h2 class="create-card__title" id="previewTitle">Önizleme</h2>
+                    </div>
+                    <div class="director-preview">
+                        <div class="director-preview__photo"><span id="previewInitial">?</span><img id="previewPhoto" alt="" hidden></div>
+                        <div class="director-preview__info">
+                            <h3 class="director-preview__name" id="previewName">Yönetmen adı</h3>
+                            <p class="director-preview__meta" id="previewMeta"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="ad-card create-card">
+                    <div class="create-actions">
+                        <button type="submit" class="ad-btn ad-btn--primary"><i class="bi bi-check-lg"></i>Değişiklikleri Kaydet</button>
+                        <a class="ad-btn" href="/Admin/AdminDirector/DirectorDetail/@Model.DirectorId">Vazgeç</a>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </form>
+</main>
+
+<script>
+    // Canlı önizleme (form script olmadan da kaydeder)
+    (function () {
+        const form = document.getElementById('updateDirectorForm');
+        const byId = (id) => document.getElementById(id);
+        const photo = byId('previewPhoto');
+        const initial = byId('previewInitial');
+
+        photo.addEventListener('error', () => { photo.hidden = true; initial.hidden = false; });
+
+        function updatePreview() {
+            const name = byId('FirstName').value.trim();
+            const url = byId('ImageUrl').value.trim();
+
+            byId('previewName').textContent = `${name} ${byId('LastName').value.trim()}`.trim() || 'Yönetmen adı';
+            const birth = byId('BirthDate').value;
+            byId('previewMeta').textContent = birth ? 'Doğum: ' + new Date(birth + 'T00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+            initial.textContent = name ? name.charAt(0).toLocaleUpperCase('tr-TR') : '?';
+
+            if (photo.getAttribute('src') !== url) {
+                photo.hidden = !url;
+                initial.hidden = Boolean(url);
+                if (url) photo.src = url;
+                else photo.removeAttribute('src');
+            }
+        }
+
+        form.addEventListener('input', updatePreview);
+        updatePreview();
+    })();
+</script>

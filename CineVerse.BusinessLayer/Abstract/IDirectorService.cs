@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace CineVerse.BusinessLayer.Abstract
 {
-    public interface IDirectorService
+    public interface IDirectorService : IGenericService<Director>
     {
         List<Director> TGetDirectorsWithMoviesAndAwards();
         Director? GetDirectorWithMoviesAndAwardsById(int id);
