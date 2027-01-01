@@ -1,5 +1,6 @@
 ﻿using CineVerse.BusinessLayer.Abstract;
 using CineVerse.BusinessLayer.Helpers;
+using CineVerse.BusinessLayer.ValidationRules;
 using CineVerse.DataAccessLayer.Abstract;
 using CineVerse.EntityLayer.Entities;
 using FluentValidation;
@@ -113,6 +114,12 @@ namespace CineVerse.BusinessLayer.Concrete
         public List<Movie> TGetOtherMoviesByDirectors(int movieId, List<int> directorIds)
         {
             return _movieDal.GetOtherMoviesByDirectors(movieId, directorIds);
+        }
+
+        public void TUpdateMovieWithCredits(Movie movie)
+        {
+            _validator.ValidateAndThrow(movie);
+            _movieDal.UpdateMovieWithCredits(movie);
         }
     }
 }

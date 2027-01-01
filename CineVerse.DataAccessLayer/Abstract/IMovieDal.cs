@@ -26,5 +26,8 @@ namespace CineVerse.DataAccessLayer.Abstract
 
         List<Movie> GetRelatedMovies(int movieId, int? genreId);
         List<Movie> GetOtherMoviesByDirectors(int movieId, List<int> directorIds);
+
+
+        void UpdateMovieWithCredits(Movie movie);
     }
 }

@@ -11,25 +11,23 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
     {
         private readonly IMovieService _movieService;
         private readonly IGenreService _genreService;
+        private readonly IActorService _actorService;
+        private readonly IDirectorService _directorService;
+        private readonly IAwardService _awardService;
 
-        public AdminMovieController(IMovieService movieService, IGenreService genreService)
+        public AdminMovieController(IMovieService movieService, IGenreService genreService, IAwardService awardService, IDirectorService directorService, IActorService actorService)
         {
             _movieService = movieService;
             _genreService = genreService;
+            _awardService = awardService;
+            _directorService = directorService;
+            _actorService = actorService;
         }
 
         [HttpGet]
         public IActionResult CreateMovie()
         {
-            var genres = _genreService.TGetAll();
-            var genreItems = genres.Select(x => new SelectListItem
-            {
-                Value = x.GenreId.ToString(),
-                Text = x.GenreTitle
-            }).ToList();
-
-            ViewBag.GenreItems = genreItems;
-
+            FillDropdowns();
             return View();
         }
 
@@ -46,45 +44,27 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
                 foreach (var error in ex.Errors)
                 {
                     ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
-
                 }
 
-                var genres = _genreService.TGetAll();
-                var genreItems = genres.Select(x => new SelectListItem
-                {
-                    Value = x.GenreId.ToString(),
-                    Text = x.GenreTitle
-                }).ToList();
-
-                ViewBag.GenreItems = genreItems;
-
+                FillDropdowns();
                 return View(movie);
             }
-
-
         }
 
         public IActionResult DeleteMovie(int id)
         {
             var value = _movieService.TGetById(id);
-            _movieService.TDelete(value);
+            if (value != null)
+                _movieService.TDelete(value);
+
             return RedirectToAction("MovieListWithGenres");
         }
 
         [HttpGet]
         public IActionResult UpdateMovie(int id)
         {
-            var genres = _genreService.TGetAll();
-            var genreItems = genres.Select(x => new SelectListItem
-            {
-                Value = x.GenreId.ToString(),
-                Text = x.GenreTitle
-            }).ToList();
-
-            ViewBag.GenreItems = genreItems;
-
-            var movie = _movieService.TGetById(id);
-
+            FillDropdowns();
+            var movie = _movieService.TGetMovieWithGenresandAwardsAndActorsAndDirectorsById(id).FirstOrDefault();
             return View(movie);
         }
 
@@ -93,10 +73,8 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
         {
             try
             {
-                _movieService.TUpdate(movie);
-
+                _movieService.TUpdateMovieWithCredits(movie);
                 return RedirectToAction("MovieListWithGenres");
-
             }
             catch (ValidationException ex)
             {
@@ -105,17 +83,9 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
                     ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
                 }
 
-                var genres = _genreService.TGetAll();
-                var genreItems = genres.Select(x => new SelectListItem
-                {
-                    Value = x.GenreId.ToString(),
-                    Text = x.GenreTitle
-                }).ToList();
-
-                ViewBag.GenreItems = genreItems;
+                FillDropdowns();
                 return View(movie);
             }
-
         }
 
         [HttpGet]
@@ -141,6 +111,33 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
             var values = _movieService.TGetFeatuerMoviesWithGenres();
 
             return View(values);
+        }
+
+        private void FillDropdowns()
+        {
+            ViewBag.GenreItems = _genreService.TGetAll().Select(x => new SelectListItem
+            {
+                Value = x.GenreId.ToString(),
+                Text = x.GenreTitle
+            }).ToList();
+
+            ViewBag.ActorItems = _actorService.TGetAll().Select(x => new SelectListItem
+            {
+                Value = x.ActorId.ToString(),
+                Text = x.ActorName + " " + x.ActorSurname
+            }).OrderBy(x => x.Text).ToList();
+
+            ViewBag.DirectorItems = _directorService.TGetAll().Select(x => new SelectListItem
+            {
+                Value = x.DirectorId.ToString(),
+                Text = x.FirstName + " " + x.LastName
+            }).OrderBy(x => x.Text).ToList();
+
+            ViewBag.AwardItems = _awardService.TGetAll().Select(x => new SelectListItem
+            {
+                Value = x.AwardId.ToString(),
+                Text = x.AwardName
+            }).OrderBy(x => x.Text).ToList();
         }
 
     }

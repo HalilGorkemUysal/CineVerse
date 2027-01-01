@@ -196,5 +196,30 @@ namespace CineVerse.DataAccessLayer.EntityFramework
                 .OrderByDescending(x => x.MovieReleaseDate)
                 .ToList();
         }
+
+        public void UpdateMovieWithCredits(Movie movie)
+        {
+            // Formda kalan kayıtların id'leri
+            var actorIds = (movie.MovieActors ?? new List<MovieActor>()).Select(x => x.MovieActorId).ToList();
+            var directorIds = (movie.MovieDirectors ?? new List<MovieDirector>()).Select(x => x.MovieDirectorId).ToList();
+            var awardIds = (movie.MovieAwards ?? new List<MovieAward>()).Select(x => x.MovieAwardId).ToList();
+
+            // Film ve eski satırlar güncellenir, id'si 0 olan yeni satırlar eklenir
+            _context.Movies.Update(movie);
+
+            // Formdan çıkarılan satırlar silinir
+            var removedActors = _context.Set<MovieActor>()
+                .Where(x => x.MovieId == movie.MovieId && !actorIds.Contains(x.MovieActorId)).ToList();
+            var removedDirectors = _context.Set<MovieDirector>()
+                .Where(x => x.MovieId == movie.MovieId && !directorIds.Contains(x.MovieDirectorId)).ToList();
+            var removedAwards = _context.Set<MovieAward>()
+                .Where(x => x.MovieId == movie.MovieId && !awardIds.Contains(x.MovieAwardId)).ToList();
+
+            _context.RemoveRange(removedActors);
+            _context.RemoveRange(removedDirectors);
+            _context.RemoveRange(removedAwards);
+
+            _context.SaveChanges();
+        }
     }
 }

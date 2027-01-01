@@ -93,6 +93,29 @@ namespace CineVerse.BusinessLayer.ValidationRules
 
             RuleFor(x => x.MovieShortDescription)
                 .MaximumLength(200).WithMessage("Kısa açıklama en fazla 200 karakter olabilir.");
+
+
+
+            RuleForEach(x => x.MovieActors).ChildRules(actor =>
+            {
+                actor.RuleFor(y => y.ActorId)
+                    .GreaterThan(0).WithMessage("Lütfen bir oyuncu seçin.");
+                actor.RuleFor(y => y.CharacterName)
+                    .NotEmpty().WithMessage("Karakter adı boş bırakılamaz.")
+                    .MaximumLength(100).WithMessage("Karakter adı en fazla 100 karakter olabilir.");
+            });
+
+            RuleForEach(x => x.MovieDirectors).ChildRules(director =>
+            {
+                director.RuleFor(y => y.DirectorId)
+                    .GreaterThan(0).WithMessage("Lütfen bir yönetmen seçin.");
+            });
+
+            RuleForEach(x => x.MovieAwards).ChildRules(award =>
+            {
+                award.RuleFor(y => y.AwardId)
+                    .GreaterThan(0).WithMessage("Lütfen bir ödül seçin.");
+            });
         }
     }
 }

@@ -52,7 +52,7 @@ namespace CineVerse.BusinessLayer.Concrete
 
         public List<Director> TGetAll()
         {
-            throw new NotImplementedException();
+            return _dal.GetAll();
         }
 
         public Director TGetById(int id)

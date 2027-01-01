@@ -26,5 +26,7 @@ namespace CineVerse.BusinessLayer.Abstract
 
         List<Movie> TGetRelatedMovies(int movieId, int? genreId);
         List<Movie> TGetOtherMoviesByDirectors(int movieId, List<int> directorIds);
+
+        void TUpdateMovieWithCredits(Movie movie);
     }
 }

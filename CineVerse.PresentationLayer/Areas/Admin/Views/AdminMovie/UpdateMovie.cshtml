@@ -5,6 +5,20 @@
     Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
     var tr = new CultureInfo("tr-TR");
     var genreItems = ViewBag.GenreItems as List<SelectListItem> ?? new List<SelectListItem>();
+    var actorItems = ViewBag.ActorItems as List<SelectListItem> ?? new List<SelectListItem>();
+    var directorItems = ViewBag.DirectorItems as List<SelectListItem> ?? new List<SelectListItem>();
+    var awardItems = ViewBag.AwardItems as List<SelectListItem> ?? new List<SelectListItem>();
+
+    // Filmin kayıtlı oyuncuları, yönetmenleri ve ödülleri
+    var creditData = new
+    {
+        Actors = (Model?.MovieActors ?? new()).OrderBy(x => x.CastOrder).Select(x => new { x.MovieActorId, x.ActorId, x.CharacterName, x.IsLeadingRole }),
+        Directors = (Model?.MovieDirectors ?? new()).Select(x => new { x.MovieDirectorId, x.DirectorId, x.DirectorNotes }),
+        Awards = (Model?.MovieAwards ?? new()).Select(x => new { x.MovieAwardId, x.AwardId, x.AwardYear, x.ActorId, x.DirectorId }),
+        Errors = ViewData.ModelState
+            .Where(x => x.Key.Contains('[') && x.Value!.Errors.Any())
+            .Select(x => new { x.Key, Message = x.Value!.Errors.Last().ErrorMessage })
+    };
 }
 
 <style>
@@ -252,6 +266,61 @@
         margin: 0;
     }
 
+    /* Oyuncu, yönetmen ve ödül satırları */
+    .credit-rows {
+        display: grid;
+        gap: .75rem;
+    }
+
+        .credit-rows:not(:empty) {
+            margin-bottom: 1rem;
+        }
+
+    .credit-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+        gap: .75rem;
+        align-items: center;
+        padding: .85rem;
+        border: 1px solid var(--ad-border);
+        border-radius: var(--ad-radius);
+    }
+
+    .credit-row--director {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto;
+    }
+
+    .credit-row--award {
+        grid-template-columns: minmax(0, 1.6fr) 110px minmax(0, 1fr) auto;
+    }
+
+    .credit-row .ad-input,
+    .credit-row .ad-select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .credit-row .validation-text {
+        grid-column: 1 / -1;
+        margin: 0;
+    }
+
+    .credit-check {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        font-size: .84rem;
+        white-space: nowrap;
+    }
+
+    @@media (max-width: 767.98px) {
+        .credit-row,
+        .credit-row--director,
+        .credit-row--award {
+            grid-template-columns: 1fr;
+        }
+    }
+
     @@media (max-width: 1199.98px) {
         .form-grid-3 {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -481,6 +550,39 @@
                             </div>
                         </div>
                     </section>
+
+                    <!-- Oyuncular -->
+                    <section class="ad-card create-card" aria-labelledby="actorsTitle">
+                        <div class="create-card__head">
+                            <span class="create-card__icon tone-accent"><i class="bi bi-people"></i></span>
+                            <div><h2 class="create-card__title" id="actorsTitle">Oyuncular</h2><p class="create-card__desc">Filmde eklediğiniz sırayla görünür</p></div>
+                        </div>
+                        <div class="credit-rows" id="actorsRows"></div>
+                        <button class="ad-btn" type="button" id="actorsAdd"><i class="bi bi-plus-lg"></i>Oyuncu Ekle</button>
+                        @Html.ValidationMessage("MovieActors", new { @class = "validation-text" })
+                    </section>
+
+                    <!-- Yönetmenler -->
+                    <section class="ad-card create-card" aria-labelledby="directorsTitle">
+                        <div class="create-card__head">
+                            <span class="create-card__icon tone-info"><i class="bi bi-camera-reels"></i></span>
+                            <div><h2 class="create-card__title" id="directorsTitle">Yönetmenler</h2><p class="create-card__desc">Birden fazla yönetmen ekleyebilirsiniz</p></div>
+                        </div>
+                        <div class="credit-rows" id="directorsRows"></div>
+                        <button class="ad-btn" type="button" id="directorsAdd"><i class="bi bi-plus-lg"></i>Yönetmen Ekle</button>
+                        @Html.ValidationMessage("MovieDirectors", new { @class = "validation-text" })
+                    </section>
+
+                    <!-- Ödüller -->
+                    <section class="ad-card create-card" aria-labelledby="awardsTitle">
+                        <div class="create-card__head">
+                            <span class="create-card__icon tone-warning"><i class="bi bi-trophy"></i></span>
+                            <div><h2 class="create-card__title" id="awardsTitle">Ödüller</h2><p class="create-card__desc">Filme, oyuncusuna veya yönetmenine verilen ödüller</p></div>
+                        </div>
+                        <div class="credit-rows" id="awardsRows"></div>
+                        <button class="ad-btn" type="button" id="awardsAdd"><i class="bi bi-plus-lg"></i>Ödül Ekle</button>
+                        @Html.ValidationMessage("MovieAwards", new { @class = "validation-text" })
+                    </section>
                 </div>
 
                 <!-- Sağ sütun -->
@@ -642,5 +744,192 @@
 
         weekly.addEventListener('change', toggleOrder);
         toggleOrder();
+    })();
+</script>
+
+<!-- Satır şablonları: "Ekle" düğmeleri bunları kopyalar -->
+<template id="actorsTemplate">
+    <div class="credit-row">
+        <select class="ad-select" data-field="ActorId" aria-label="Oyuncu">
+            <option value="">Oyuncu seçin…</option>
+            @foreach (var item in actorItems)
+            {
+                <option value="@item.Value">@item.Text</option>
+            }
+        </select>
+        <input class="ad-input" type="text" data-field="CharacterName" maxlength="100" placeholder="Karakter adı" aria-label="Karakter adı" autocomplete="off">
+        <label class="credit-check"><input class="form-check-input m-0" type="checkbox" data-field="IsLeadingRole" value="true">Başrol</label>
+        <button class="row-action" type="button" data-remove title="Satırı kaldır" aria-label="Oyuncu satırını kaldır"><i class="bi bi-x-lg"></i></button>
+        <input type="hidden" data-field="MovieActorId" value="0">
+        <input type="hidden" data-field="CastOrder">
+        <span class="validation-text" data-error></span>
+    </div>
+</template>
+
+<template id="directorsTemplate">
+    <div class="credit-row credit-row--director">
+        <select class="ad-select" data-field="DirectorId" aria-label="Yönetmen">
+            <option value="">Yönetmen seçin…</option>
+            @foreach (var item in directorItems)
+            {
+                <option value="@item.Value">@item.Text</option>
+            }
+        </select>
+        <input class="ad-input" type="text" data-field="DirectorNotes" placeholder="Yönetmen notu (isteğe bağlı)" aria-label="Yönetmen notu" autocomplete="off">
+        <button class="row-action" type="button" data-remove title="Satırı kaldır" aria-label="Yönetmen satırını kaldır"><i class="bi bi-x-lg"></i></button>
+        <input type="hidden" data-field="MovieDirectorId" value="0">
+        <span class="validation-text" data-error></span>
+    </div>
+</template>
+
+<template id="awardsTemplate">
+    <div class="credit-row credit-row--award">
+        <select class="ad-select" data-field="AwardId" aria-label="Ödül">
+            <option value="">Ödül seçin…</option>
+            @foreach (var item in awardItems)
+            {
+                <option value="@item.Value">@item.Text</option>
+            }
+        </select>
+        <input class="ad-input" type="number" data-field="AwardYear" min="1900" max="2100" placeholder="Yıl" aria-label="Ödül yılı">
+        <select class="ad-select" data-recipient aria-label="Ödül kime verildi">
+            <option value="">Filmin kendisi</option>
+        </select>
+        <button class="row-action" type="button" data-remove title="Satırı kaldır" aria-label="Ödül satırını kaldır"><i class="bi bi-x-lg"></i></button>
+        <input type="hidden" data-field="MovieAwardId" value="0">
+        <input type="hidden" data-field="ActorId">
+        <input type="hidden" data-field="DirectorId">
+        <span class="validation-text" data-error></span>
+    </div>
+</template>
+
+<script>
+    // Oyuncu, yönetmen ve ödül satırları
+    (function () {
+        const data = @Json.Serialize(creditData);
+        const byId = (id) => document.getElementById(id);
+        if (!byId('actorsRows')) return;   // film bulunamadıysa form yok
+        const field = (row, name) => row.querySelector(`[data-field="${name}"]`);
+        const rowsOf = (key) => Array.from(byId(key + 'Rows').children);
+
+        const lists = {
+            actors: { model: 'MovieActors', id: 'ActorId' },
+            directors: { model: 'MovieDirectors', id: 'DirectorId' },
+            awards: { model: 'MovieAwards', id: 'AwardId' }
+        };
+
+        // Alan adlarını MovieActors[0].ActorId biçiminde sırala; MVC listeyi böyle okur
+        function renumber(key) {
+            rowsOf(key).forEach(function (row, index) {
+                row.querySelectorAll('[data-field]').forEach(function (input) {
+                    input.name = `${lists[key].model}[${index}].${input.dataset.field}`;
+                });
+                if (key === 'actors') field(row, 'CastOrder').value = index + 1;
+            });
+        }
+
+        // Seçilen kişi aynı listede ikinci kez seçilemesin
+        function disableSelected(key) {
+            const selects = rowsOf(key).map((row) => field(row, lists[key].id));
+            const used = selects.map((select) => select.value).filter(Boolean);
+            selects.forEach(function (select) {
+                Array.from(select.options).forEach(function (option) {
+                    option.disabled = option.value !== select.value && used.includes(option.value);
+                });
+            });
+        }
+
+        // Ödülün "kime verildi" listesi: film + yukarıda seçilen oyuncu ve yönetmenler
+        function refreshRecipients() {
+            const people = [];
+            ['actors', 'directors'].forEach(function (key) {
+                rowsOf(key).forEach(function (row) {
+                    const select = field(row, lists[key].id);
+                    if (select.value) people.push({ value: `${lists[key].id}-${select.value}`, text: select.options[select.selectedIndex].text + (key === 'actors' ? ' (Oyuncu)' : ' (Yönetmen)') });
+                });
+            });
+
+            rowsOf('awards').forEach(function (row) {
+                const recipient = row.querySelector('[data-recipient]');
+                const current = recipient.value;
+                recipient.replaceChildren(new Option('Filmin kendisi', ''), ...people.map((p) => new Option(p.text, p.value)));
+                // Kayıtlı ödülün sahibi kadroda yoksa da ödül onda kalsın
+                if (current && current === row.dataset.saved && !people.some((p) => p.value === current)) recipient.add(new Option(personText(current), current));
+                recipient.value = current;
+                if (recipient.selectedIndex < 0) recipient.value = '';
+                saveRecipient(row);
+            });
+        }
+
+        function personText(value) {
+            const [name, id] = value.split('-');
+            const key = name === 'ActorId' ? 'actors' : 'directors';
+            const option = byId(key + 'Template').content.querySelector(`option[value="${id}"]`);
+            return (option ? option.textContent : '#' + id) + (key === 'actors' ? ' (Oyuncu)' : ' (Yönetmen)');
+        }
+
+        function saveRecipient(row) {
+            const [name, id] = row.querySelector('[data-recipient]').value.split('-');
+            field(row, 'ActorId').value = name === 'ActorId' ? id : '';
+            field(row, 'DirectorId').value = name === 'DirectorId' ? id : '';
+        }
+
+        function refresh(key) {
+            renumber(key);
+            if (key !== 'awards') disableSelected(key);
+            refreshRecipients();
+        }
+
+        function addRow(key, values) {
+            const row = byId(key + 'Template').content.firstElementChild.cloneNode(true);
+            Object.entries(values || {}).forEach(function ([name, value]) {
+                const input = field(row, name.charAt(0).toUpperCase() + name.slice(1));
+                if (input.type === 'checkbox') input.checked = value;
+                else if (value) input.value = value;
+            });
+            byId(key + 'Rows').appendChild(row);
+            return row;
+        }
+
+        Object.keys(lists).forEach(function (key) {
+            byId(key + 'Add').addEventListener('click', function () {
+                const row = addRow(key);
+                refresh(key);
+                row.querySelector('select').focus();
+            });
+            byId(key + 'Rows').addEventListener('click', function (e) {
+                const button = e.target.closest('[data-remove]');
+                if (!button) return;
+                button.closest('.credit-row').remove();
+                refresh(key);
+            });
+            byId(key + 'Rows').addEventListener('change', function (e) {
+                if (e.target.matches('[data-recipient]')) saveRecipient(e.target.closest('.credit-row'));
+                else if (e.target.matches('select')) refresh(key);
+            });
+        });
+
+        // Kayıtlı satırları doldur
+        data.actors.forEach((x) => addRow('actors', x));
+        data.directors.forEach((x) => addRow('directors', x));
+        refresh('actors');
+        refresh('directors');
+        data.awards.forEach(function (x) {
+            const row = addRow('awards', x);
+            const value = x.actorId ? `ActorId-${x.actorId}` : x.directorId ? `DirectorId-${x.directorId}` : '';
+            if (!value) return;
+            row.dataset.saved = value;
+            row.querySelector('[data-recipient]').add(new Option(personText(value), value, true, true));
+        });
+        refresh('awards');
+
+        data.errors.forEach(function (error) {
+            const match = error.key.match(/^(\w+)\[(\d+)\]\.(\w+)$/);
+            const key = match && Object.keys(lists).find((k) => lists[k].model === match[1]);
+            const row = key && rowsOf(key)[match[2]];
+            if (!row || !field(row, match[3])) return;
+            const box = row.querySelector('[data-error]');
+            box.textContent = [box.textContent, error.message].filter(Boolean).join(' ');
+        });
     })();
 </script>
