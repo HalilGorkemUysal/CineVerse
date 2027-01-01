@@ -412,9 +412,20 @@
             </div>
             <div class="page-header__actions">
                 <a class="ad-btn" href="/Admin/AdminDirector/DirectorList/"><i class="bi bi-arrow-left"></i>Listeye Dön</a>
+
+                <a class="ad-btn ad-btn--primary" href="/Admin/AdminDirector/UpdateDirector/@director.DirectorId"><i class="bi bi-pencil"></i>Güncelle</a>
+
+                <form method="post" asp-action="DeleteDirector" asp-route-id="@director.DirectorId"
+                      onsubmit="return confirm('Bu yönetmen kalıcı olarak silinsin mi?');">
+                    <button type="submit" class="ad-btn ad-btn--danger"><i class="bi bi-trash3"></i>Yönetmeni Sil</button>
+                </form>
             </div>
-            <a class="ad-btn ad-btn--primary" href="/Admin/AdminDirector/UpdateDirector/@director.DirectorId"><i class="bi bi-pencil"></i>Güncelle</a>
         </section>
+
+        @if (TempData["DirectorError"] != null)
+        {
+            <div class="alert alert-danger" role="alert">@TempData["DirectorError"]</div>
+        }
 
         <!-- Yönetmen bilgileri -->
         <section class="ad-card director-hero" aria-labelledby="directorName">

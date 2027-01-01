@@ -47,7 +47,12 @@ namespace CineVerse.BusinessLayer.Concrete
 
         public void TDelete(Director entity)
         {
-            throw new NotImplementedException();
+            var director = _dal.GetDirectorWithMoviesAndAwardsById(entity.DirectorId);
+
+            if (director.MovieAwards.Any())
+                throw new ValidationException($"Bu yönetmenin {director.MovieAwards.Count} ödül kaydı var. Önce ilgili filmlerin güncelleme sayfasından bu ödülleri kaldırın.");
+
+            _dal.Delete(entity);
         }
 
         public List<Director> TGetAll()
@@ -57,12 +62,12 @@ namespace CineVerse.BusinessLayer.Concrete
 
         public Director TGetById(int id)
         {
-            throw new NotImplementedException();
+            return _dal.GetById(id);
         }
 
         public List<Director> TGetListByFilter(Expression<Func<Director, bool>> filter)
         {
-            throw new NotImplementedException();
+            return _dal.GetListByFilter(filter);
         }
     }
 }

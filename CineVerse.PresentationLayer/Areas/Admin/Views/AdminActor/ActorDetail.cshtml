@@ -274,7 +274,7 @@
             <div class="empty-state__icon"><i class="bi bi-person"></i></div>
             <h3>Oyuncu Bulunamadı</h3>
             <p>Bu oyuncu silinmiş veya bağlantı hatalı olabilir.</p>
-            <a class="ad-btn ad-btn--primary" href="/Admin/AdminMovie/MovieList/"><i class="bi bi-arrow-left"></i>Filmlere Dön</a>
+            <a class="ad-btn ad-btn--primary" href="/Admin/AdminMovie/MovieListWithGenres/"><i class="bi bi-arrow-left"></i>Filmlere Dön</a>
         </div>
     }
     else
@@ -294,11 +294,21 @@
                 <p>Oyuncunun kişisel bilgilerini ve rol aldığı filmleri görüntüleyin.</p>
             </div>
             <div class="page-header__actions">
-                <a class="ad-btn" href="/Admin/AdminMovie/MovieList/"><i class="bi bi-arrow-left"></i>Filmlere Dön</a>
+                <a class="ad-btn" href="/Admin/AdminMovie/MovieListWithGenres/"><i class="bi bi-arrow-left"></i>Filmlere Dön</a>
 
                 <a class="ad-btn ad-btn--primary" href="/Admin/AdminActor/UpdateActor/@actor.ActorId"><i class="bi bi-pencil"></i>Güncelle</a>
+
+                <form method="post" asp-action="DeleteActor" asp-route-id="@actor.ActorId"
+                      onsubmit="return confirm('Bu aktör kalıcı olarak silinsin mi?');">
+                    <button type="submit" class="ad-btn ad-btn--danger"><i class="bi bi-trash3"></i>Aktörü Sil</button>
+                </form>
             </div>
         </section>
+
+        @if (TempData["ActorError"] != null)
+        {
+            <div class="alert alert-danger" role="alert">@TempData["ActorError"]</div>
+        }
 
         <!-- Özet kartları -->
         <section class="stats-grid" aria-label="Oyuncu özeti">

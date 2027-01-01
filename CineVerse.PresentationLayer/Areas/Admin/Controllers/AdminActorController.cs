@@ -79,5 +79,25 @@ namespace CineVerse.PresentationLayer.Areas.Admin.Controllers
                 return View(actor);
             }
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult DeleteActor(int id)
+        {
+            var value = _actorService.TGetById(id);
+            if (value == null)
+                return RedirectToAction("ActorList");
+
+            try
+            {
+                _actorService.TDelete(value);
+                return RedirectToAction("ActorList");
+            }
+            catch (ValidationException ex)
+            {
+                TempData["ActorError"] = ex.Message;
+                return RedirectToAction("ActorDetail", new { id });
+            }
+        }
     }
 }

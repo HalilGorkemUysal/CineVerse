@@ -23,14 +23,12 @@ namespace CineVerse.BusinessLayer.Concrete
         }
         public void TDelete(Actor entity)
         {
-            if (entity != null)
-            {
-                _actorDal.Delete(entity);
-            }
-            else
-            {
-                //Uyarı mesajı
-            }
+            var actor = _actorDal.GetActorWithMoviesAndAwardsById(entity.ActorId);
+
+            if (actor.MovieAwards.Any())
+                throw new ValidationException($"Bu aktörün {actor.MovieAwards.Count} ödül kaydı var. Önce ilgili filmlerin güncelleme sayfasından bu ödülleri kaldırın.");
+
+            _actorDal.Delete(entity);
         }
 
         public List<Actor> TGetActorsWithMovies()
