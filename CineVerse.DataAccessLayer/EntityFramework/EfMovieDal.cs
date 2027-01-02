@@ -22,26 +22,6 @@ namespace CineVerse.DataAccessLayer.EntityFramework
         {
             return _context.Movies.Include(x => x.Genre).ToList();
         }
-
-        //public List<Movie> GetMovieWithGenresandAwardsAndActorsAndDirectorsById(int id)
-        //{
-        //    var values = _context.Movies.Where(x => x.MovieId == id)
-        //        .Include(x => x.Genre)
-        //        .Include(x => x.MovieActors)
-        //            .ThenInclude(y => y.Actor)
-        //        .Include(x => x.MovieAwards)
-        //            .ThenInclude(y => y.Actor)
-        //        .Include(x => x.MovieAwards)
-        //            .ThenInclude(y => y.Award)
-        //        .Include(x => x.MovieAwards)
-        //            .ThenInclude(y => y.Director)
-        //        .Include(x => x.MovieDirectors)
-        //            .ThenInclude(y => y.Director)
-        //        .AsNoTracking()
-        //        .ToList();
-
-        //    return values;
-        //}
         public List<Movie> GetMovieWithGenresandAwardsAndActorsAndDirectorsById(int id)
         {
             var values = _context.Movies.Where(x => x.MovieId == id)
@@ -220,6 +200,18 @@ namespace CineVerse.DataAccessLayer.EntityFramework
             _context.RemoveRange(removedAwards);
 
             _context.SaveChanges();
+        }
+
+        public List<Movie> GetMoviesForAi()
+        {
+            return _context.Movies.Where(x => x.MovieStatus == true)
+                .Include(x => x.Genre)
+                .Include(x => x.MovieActors).ThenInclude(y => y.Actor)
+                .Include(x => x.MovieDirectors).ThenInclude(y => y.Director)
+                .Include(x => x.MovieAwards).ThenInclude(y => y.Award)
+                .AsNoTracking()
+                .AsSplitQuery()
+                .ToList();
         }
     }
 }

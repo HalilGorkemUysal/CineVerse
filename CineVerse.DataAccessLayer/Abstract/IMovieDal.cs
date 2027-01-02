@@ -29,5 +29,7 @@ namespace CineVerse.DataAccessLayer.Abstract
 
 
         void UpdateMovieWithCredits(Movie movie);
+
+        List<Movie> GetMoviesForAi();
     }
 }

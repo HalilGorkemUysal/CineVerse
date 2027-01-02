@@ -1,3 +1,5 @@
+using CineVerse.BusinessLayer.Abstract;
+using CineVerse.BusinessLayer.Concrete;
 using CineVerse.BusinessLayer.Containers;
 
 
@@ -9,6 +11,13 @@ builder.Services.AddCineVerseServices();
 builder.Services.AddControllersWithViews(options =>
 {
     options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+});
+
+builder.Services.AddHttpClient<IMovieAiService, MovieAiManager>(client =>
+{
+    client.BaseAddress = new Uri("https://generativelanguage.googleapis.com/");
+    client.DefaultRequestHeaders.Add("x-goog-api-key", builder.Configuration["Gemini:ApiKey"]);
+    client.Timeout = TimeSpan.FromSeconds(30);
 });
 
 var app = builder.Build();

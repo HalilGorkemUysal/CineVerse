@@ -1,0 +1,32 @@
+﻿@using System.Globalization
+@model CineVerse.BusinessLayer.Models.MovieAiResult
+
+<div class="ai-results__head">
+    <p><i class="bi bi-stars text-danger me-1"></i>“<strong>@ViewBag.Question</strong>” · @Model.Message</p>
+    <button class="link-arrow bg-transparent border-0 p-0" type="button" id="aiReset">Temizle<i class="bi bi-x"></i></button>
+</div>
+
+@if (Model.Items.Any())
+{
+    <div class="ai-results__grid">
+        @for (var i = 0; i < Model.Items.Count; i++)
+        {
+            var movie = Model.Items[i].Movie;
+            var hasOriginal = !string.IsNullOrWhiteSpace(movie.MovieOriginalTitle) && movie.MovieOriginalTitle != movie.MovieTitle;
+
+            <a class="ai-result text-decoration-none" href="/Movie/MovieDetail/@movie.MovieId" style="animation-delay:@(i * 90)ms">
+                <img src="@movie.MoviePosterUrl" alt="" loading="lazy">
+                <span>
+                    <span class="ai-result__title d-block">@(hasOriginal ? movie.MovieOriginalTitle : movie.MovieTitle)</span>
+                    @if (hasOriginal)
+                    {
+                        <span class="ai-result__meta d-block">@movie.MovieTitle</span>
+                    }
+                    <span class="ai-result__meta d-block">@movie.MovieReleaseDate.Year · @movie.Genre?.GenreTitle</span>
+                    <span class="ai-result__meta d-block">@(movie.MovieDuration / 60)h @(movie.MovieDuration % 60)m · ★ @movie.MovieImdbRating.ToString("0.0", CultureInfo.InvariantCulture)</span>
+                    <span class="ai-result__match">@Model.Items[i].Reason</span>
+                </span>
+            </a>
+        }
+    </div>
+}

@@ -7,23 +7,24 @@
                         <svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c.4 0 .7.3.8.6l1.3 4.3a3 3 0 0 0 2 2l4.3 1.3a.8.8 0 0 1 0 1.6l-4.3 1.3a3 3 0 0 0-2 2l-1.3 4.3a.8.8 0 0 1-1.6 0l-1.3-4.3a3 3 0 0 0-2-2l-4.3-1.3a.8.8 0 0 1 0-1.6l4.3-1.3a3 3 0 0 0 2-2l1.3-4.3c.1-.3.4-.6.8-.6Z" /><path d="M19 1.5c.2 0 .3.1.4.3l.4 1.3c.1.3.3.5.6.6l1.3.4a.4.4 0 0 1 0 .8l-1.3.4a1 1 0 0 0-.6.6l-.4 1.3a.4.4 0 0 1-.8 0l-.4-1.3a1 1 0 0 0-.6-.6l-1.3-.4a.4.4 0 0 1 0-.8l1.3-.4a1 1 0 0 0 .6-.6l.4-1.3c.1-.2.2-.3.4-.3Z" opacity=".75" /></svg>
                     </div>
                     <span class="ai-label">CineVerse AI · Beta</span>
-                    <h2 class="ai-title" id="ai-discovery-title">Not Sure What to Watch?</h2>
-                    <p class="ai-subtitle">Tell us what you're in the mood for, and CineVerse AI will find your next favorite movie.</p>
+                    <h2 class="ai-title" id="ai-discovery-title">Ne İzleyeceğine Karar Veremedin mi?</h2>
+                    <p class="ai-subtitle">Canının ne izlemek istediğini yaz, CineVerse AI sana uygun filmi bulsun.</p>
                 </div>
 
                 <div>
                     <form class="ai-form" id="aiForm" autocomplete="off">
+                        @Html.AntiForgeryToken()
                         <i class="bi bi-magic" aria-hidden="true"></i>
-                        <label for="aiInput" class="visually-hidden">Describe what you want to watch</label>
-                        <input class="ai-input" id="aiInput" type="text" placeholder="e.g. A smart space movie that will make me cry" maxlength="140">
-                        <button class="btn-cv btn-cv--primary btn-cv--sm" type="submit" id="aiSubmit"><i class="bi bi-stars"></i>Discover Movies</button>
+                        <label for="aiInput" class="visually-hidden">Ne izlemek istediğini yaz</label>
+                        <input class="ai-input" id="aiInput" type="text" placeholder="ör. Beni ağlatacak zekice bir uzay filmi" maxlength="140">
+                        <button class="btn-cv btn-cv--primary btn-cv--sm" type="submit" id="aiSubmit"><i class="bi bi-stars"></i>Film Bul</button>
                     </form>
-                    <div class="ai-chips" role="list" aria-label="Suggested prompts">
-                        <button class="ai-chip" type="button" role="listitem" data-prompt="Mind-bending sci-fi movies">Mind-bending sci-fi movies</button>
-                        <button class="ai-chip" type="button" role="listitem" data-prompt="Something to watch tonight">Something to watch tonight</button>
-                        <button class="ai-chip" type="button" role="listitem" data-prompt="Best psychological thrillers">Best psychological thrillers</button>
-                        <button class="ai-chip" type="button" role="listitem" data-prompt="Feel-good comedies">Feel-good comedies</button>
-                        <button class="ai-chip" type="button" role="listitem" data-prompt="Hidden gems under 90 minutes">Hidden gems under 90 minutes</button>
+                    <div class="ai-chips" role="list" aria-label="Önerilen aramalar">
+                        <button class="ai-chip" type="button" role="listitem" data-prompt="Zihin zorlayan bilim kurgu filmleri">Zihin zorlayan bilim kurgu filmleri</button>
+                        <button class="ai-chip" type="button" role="listitem" data-prompt="Bu akşam izlenecek bir film">Bu akşam izlenecek bir film</button>
+                        <button class="ai-chip" type="button" role="listitem" data-prompt="En iyi psikolojik gerilimler">En iyi psikolojik gerilimler</button>
+                        <button class="ai-chip" type="button" role="listitem" data-prompt="Keyif veren komediler">Keyif veren komediler</button>
+                        <button class="ai-chip" type="button" role="listitem" data-prompt="90 dakikadan kısa gizli cevherler">90 dakikadan kısa gizli cevherler</button>
                     </div>
                 </div>
             </div>
@@ -32,3 +33,59 @@
         </div>
     </div>
 </section>
+
+<script>
+    // CineVerse AI: soruyu /MovieAi/Ask adresine gönderir, gelen sonucu kutunun altında gösterir
+    (function () {
+        const form = document.getElementById('aiForm');
+        const input = document.getElementById('aiInput');
+        const submit = document.getElementById('aiSubmit');
+        const container = document.getElementById('aiResults');
+        const chips = document.querySelectorAll('.ai-chip');
+
+        async function ask(question) {
+            if (submit.disabled) return;
+            if (!question.trim()) { input.focus(); return; }
+
+            submit.disabled = true;
+            container.innerHTML = `
+                    <div class="ai-results__head"><div class="ai-thinking"><span class="ai-thinking__dots"><span></span><span></span><span></span></span>CineVerse AI filmlerimizi tarıyor…</div></div>
+                    <div class="ai-results__grid">${'<div class="ai-skeleton"></div>'.repeat(4)}</div>`;
+            container.classList.add('is-visible');
+
+            try {
+                const data = new FormData(form);
+                data.set('question', question.trim());
+                const response = await fetch('/MovieAi/Ask', { method: 'POST', body: data });
+                if (!response.ok) throw new Error(response.status);
+                container.innerHTML = await response.text();
+            } catch (error) {
+                container.innerHTML = '<div class="ai-results__head"><p>Şu anda cevap veremiyorum. Lütfen biraz sonra tekrar deneyin.</p></div>';
+            } finally {
+                submit.disabled = false;
+            }
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            ask(input.value);
+        });
+
+        chips.forEach(function (chip) {
+            chip.addEventListener('click', function () {
+                chips.forEach((c) => c.classList.toggle('is-active', c === chip));
+                input.value = chip.dataset.prompt;
+                ask(chip.dataset.prompt);
+            });
+        });
+
+        // Temizle düğmesi
+        container.addEventListener('click', function (e) {
+            if (!e.target.closest('#aiReset')) return;
+            container.classList.remove('is-visible');
+            container.innerHTML = '';
+            input.value = '';
+            chips.forEach((c) => c.classList.remove('is-active'));
+        });
+    })();
+</script>

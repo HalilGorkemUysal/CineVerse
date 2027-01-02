@@ -510,113 +510,7 @@
         }, 2300);
     }
 
-    /* =========================================================
-       12. AI RECOMMENDATION SIMULATION
-       ========================================================= */
-    const AI_INTENTS = [
-        { keys: ['mind', 'bending', 'twist', 'brain', 'complex', 'puzzle'], tags: ['mind-bending'], label: 'mind-bending stories' },
-        { keys: ['sci-fi', 'scifi', 'science', 'space', 'future', 'alien', 'galaxy'], tags: ['sci-fi'], label: 'science fiction' },
-        { keys: ['psycholog', 'thriller', 'suspense', 'tense', 'dark'], tags: ['psychological', 'thriller'], label: 'psychological thrills' },
-        { keys: ['comedy', 'comedies', 'funny', 'laugh', 'feel-good', 'feel good', 'happy', 'light'], tags: ['comedy', 'feel-good', 'fun'], label: 'feel-good fun' },
-        { keys: ['tonight', 'now', 'watch tonight', 'popular', 'something'], tags: ['tonight'], label: 'crowd-pleasers for tonight' },
-        { keys: ['hidden', 'gem', 'underrated'], tags: ['hidden-gem'], label: 'hidden gems' },
-        { keys: ['short', 'under 90', 'quick', '90 minutes', 'minutes'], tags: ['short'], label: 'shorter runtimes', maxRuntime: 100 },
-        { keys: ['horror', 'scary', 'zombie', 'creepy'], tags: ['horror'], label: 'horror' },
-        { keys: ['action', 'fight', 'explosive', 'adrenaline'], tags: ['action'], label: 'high-octane action' },
-        { keys: ['cry', 'emotional', 'sad', 'moving', 'heart'], tags: ['emotional', 'drama'], label: 'emotional storytelling' },
-        { keys: ['crime', 'gangster', 'mafia', 'heist'], tags: ['crime'], label: 'crime sagas' },
-        { keys: ['animat', 'cartoon', 'family', 'kids'], tags: ['animation'], label: 'animation' },
-        { keys: ['epic', 'history', 'historical', 'war'], tags: ['epic', 'history'], label: 'epic scale' }
-    ];
-
-    function getRecommendations(prompt) {
-        const q = prompt.toLowerCase();
-        const intents = AI_INTENTS.filter((intent) => intent.keys.some((k) => q.includes(k)));
-        const wantedTags = new Set(intents.flatMap((i) => i.tags));
-        const maxRuntime = intents.find((i) => i.maxRuntime);
-
-        let scored = Object.entries(CATALOG).map(([id, m]) => {
-            let score = m.rating * 2;
-            m.tags.forEach((t) => { if (wantedTags.has(t)) score += 12; });
-            if (q.includes(m.title.toLowerCase())) score += 30;
-            if (maxRuntime && m.type === 'movie') score += Math.max(0, 140 - m.runtime) / 2;
-            if (maxRuntime && m.type === 'series') score -= 40;
-            return { id, m, score };
-        });
-
-        scored.sort((a, b) => b.score - a.score);
-        const top = scored.slice(0, 4);
-        const best = top[0] ? top[0].score : 1;
-        top.forEach((r, i) => { r.match = Math.max(78, Math.min(99, Math.round(99 - (best - r.score) * 0.6 - i))); });
-
-        const labels = intents.map((i) => i.label);
-        return { results: top, labels: labels.length ? labels : ['your taste profile', 'top-rated picks'] };
-    }
-
-    function renderAiLoading(container) {
-        container.innerHTML = `
-            <div class="ai-results__head"><div class="ai-thinking"><span class="ai-thinking__dots"><span></span><span></span><span></span></span>CineVerse AI is analyzing 12,000+ titles…</div></div>
-            <div class="ai-results__grid">${'<div class="ai-skeleton"></div>'.repeat(4)}</div>`;
-        container.classList.add('is-visible');
-    }
-
-    function renderAiResults(container, prompt, data) {
-        container.innerHTML = `
-            <div class="ai-results__head">
-              <p><i class="bi bi-stars text-danger me-1"></i>Picked for “<strong>${escapeHtml(prompt)}</strong>” · based on ${escapeHtml(data.labels.slice(0, 2).join(' & '))}</p>
-              <button class="link-arrow bg-transparent border-0 p-0" type="button" id="aiReset">Clear<i class="bi bi-x"></i></button>
-            </div>
-            <div class="ai-results__grid">
-              ${data.results.map((r, i) => `
-                <button class="ai-result js-preview" type="button" data-movie-id="${r.id}" style="animation-delay:${i * 90}ms">
-                  <img src="${TMDB.thumb(r.m.poster)}" alt="" loading="lazy">
-                  <span>
-                    <span class="ai-result__title d-block">${escapeHtml(r.m.title)}</span>
-                    <span class="ai-result__meta d-block">${r.m.year} · ${escapeHtml(r.m.genres.slice(0, 2).join(', '))}</span>
-                    <span class="ai-result__meta d-block">${getDurationLabel(r.m)} · ★ ${r.m.rating}</span>
-                    <span class="ai-result__match">${r.match}% match</span>
-                  </span>
-                </button>`).join('')}
-            </div>`;
-        $('#aiReset').addEventListener('click', () => {
-            container.classList.remove('is-visible');
-            container.innerHTML = '';
-            $('#aiInput').value = '';
-            $$('.ai-chip').forEach((c) => c.classList.remove('is-active'));
-        });
-    }
-
-    function initAiRecommendations() {
-        const form = $('#aiForm');
-        if (!form) return;
-        const input = $('#aiInput');
-        const container = $('#aiResults');
-        const submit = $('#aiSubmit');
-
-        const run = (prompt) => {
-            if (!prompt.trim()) {
-                input.focus();
-                showToast('Tell us your mood', 'Type a request or pick a suggestion', 'info', 'bi-magic');
-                return;
-            }
-            submit.disabled = true;
-            renderAiLoading(container);
-            setTimeout(() => {
-                renderAiResults(container, prompt.trim(), getRecommendations(prompt));
-                submit.disabled = false;
-            }, 1300);
-        };
-
-        form.addEventListener('submit', (e) => { e.preventDefault(); run(input.value); });
-
-        $$('.ai-chip').forEach((chip) => {
-            chip.addEventListener('click', () => {
-                $$('.ai-chip').forEach((c) => c.classList.toggle('is-active', c === chip));
-                input.value = chip.dataset.prompt;
-                run(chip.dataset.prompt);
-            });
-        });
-    }
+  
 
     /* =========================================================
        13. SMOOTH SCROLL, BACK-TO-TOP & REVEAL
@@ -697,7 +591,6 @@
         initLibraryActions();
         initMyListPanel();
         initPreviewModal();
-        initAiRecommendations();
         initSmoothScroll();
         initBackToTop();
         initRevealOnScroll();
